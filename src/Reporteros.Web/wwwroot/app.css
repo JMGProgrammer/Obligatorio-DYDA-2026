@@ -59,21 +59,53 @@ h1:focus {
     text-align: start;
 }
 
-/* === REPORTEROS Design System (D1) === */
+/* === REPORTEROS Design System (BRANDING.md) === */
 :root {
-    --rep-navy: #0f172a;
-    --rep-blue: #1d4ed8;
-    --rep-accent: #f59e0b;
-    --rep-bg: #f8fafc;
-    --rep-surface: #ffffff;
-    --rep-border: #e2e8f0;
-    --rep-text: #1e293b;
-    --rep-muted: #64748b;
+    --rep-bg: #0B1018;
+    --rep-surface: #172334;
+    --rep-surface-hover: #1E2E44;
+    --rep-celeste: #58B8F8;
+    --rep-text: #F5F8FC;
+    --rep-muted: #94A3B8;
+    --rep-border: rgba(88, 184, 248, 0.16);
+    --rep-verde: #25CC93;
+    --rep-rojo: #F26873;
+    --rep-naranja: #F0A25A;
+    --rep-violeta: #A395FF;
 }
 
 body {
     background-color: var(--rep-bg);
     color: var(--rep-text);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, h4, .navbar-brand {
+    font-family: 'Sora', system-ui, -apple-system, sans-serif;
+    color: var(--rep-text);
+}
+
+.top-row {
+    background-color: #0F1724 !important;
+    border-bottom: 1px solid var(--rep-border) !important;
+}
+
+.sidebar {
+    background-image: linear-gradient(180deg, #0F1724 0%, #0B1018 100%) !important;
+    border-right: 1px solid var(--rep-border);
+}
+
+.text-muted {
+    color: var(--rep-muted) !important;
+}
+
+.table {
+    color: var(--rep-text);
+    --bs-table-bg: transparent;
+    --bs-table-hover-bg: rgba(88, 184, 248, 0.08);
+    --bs-table-hover-color: var(--rep-text);
+    border-color: var(--rep-border);
 }
 
 .rep-card {
@@ -81,35 +113,36 @@ body {
     border: 1px solid var(--rep-border);
     border-radius: 0.75rem;
     padding: 1.25rem;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    transition: box-shadow 0.15s ease, transform 0.15s ease;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
 
 .rep-card:hover {
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    border-color: rgba(88, 184, 248, 0.45);
+    background: var(--rep-surface-hover);
 }
 
 .rep-section-title {
     font-weight: 700;
-    color: var(--rep-navy);
-    border-left: 4px solid var(--rep-blue);
+    color: var(--rep-text);
+    border-left: 4px solid var(--rep-celeste);
     padding-left: 0.75rem;
     margin-bottom: 1rem;
 }
 
 .rep-badge {
     display: inline-block;
-    padding: 0.2rem 0.6rem;
+    padding: 0.22rem 0.65rem;
     border-radius: 9999px;
     font-size: 0.75rem;
     font-weight: 600;
     line-height: 1.2;
 }
 
-.rep-badge-programado { background-color: #e0f2fe; color: #0369a1; }
-.rep-badge-aprobado { background-color: #dcfce7; color: #15803d; }
-.rep-badge-corregido { background-color: #fef3c7; color: #b45309; }
+.rep-badge-programado { background-color: rgba(88, 184, 248, 0.16); color: var(--rep-celeste); }
+.rep-badge-aprobado { background-color: rgba(37, 204, 147, 0.16); color: var(--rep-verde); }
+.rep-badge-corregido { background-color: rgba(240, 162, 90, 0.16); color: var(--rep-naranja); }
 
-.rep-badge-futbol { background-color: #ecfdf5; color: #047857; }
-.rep-badge-basquet { background-color: #fff7ed; color: #c2410c; }
-.rep-badge-esports { background-color: #f3e8ff; color: #7e22ce; }
+.rep-badge-futbol { background-color: rgba(37, 204, 147, 0.16); color: var(--rep-verde); }
+.rep-badge-basquet { background-color: rgba(240, 162, 90, 0.16); color: var(--rep-naranja); }
+.rep-badge-esports { background-color: rgba(163, 149, 255, 0.16); color: var(--rep-violeta); }
