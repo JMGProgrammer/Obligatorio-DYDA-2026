@@ -1,39 +1,59 @@
-﻿@page "/competiciones"
-
+@page "/competiciones"
 @inject ReporterosApiClient Api
 
 <PageTitle>Competiciones — REPORTEROS</PageTitle>
 
-<h1 class="rep-section-title">Competiciones</h1>
+<div class="rep-page-header">
+    <div>
+        <span class="rep-tag rep-tag-accent mb-2">CATÁLOGO DEPORTIVO</span>
+        <h1 class="rep-page-title">Competiciones y Torneos</h1>
+        <p class="rep-page-sub mb-0">Ligas, campeonatos y circuitos de fútbol, básquetbol y esports en Uruguay</p>
+    </div>
+    <a href="/partidos" class="rep-btn-secondary">Ver Agenda de Encuentros →</a>
+</div>
 
 @if (cargando)
 {
-    <p>Cargando...</p>
+    <div class="rep-skeleton-hero"></div>
 }
 else if (error is not null)
 {
-    <div class="alert alert-danger">Error: @error</div>
+    <div class="rep-error-banner">
+        <div>
+            <strong>Error al consultar competiciones</strong>
+            <div class="small mt-1">@error</div>
+        </div>
+    </div>
 }
-else if (competiciones is not null)
+else if (competiciones is null || competiciones.Count == 0)
 {
-    <div class="row g-3 mb-3">
+    <div class="rep-empty-state">
+        <div class="rep-empty-title">No hay competiciones registradas</div>
+    </div>
+}
+else
+{
+    <div class="row g-3">
         @foreach (var c in competiciones)
         {
             <div class="col-12 col-md-6 col-lg-4">
-                <div class="rep-card h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="rep-badge rep-badge-programado">@c.DeporteNombre</span>
-                            <small class="text-muted">@c.Ambito</small>
-                        </div>
-                        <h2 class="h5 fw-bold mb-1">@c.Nombre</h2>
-                        <p class="small text-muted mb-1">Formato: @c.Formato</p>
+                <div class="rep-comp-card @ClaseBordeDeporte(c.DeporteNombre)">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="rep-tag @ClaseTagDeporte(c.DeporteNombre)">@c.DeporteNombre</span>
+                        <span class="rep-comp-scope">@c.Ambito</span>
+                    </div>
+                    <h2 class="rep-comp-title">@c.Nombre</h2>
+                    <div class="rep-comp-details">
+                        <div><span>Formato:</span> <strong>@c.Formato</strong></div>
                         @if (!string.IsNullOrWhiteSpace(c.JuegoNombre))
                         {
-                            <p class="small text-muted mb-0">Juego: @c.JuegoNombre</p>
+                            <div><span>Título Esports:</span> <strong>@c.JuegoNombre</strong></div>
                         }
                     </div>
-                    <a href="/partidos" class="small fw-semibold text-decoration-none mt-3">Ver partidos →</a>
+                    <div class="rep-comp-footer">
+                        <a href="/partidos" class="rep-link-accent">Fixtures y resultados →</a>
+                        <a href="/clasificacion" class="rep-link-muted">Posiciones</a>
+                    </div>
                 </div>
             </div>
         }
@@ -60,4 +80,18 @@ else if (competiciones is not null)
             cargando = false;
         }
     }
+
+    private static string ClaseTagDeporte(string? nombre) => nombre?.ToLowerInvariant() switch
+    {
+        var n when n is not null && (n.Contains("fútbol") || n.Contains("futbol")) => "rep-tag-futbol",
+        var n when n is not null && (n.Contains("básquet") || n.Contains("basquet")) => "rep-tag-basquet",
+        _ => "rep-tag-esports"
+    };
+
+    private static string ClaseBordeDeporte(string? nombre) => nombre?.ToLowerInvariant() switch
+    {
+        var n when n is not null && (n.Contains("fútbol") || n.Contains("futbol")) => "sport-futbol",
+        var n when n is not null && (n.Contains("básquet") || n.Contains("basquet")) => "sport-basquet",
+        _ => "sport-esports"
+    };
 }

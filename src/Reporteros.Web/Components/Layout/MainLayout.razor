@@ -1,24 +1,58 @@
 @inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<div class="rep-app">
+    <NavMenu />
 
-    <main>
-        <div class="top-row px-4 d-flex justify-content-between align-items-center">
-            <span class="small fw-semibold" style="color: var(--rep-muted);">REPORTEROS · El deporte uruguayo tiene quien lo cuente</span>
-            <a href="/partidos" class="text-decoration-none small fw-semibold" style="color: var(--rep-celeste);">Agenda de partidos →</a>
-        </div>
-
-        <article class="content px-4">
+    <main class="rep-main">
+        <div class="rep-container">
             @Body
-        </article>
+        </div>
     </main>
+
+    <footer class="rep-footer">
+        <div class="rep-container">
+            <div class="rep-footer-grid">
+                <div>
+                    <div class="rep-brand-lockup mb-2">
+                        <span class="rep-logo-mark" aria-hidden="true">
+                            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M4 20L12 6L19 13L25 8L21 20H4Z" fill="#58B8F8" fill-opacity="0.2" stroke="#58B8F8" stroke-width="2" stroke-linejoin="round"/>
+                                <circle cx="18" cy="11" r="1.75" fill="#F5F8FC"/>
+                                <path d="M21 11L26 9.5L22.5 13.5" stroke="#58B8F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="rep-brand-wordmark">REPORTEROS</span>
+                    </div>
+                    <p class="rep-footer-copy mb-1">«El deporte uruguayo tiene quien lo cuente.»</p>
+                    <p class="rep-footer-sub mb-0">Centro de información deportiva uruguaya · Fútbol, Básquetbol y Esports.</p>
+                </div>
+                <div>
+                    <div class="rep-footer-heading">Cobertura</div>
+                    <ul class="rep-footer-links">
+                        <li><a href="/partidos">Agenda y Marcadores</a></li>
+                        <li><a href="/competiciones">Competiciones y Torneos</a></li>
+                        <li><a href="/clasificacion">Tablas de Posiciones</a></li>
+                        <li><a href="/noticias">Redacción y Crónicas</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <div class="rep-footer-heading">Metodología y Transparencia</div>
+                    <p class="rep-footer-sub mb-2">
+                        Exactitud antes que velocidad. Cada marcador indica su estado de verificación editorial y versión de auditoría. Horarios expresados en hora de Uruguay (UTC-3).
+                    </p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="rep-tag rep-tag-futbol">Fútbol</span>
+                        <span class="rep-tag rep-tag-basquet">Básquetbol</span>
+                        <span class="rep-tag rep-tag-esports">Esports</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
+    Ocurrió un error inesperado en la interfaz.
+    <a href="." class="reload">Recargar</a>
     <span class="dismiss">🗙</span>
 </div>

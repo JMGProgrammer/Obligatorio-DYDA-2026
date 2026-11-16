@@ -1,31 +1,48 @@
-﻿@page "/noticias/{slug}"
-
+@page "/noticias/{slug}"
 @inject ReporterosApiClient Api
 
-<PageTitle>@(articulo?.Titulo ?? "Noticia") — REPORTEROS</PageTitle>
+<PageTitle>@(articulo?.Titulo ?? "Crónica") — REPORTEROS</PageTitle>
+
+<div class="mb-3">
+    <a href="/noticias" class="rep-back-link">← Volver a Redacción</a>
+</div>
 
 @if (cargando)
 {
-    <p>Cargando...</p>
+    <div class="rep-skeleton-hero"></div>
 }
 else if (error is not null)
 {
-    <p class="text-danger">Error: @error</p>
+    <div class="rep-error-banner">
+        <div>
+            <strong>Error al cargar la crónica</strong>
+            <div class="small mt-1">@error</div>
+        </div>
+    </div>
 }
 else if (articulo is not null)
 {
-    <article class="rep-card">
-        <h1 class="fw-bold mb-2">@articulo.Titulo</h1>
-        <small class="text-muted d-block mb-3">@articulo.PublicadoEn?.ToString("yyyy-MM-dd") — @articulo.AutorNombre</small>
-        <p class="lead">@articulo.Resumen</p>
-        <hr />
-        <div class="mt-3" style="white-space: pre-line;">@articulo.Cuerpo</div>
+    <article class="rep-article-reader">
+        <div class="rep-article-header">
+            <span class="rep-tag rep-tag-accent mb-3">CRÓNICA VERIFICADA</span>
+            <h1 class="rep-article-title">@articulo.Titulo</h1>
+            <p class="rep-article-standfirst">@articulo.Resumen</p>
+            <div class="rep-article-byline">
+                <span>Por <strong>@articulo.AutorNombre</strong></span>
+                <span>·</span>
+                <span>Publicado el @(articulo.PublicadoEn?.ToString("dd/MM/yyyy, HH:mm") ?? "-") (UY)</span>
+            </div>
+        </div>
+        <div class="rep-article-body">@articulo.Cuerpo</div>
     </article>
-    <p class="mt-3"><a href="/noticias">← Volver a noticias</a></p>
 }
 else
 {
-    <p>Noticia no encontrada.</p>
+    <div class="rep-empty-state">
+        <div class="rep-empty-title">Crónica no encontrada</div>
+        <p class="rep-empty-sub mb-3">El artículo solicitado no existe o aún se encuentra en estado borrador.</p>
+        <a href="/noticias" class="rep-btn-primary">Volver a Noticias</a>
+    </div>
 }
 
 @code {

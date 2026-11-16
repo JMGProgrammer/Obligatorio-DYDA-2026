@@ -1,65 +1,101 @@
 @page "/clasificacion"
-
 @rendermode InteractiveServer
-
 @inject ReporterosApiClient Api
 
-<PageTitle>Clasificación — REPORTEROS</PageTitle>
+<PageTitle>Posiciones — REPORTEROS</PageTitle>
 
-<h1 class="rep-section-title">Clasificación (tabla de posiciones)</h1>
-
-<div class="mb-3">
-    <label>Temporada Id: </label>
-    <input type="number" @bind="temporadaId" />
-    <button class="btn btn-primary btn-sm" @onclick="Cargar">Cargar</button>
+<div class="rep-page-header">
+    <div>
+        <span class="rep-tag rep-tag-accent mb-2">ESTADÍSTICAS Y CLASIFICACIÓN</span>
+        <h1 class="rep-page-title">Tabla de Posiciones</h1>
+        <p class="rep-page-sub mb-0">Calculada en tiempo real por la API a partir de resultados confirmados</p>
+    </div>
+    <div class="rep-filter-bar">
+        <span class="rep-filter-label">Temporada:</span>
+        @for (long t = 1; t <= 4; t++)
+        {
+            var temp = t;
+            <button type="button"
+                    class="rep-sport-pill @(temporadaId == temp ? "active" : "")"
+                    @onclick="() => CambiarTemporadaAsync(temp)">
+                Temporada #@temp
+            </button>
+        }
+    </div>
 </div>
 
 @if (cargando)
 {
-    <p>Cargando...</p>
+    <div class="rep-skeleton-hero"></div>
 }
 else if (error is not null)
 {
-    <p class="text-danger">Error: @error</p>
+    <div class="rep-error-banner">
+        <div>
+            <strong>Error al cargar la tabla de posiciones</strong>
+            <div class="small mt-1">@error</div>
+        </div>
+        <button class="rep-btn-primary" @onclick="Cargar">Reintentar</button>
+    </div>
 }
-else if (tabla is not null)
+else if (tabla is null || tabla.Count == 0)
 {
-    <div class="rep-card table-responsive">
-    <table class="table table-hover mb-0">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Equipo</th>
-                <th>PJ</th>
-                <th>PG</th>
-                <th>PE</th>
-                <th>PP</th>
-                <th>GF</th>
-                <th>GC</th>
-                <th>DG</th>
-                <th>Pts</th>
-            </tr>
-        </thead>
-        <tbody>
-            @{ var pos = 1; }
-            @foreach (var s in tabla)
-            {
+    <div class="rep-empty-state">
+        <div class="rep-empty-title">Sin datos de clasificación para la Temporada #@temporadaId</div>
+        <p class="rep-empty-sub mb-0">Se requieren partidos con resultado confirmado en esta temporada para computar la tabla.</p>
+    </div>
+}
+else
+{
+    <div class="rep-standings-wrap table-responsive">
+        <table class="rep-standings-table">
+            <thead>
                 <tr>
-                    <td>@pos</td>
-                    <td>@s.EquipoNombre</td>
-                    <td>@s.PJ</td>
-                    <td>@s.PG</td>
-                    <td>@s.PE</td>
-                    <td>@s.PP</td>
-                    <td>@s.GF</td>
-                    <td>@s.GC</td>
-                    <td>@s.DG</td>
-                    <td><strong>@s.Pts</strong></td>
+                    <th class="col-pos">#</th>
+                    <th>EQUIPO / PARTICIPANTE</th>
+                    <th class="text-center">PJ</th>
+                    <th class="text-center">PG</th>
+                    <th class="text-center">PE</th>
+                    <th class="text-center">PP</th>
+                    <th class="text-center">GF</th>
+                    <th class="text-center">GC</th>
+                    <th class="text-center">DIF</th>
+                    <th class="text-center col-pts">PTS</th>
                 </tr>
-                pos++;
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                @{ var pos = 1; }
+                @foreach (var s in tabla)
+                {
+                    <tr class="@(pos <= 2 ? "row-top" : "")">
+                        <td class="col-pos">
+                            <span class="rep-pos-badge @(pos == 1 ? "pos-leader" : pos <= 3 ? "pos-podium" : "")">@pos</span>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="rep-team-mini-avatar">@Iniciales(s.EquipoNombre)</span>
+                                <span class="fw-bold text-white">@s.EquipoNombre</span>
+                            </div>
+                        </td>
+                        <td class="text-center">@s.PJ</td>
+                        <td class="text-center">@s.PG</td>
+                        <td class="text-center">@s.PE</td>
+                        <td class="text-center">@s.PP</td>
+                        <td class="text-center">@s.GF</td>
+                        <td class="text-center">@s.GC</td>
+                        <td class="text-center">
+                            <span class="@(s.DG > 0 ? "rep-text-live" : s.DG < 0 ? "rep-text-danger" : "text-muted")">
+                                @(s.DG > 0 ? $"+{s.DG}" : s.DG.ToString())
+                            </span>
+                        </td>
+                        <td class="text-center col-pts">
+                            <span class="rep-pts-pill">@s.Pts</span>
+                        </td>
+                    </tr>
+                    pos++;
+                }
+            </tbody>
+        </table>
     </div>
 }
 
@@ -71,6 +107,12 @@ else if (tabla is not null)
 
     protected override async Task OnInitializedAsync()
     {
+        await Cargar();
+    }
+
+    private async Task CambiarTemporadaAsync(long nueva)
+    {
+        temporadaId = nueva;
         await Cargar();
     }
 
@@ -90,5 +132,14 @@ else if (tabla is not null)
         {
             cargando = false;
         }
+    }
+
+    private static string Iniciales(string? nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre)) return "UY";
+        var partes = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (partes.Length == 1)
+            return partes[0].Length >= 3 ? partes[0][..3].ToUpperInvariant() : partes[0].ToUpperInvariant();
+        return string.Concat(partes.Take(3).Select(p => char.ToUpperInvariant(p[0])));
     }
 }

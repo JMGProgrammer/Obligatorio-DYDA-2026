@@ -1,88 +1,73 @@
-﻿@inject Reporteros.Web.Services.TokenStorage Tokens
+@implements IDisposable
+@rendermode InteractiveServer
+@inject Reporteros.Web.Services.TokenStorage Tokens
 @inject NavigationManager Nav
 
-<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">REPORTEROS</a>
+<header class="rep-header">
+    <div class="rep-topbar">
+        <div class="rep-container d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-3">
+                <span class="rep-topbar-pill">UY · COBERTURA MULTIDISCIPLINA</span>
+                <span class="rep-topbar-slogan d-none d-md-inline">Del estadio al servidor · Fútbol, Básquetbol y Esports</span>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <span class="rep-topbar-meta">Horario UY (UTC-3)</span>
+                @if (Tokens.EstaAutenticado)
+                {
+                    <span class="rep-user-chip">
+                        <span class="rep-user-dot"></span>
+                        @Tokens.Nombre <small>(@Tokens.Rol)</small>
+                    </span>
+                    <button type="button" class="rep-btn-ghost-sm" @onclick="Logout">Salir</button>
+                }
+                else
+                {
+                    <a href="/login" class="rep-topbar-login">Acceso Editorial →</a>
+                }
+            </div>
+        </div>
     </div>
-</div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+    <div class="rep-navbar">
+        <div class="rep-container d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <a class="rep-brand-lockup text-decoration-none" href="">
+                <span class="rep-logo-mark" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M4 20L12 6L19 13L25 8L21 20H4Z" fill="#58B8F8" fill-opacity="0.22" stroke="#58B8F8" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="18" cy="11" r="1.75" fill="#F5F8FC"/>
+                        <path d="M21 11L26 9.5L22.5 13.5" stroke="#58B8F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <div>
+                    <span class="rep-brand-wordmark">REPORTEROS</span>
+                    <span class="rep-brand-sub d-none d-sm-inline">CENTRO DEPORTIVO URUGUAYO</span>
+                </div>
+            </a>
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Inicio
-            </NavLink>
+            <nav class="rep-nav-links" aria-label="Navegación principal">
+                <NavLink class="rep-nav-item" href="" Match="NavLinkMatch.All">Portada</NavLink>
+                <NavLink class="rep-nav-item" href="partidos">Match Center</NavLink>
+                <NavLink class="rep-nav-item" href="competiciones">Competiciones</NavLink>
+                <NavLink class="rep-nav-item" href="clasificacion">Posiciones</NavLink>
+                <NavLink class="rep-nav-item" href="noticias">Noticias</NavLink>
+            </nav>
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="competiciones">
-                <span class="bi bi-trophy-nav-menu" aria-hidden="true"></span> Competiciones
-            </NavLink>
+    </div>
+
+    @if (Tokens.EstaAutenticado)
+    {
+        <div class="rep-adminbar">
+            <div class="rep-container d-flex flex-wrap align-items-center gap-2">
+                <span class="rep-adminbar-label">MESA DE EDICIÓN</span>
+                <NavLink class="rep-admin-link" href="admin/competiciones/crear">+ Competición</NavLink>
+                <NavLink class="rep-admin-link" href="admin/partidos/crear">+ Encuentro</NavLink>
+                <NavLink class="rep-admin-link" href="admin/partidos/resultado">Publicar / Corregir Marcador</NavLink>
+                <NavLink class="rep-admin-link" href="admin/articulos/crear">+ Crónica</NavLink>
+                <NavLink class="rep-admin-link" href="admin/articulos/publicar">Publicar Crónica</NavLink>
+            </div>
         </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="partidos">
-                <span class="bi bi-calendar-event-nav-menu" aria-hidden="true"></span> Partidos
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="clasificacion">
-                <span class="bi bi-bar-chart-nav-menu" aria-hidden="true"></span> Clasificación
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="noticias">
-                <span class="bi bi-newspaper-nav-menu" aria-hidden="true"></span> Noticias
-            </NavLink>
-        </div>
-        @if (Tokens.EstaAutenticado)
-        {
-            <div class="nav-item px-3 mt-3 mb-1">
-                <span class="text-uppercase text-white-50 small fw-bold" style="font-size: 0.7rem; letter-spacing: 0.08em;">Administración</span>
-            </div>
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="admin/competiciones/crear">
-                    <span class="bi bi-plus-circle-nav-menu" aria-hidden="true"></span> Crear competición
-                </NavLink>
-            </div>
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="admin/partidos/crear">
-                    <span class="bi bi-plus-circle-nav-menu" aria-hidden="true"></span> Crear partido
-                </NavLink>
-            </div>
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="admin/partidos/resultado">
-                    <span class="bi bi-pencil-square-nav-menu" aria-hidden="true"></span> Publicar resultado
-                </NavLink>
-            </div>
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="admin/articulos/crear">
-                    <span class="bi bi-plus-circle-nav-menu" aria-hidden="true"></span> Crear artículo
-                </NavLink>
-            </div>
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="admin/articulos/publicar">
-                    <span class="bi bi-pencil-square-nav-menu" aria-hidden="true"></span> Publicar artículo
-                </NavLink>
-            </div>
-            <div class="nav-item px-3">
-                <span class="nav-link">Hola, @Tokens.Nombre (@Tokens.Rol)</span>
-            </div>
-            <div class="nav-item px-3">
-                <button class="btn btn-link nav-link" @onclick="Logout">Cerrar sesión</button>
-            </div>
-        }
-        else
-        {
-            <div class="nav-item px-3">
-                <NavLink class="nav-link" href="login">
-                    <span class="bi bi-box-arrow-in-right-nav-menu" aria-hidden="true"></span> Login
-                </NavLink>
-            </div>
-        }
-    </nav>
-</div>
+    }
+</header>
 
 @code {
     protected override void OnInitialized()
