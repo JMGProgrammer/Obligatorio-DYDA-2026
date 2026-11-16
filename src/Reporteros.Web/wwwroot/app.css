@@ -58,3 +58,58 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/* === REPORTEROS Design System (D1) === */
+:root {
+    --rep-navy: #0f172a;
+    --rep-blue: #1d4ed8;
+    --rep-accent: #f59e0b;
+    --rep-bg: #f8fafc;
+    --rep-surface: #ffffff;
+    --rep-border: #e2e8f0;
+    --rep-text: #1e293b;
+    --rep-muted: #64748b;
+}
+
+body {
+    background-color: var(--rep-bg);
+    color: var(--rep-text);
+}
+
+.rep-card {
+    background: var(--rep-surface);
+    border: 1px solid var(--rep-border);
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.rep-card:hover {
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+
+.rep-section-title {
+    font-weight: 700;
+    color: var(--rep-navy);
+    border-left: 4px solid var(--rep-blue);
+    padding-left: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.rep-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.rep-badge-programado { background-color: #e0f2fe; color: #0369a1; }
+.rep-badge-aprobado { background-color: #dcfce7; color: #15803d; }
+.rep-badge-corregido { background-color: #fef3c7; color: #b45309; }
+
+.rep-badge-futbol { background-color: #ecfdf5; color: #047857; }
+.rep-badge-basquet { background-color: #fff7ed; color: #c2410c; }
+.rep-badge-esports { background-color: #f3e8ff; color: #7e22ce; }
