@@ -24,39 +24,25 @@ else if (error is not null)
 }
 else if (partidos is not null)
 {
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Id</th>
-                <th>Competición</th>
-                <th>Deporte</th>
-                <th>Local</th>
-                <th>Visitante</th>
-                <th>Fecha</th>
-                <th>Estado</th>
-                <th>Marcador</th>
-                <th>Versión</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var p in partidos)
-            {
-                <tr>
-                    <td>@p.Id</td>
-                    <td>@p.CompeticionNombre</td>
-                    <td>@p.DeporteNombre</td>
-                    <td>@p.EquipoLocalNombre</td>
-                    <td>@p.EquipoVisitanteNombre</td>
-                    <td>@p.ProgramadoEn.ToString("yyyy-MM-dd HH:mm")</td>
-                    <td>@p.Estado</td>
-                    <td>@(p.PuntosLocal.HasValue ? $"{p.PuntosLocal} - {p.PuntosVisitante}" : "-")</td>
-                    <td>@p.Version</td>
-                    <td><a href="/partidos/@p.Id">Ficha</a></td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="d-flex flex-column gap-2">
+        @foreach (var p in partidos)
+        {
+            <a href="/partidos/@p.Id" class="rep-card text-decoration-none text-reset d-block">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <div class="small text-muted">@p.DeporteNombre · @p.CompeticionNombre · @p.ProgramadoEn.ToString("yyyy-MM-dd HH:mm")</div>
+                        <div class="fw-bold">@p.EquipoLocalNombre vs @p.EquipoVisitanteNombre</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold fs-5">
+                            @(p.PuntosLocal.HasValue ? $"{p.PuntosLocal} - {p.PuntosVisitante}" : "-")
+                        </div>
+                        <span class="rep-badge @(p.Estado?.ToLowerInvariant() == "aprobado" ? "rep-badge-aprobado" : p.Estado?.ToLowerInvariant() == "corregido" ? "rep-badge-corregido" : "rep-badge-programado")">@p.Estado</span>
+                    </div>
+                </div>
+            </a>
+        }
+    </div>
 }
 
 @code {

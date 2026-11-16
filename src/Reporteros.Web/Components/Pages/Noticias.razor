@@ -5,7 +5,7 @@
 
 <PageTitle>Noticias — REPORTEROS</PageTitle>
 
-<h1>Noticias</h1>
+<h1 class="rep-section-title">Noticias</h1>
 
 @if (cargando)
 {
@@ -13,28 +13,30 @@
 }
 else if (error is not null)
 {
-    <p class="text-danger">Error: @error</p>
+    <div class="alert alert-danger">Error: @error</div>
 }
 else if (articulos is not null)
 {
     @if (articulos.Count == 0)
     {
-        <p>No hay noticias publicadas.</p>
+        <div class="rep-card text-muted">No hay noticias publicadas.</div>
     }
     else
     {
-        <ul class="list-unstyled">
+        <div class="row g-3 mb-3">
             @foreach (var a in articulos)
             {
-                <li class="mb-3">
-                    <h3><a href="/noticias/@a.Slug">@a.Titulo</a></h3>
-                    <small class="text-muted">@a.PublicadoEn?.ToString("yyyy-MM-dd") — @a.AutorNombre</small>
-                    <p>@a.Resumen</p>
-                </li>
+                <div class="col-12 col-md-6">
+                    <a href="/noticias/@a.Slug" class="rep-card h-100 d-block text-decoration-none text-reset">
+                        <h2 class="h5 fw-bold mb-1">@a.Titulo</h2>
+                        <small class="text-muted d-block mb-2">@a.PublicadoEn?.ToString("yyyy-MM-dd") — @a.AutorNombre</small>
+                        <p class="mb-0 text-muted small">@a.Resumen</p>
+                    </a>
+                </div>
             }
-        </ul>
+        </div>
     }
-    <p><a href="/admin/articulos/crear">Crear borrador</a> · <a href="/admin/articulos/publicar">Publicar</a></p>
+    <p class="small"><a href="/admin/articulos/crear">Crear borrador</a> · <a href="/admin/articulos/publicar">Publicar</a></p>
 }
 
 @code {
