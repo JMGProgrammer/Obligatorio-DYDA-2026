@@ -8,22 +8,28 @@
 
 <PageTitle>Publicar resultado — REPORTEROS</PageTitle>
 
-<h1>Publicar / corregir resultado</h1>
+<div class="ed-container py-4">
+<div class="ed-form-sheet ed-form-sheet-wide">
+<header class="ed-form-header">
+    <span class="ed-kicker">MESA EDITORIAL · AUDITORÍA</span>
+    <h1 class="ed-form-title">Publicar o rectificar marcador</h1>
+    <p class="ed-form-sub">Cada rectificación incrementa la versión del encuentro y exige motivo de auditoría.</p>
+</header>
 
-<div class="mb-2">
+<div class="ed-field-inline mb-3">
     <label>Temporada Id</label>
-    <input type="number" @bind="temporadaId" />
-    <button class="btn btn-sm btn-secondary" @onclick="CargarPartidos">Cargar partidos</button>
+    <input type="number" class="form-control" style="max-width: 120px;" @bind="temporadaId" />
+    <button type="button" class="ed-btn-quiet" @onclick="CargarPartidos">Cargar encuentros</button>
 </div>
 
 @if (partidos is not null)
 {
-    <div class="mb-2">
-        <label>Partido</label>
+    <div class="ed-field">
+        <label>Encuentro</label>
         <select @bind="partidoId" @bind:after="ActualizarSeleccionado" class="form-control">
             @foreach (var p in partidos)
             {
-                <option value="@p.Id">@p.Id — @p.EquipoLocalNombre vs @p.EquipoVisitanteNombre (@p.Estado) v@p.Version</option>
+                <option value="@p.Id">#@p.Id — @p.EquipoLocalNombre vs @p.EquipoVisitanteNombre (@p.Estado · v@p.Version)</option>
             }
         </select>
     </div>
@@ -31,39 +37,60 @@
 
 @if (partidoSeleccionado is not null)
 {
-    <p><strong>@partidoSeleccionado.EquipoLocalNombre</strong> vs <strong>@partidoSeleccionado.EquipoVisitanteNombre</strong> — versión actual: @partidoSeleccionado.Version</p>
+    <div class="ed-audit-notice mb-3">
+        <strong>@partidoSeleccionado.EquipoLocalNombre</strong> vs <strong>@partidoSeleccionado.EquipoVisitanteNombre</strong>
+        <span>· Versión actual en servidor: <strong>v@partidoSeleccionado.Version</strong></span>
+    </div>
 }
 
-<EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar">
-    <div class="mb-2">
-        <label>Puntos local</label>
-        <InputNumber @bind-Value="modelo.PuntosLocal" class="form-control" />
+<EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar" class="ed-form">
+    <div class="row g-3">
+        <div class="col-6">
+            <div class="ed-field">
+                <label>Tantos local</label>
+                <InputNumber @bind-Value="modelo.PuntosLocal" class="form-control" />
+            </div>
+        </div>
+        <div class="col-6">
+            <div class="ed-field">
+                <label>Tantos visitante</label>
+                <InputNumber @bind-Value="modelo.PuntosVisitante" class="form-control" />
+            </div>
+        </div>
     </div>
-    <div class="mb-2">
-        <label>Puntos visitante</label>
-        <InputNumber @bind-Value="modelo.PuntosVisitante" class="form-control" />
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="ed-field">
+                <label>Estado</label>
+                <InputText @bind-Value="modelo.Estado" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ed-field">
+                <label>Versión control</label>
+                <InputNumber @bind-Value="modelo.Version" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="ed-field">
+                <label>Editor Id</label>
+                <InputNumber @bind-Value="editorId" class="form-control" />
+            </div>
+        </div>
     </div>
-    <div class="mb-2">
-        <label>Estado</label>
-        <InputText @bind-Value="modelo.Estado" class="form-control" />
+    <div class="ed-field">
+        <label>Motivo de publicación o rectificación</label>
+        <InputText @bind-Value="modelo.Motivo" class="form-control" placeholder="Ej.: Acta oficial verificada / Corrección de tanteador" />
     </div>
-    <div class="mb-2">
-        <label>Versión actual (enviar la del partido)</label>
-        <InputNumber @bind-Value="modelo.Version" class="form-control" />
+    <div class="ed-form-actions">
+        <button type="submit" class="ed-btn">Registrar marcador</button>
     </div>
-    <div class="mb-2">
-        <label>Motivo</label>
-        <InputText @bind-Value="modelo.Motivo" class="form-control" />
-    </div>
-    <div class="mb-2">
-        <label>Editor Id</label>
-        <InputNumber @bind-Value="editorId" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-primary">Publicar resultado</button>
 </EditForm>
 
-@if (mensaje is not null) { <p class="mt-2">@mensaje</p> }
-@if (error is not null) { <p class="text-danger mt-2">Error: @error</p> }
+@if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
+@if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
+</div>
+</div>
 
 @code {
     protected override void OnInitialized()

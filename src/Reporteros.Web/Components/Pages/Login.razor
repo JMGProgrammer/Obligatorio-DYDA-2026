@@ -1,37 +1,44 @@
 @page "/login"
-
 @rendermode InteractiveServer
-
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
 @inject NavigationManager Nav
 
-<PageTitle>Login — REPORTEROS</PageTitle>
+<PageTitle>Acceso de Redacción — REPORTEROS</PageTitle>
 
-<h1>Login</h1>
+<div class="ed-container py-5">
+    <div class="ed-form-sheet">
+        <header class="ed-form-header">
+            <span class="ed-kicker">MESA EDITORIAL</span>
+            <h1 class="ed-form-title">Acceso de Redacción</h1>
+            <p class="ed-form-sub">Ingreso reservado para editores y administradores de REPORTEROS.</p>
+        </header>
 
-<EditForm Model="modelo" FormName="form" OnValidSubmit="Ingresar">
-    <div class="mb-2">
-        <label>Correo</label>
-        <InputText @bind-Value="modelo.Correo" class="form-control" />
+        <EditForm Model="modelo" FormName="form" OnValidSubmit="Ingresar" class="ed-form">
+            <div class="ed-field">
+                <label for="login-correo">Correo electrónico</label>
+                <InputText id="login-correo" @bind-Value="modelo.Correo" class="form-control" placeholder="editor@reporteros.uy" />
+            </div>
+            <div class="ed-field">
+                <label for="login-password">Contraseña</label>
+                <InputText id="login-password" @bind-Value="modelo.Password" type="password" class="form-control" />
+            </div>
+            <div class="ed-form-actions">
+                <button type="submit" class="ed-btn">Ingresar a la mesa</button>
+                <a href="/" class="ed-btn-quiet">Volver a portada</a>
+            </div>
+        </EditForm>
+
+        @if (error is not null)
+        {
+            <div class="ed-alert-error mt-3">@error</div>
+        }
+        @if (mensaje is not null)
+        {
+            <div class="ed-alert-ok mt-3">@mensaje</div>
+        }
     </div>
-    <div class="mb-2">
-        <label>Contraseña</label>
-        <InputText @bind-Value="modelo.Password" type="password" class="form-control" />
-    </div>
-    <button type="submit" class="btn btn-primary">Ingresar</button>
-</EditForm>
-
-@if (error is not null)
-{
-    <p class="text-danger mt-2">Error: @error</p>
-}
-@if (mensaje is not null)
-{
-    <p class="text-success mt-2">@mensaje</p>
-}
-
-<p class="mt-3"><a href="/">Volver al inicio</a></p>
+</div>
 
 @code {
     private LoginRequestDTO modelo = new();
@@ -47,12 +54,12 @@
             var resp = await Api.LoginAsync(modelo);
             if (resp is null)
             {
-                error = "Credenciales invalidas.";
+                error = "Credenciales inválidas.";
                 return;
             }
             Tokens.Establecer(resp.Token, resp.Usuario.Rol, resp.Usuario.NombreMostrado);
-            mensaje = $"Bienvenido, {resp.Usuario.NombreMostrado}. Redirigiendo...";
-            await Task.Delay(500);
+            mensaje = $"Sesión iniciada como {resp.Usuario.NombreMostrado}. Redirigiendo...";
+            await Task.Delay(400);
             Nav.NavigateTo("/");
         }
         catch (Exception ex)

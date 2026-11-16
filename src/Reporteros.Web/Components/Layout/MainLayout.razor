@@ -1,58 +1,39 @@
 @inherits LayoutComponentBase
 
-<div class="rep-app">
+<div class="ed-shell">
     <NavMenu />
 
-    <main class="rep-main">
-        <div class="rep-container">
-            @Body
-        </div>
+    <main class="ed-main" id="contenido-principal">
+        @Body
     </main>
 
-    <footer class="rep-footer">
-        <div class="rep-container">
-            <div class="rep-footer-grid">
-                <div>
-                    <div class="rep-brand-lockup mb-2">
-                        <span class="rep-logo-mark" aria-hidden="true">
-                            <svg width="24" height="24" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                <path d="M4 20L12 6L19 13L25 8L21 20H4Z" fill="#58B8F8" fill-opacity="0.2" stroke="#58B8F8" stroke-width="2" stroke-linejoin="round"/>
-                                <circle cx="18" cy="11" r="1.75" fill="#F5F8FC"/>
-                                <path d="M21 11L26 9.5L22.5 13.5" stroke="#58B8F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
-                        </span>
-                        <span class="rep-brand-wordmark">REPORTEROS</span>
-                    </div>
-                    <p class="rep-footer-copy mb-1">«El deporte uruguayo tiene quien lo cuente.»</p>
-                    <p class="rep-footer-sub mb-0">Centro de información deportiva uruguaya · Fútbol, Básquetbol y Esports.</p>
+    <footer class="ed-footer">
+        <div class="ed-container">
+            <div class="ed-footer-top">
+                <div class="ed-footer-brand">
+                    <span class="ed-wordmark">REPORTEROS</span>
+                    <span class="ed-footer-tagline">El deporte uruguayo tiene quien lo cuente.</span>
                 </div>
-                <div>
-                    <div class="rep-footer-heading">Cobertura</div>
-                    <ul class="rep-footer-links">
-                        <li><a href="/partidos">Agenda y Marcadores</a></li>
-                        <li><a href="/competiciones">Competiciones y Torneos</a></li>
-                        <li><a href="/clasificacion">Tablas de Posiciones</a></li>
-                        <li><a href="/noticias">Redacción y Crónicas</a></li>
-                    </ul>
-                </div>
-                <div>
-                    <div class="rep-footer-heading">Metodología y Transparencia</div>
-                    <p class="rep-footer-sub mb-2">
-                        Exactitud antes que velocidad. Cada marcador indica su estado de verificación editorial y versión de auditoría. Horarios expresados en hora de Uruguay (UTC-3).
-                    </p>
-                    <div class="d-flex flex-wrap gap-2">
-                        <span class="rep-tag rep-tag-futbol">Fútbol</span>
-                        <span class="rep-tag rep-tag-basquet">Básquetbol</span>
-                        <span class="rep-tag rep-tag-esports">Esports</span>
-                    </div>
-                </div>
+                <nav class="ed-footer-nav" aria-label="Secciones del sitio">
+                    <a href="/">Portada</a>
+                    <a href="/partidos">Resultados y Agenda</a>
+                    <a href="/competiciones">Competiciones</a>
+                    <a href="/clasificacion">Posiciones</a>
+                    <a href="/noticias">Crónicas</a>
+                </nav>
+            </div>
+            <div class="ed-footer-bottom">
+                <p class="ed-footer-disclaimer">
+                    Cobertura periodística de fútbol, básquetbol y esports en Uruguay. Los resultados se publican con control de versión y fuente documental verificable. Horarios expresados en hora oficial de Uruguay (UTC-3).
+                </p>
+                <span class="ed-footer-copy">© @DateTime.Now.Year REPORTEROS · Montevideo, Uruguay</span>
             </div>
         </div>
     </footer>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    Ocurrió un error inesperado en la interfaz.
+    Se produjo un error inesperado en la aplicación.
     <a href="." class="reload">Recargar</a>
     <span class="dismiss">🗙</span>
 </div>

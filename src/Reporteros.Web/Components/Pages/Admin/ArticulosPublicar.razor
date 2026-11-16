@@ -8,16 +8,26 @@
 
 <PageTitle>Publicar artículo — REPORTEROS</PageTitle>
 
-<h1>Publicar artículo</h1>
+<div class="ed-container py-4">
+<div class="ed-form-sheet">
+<header class="ed-form-header">
+    <span class="ed-kicker">MESA EDITORIAL</span>
+    <h1 class="ed-form-title">Publicar crónica</h1>
+    <p class="ed-form-sub">Aprueba un borrador existente para que aparezca en la portada y sección de crónicas.</p>
+</header>
 
-<div class="mb-2">
-    <label>Artículo Id (borrador)</label>
+<div class="ed-field">
+    <label>ID del artículo en borrador</label>
     <InputNumber @bind-Value="articuloId" class="form-control" />
 </div>
-<button class="btn btn-primary" @onclick="Publicar">Publicar</button>
+<div class="ed-form-actions">
+    <button class="ed-btn" @onclick="Publicar">Publicar en edición</button>
+</div>
 
-@if (mensaje is not null) { <p class="mt-2">@mensaje</p> }
-@if (error is not null) { <p class="text-danger mt-2">Error: @error</p> }
+@if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
+@if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
+</div>
+</div>
 
 @code {
     protected override void OnInitialized()

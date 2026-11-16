@@ -1,0 +1,66 @@
+@namespace Reporteros.Web.Components.Shared
+
+@if (Standings is null || Standings.Count == 0)
+{
+    <div class="ed-empty-block">
+        <p class="ed-empty-heading">Sin datos de clasificación disponibles.</p>
+        <p class="ed-empty-copy">La tabla se actualiza automáticamente cuando se aprueban resultados en la temporada.</p>
+    </div>
+}
+else
+{
+    <div class="ed-table-container">
+        <table class="ed-standings-table">
+            <thead>
+                <tr>
+                    <th scope="col" class="col-rank">#</th>
+                    <th scope="col" class="col-team">Equipo</th>
+                    <th scope="col" class="col-stat">PJ</th>
+                    @if (!Compact)
+                    {
+                        <th scope="col" class="col-stat">PG</th>
+                        <th scope="col" class="col-stat">PE</th>
+                        <th scope="col" class="col-stat">PP</th>
+                        <th scope="col" class="col-stat">GF</th>
+                        <th scope="col" class="col-stat">GC</th>
+                    }
+                    <th scope="col" class="col-stat">DIF</th>
+                    <th scope="col" class="col-pts">PTS</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    var pos = 1;
+                    var rows = MaxRows.HasValue ? Standings.Take(MaxRows.Value) : Standings;
+                }
+                @foreach (var s in rows)
+                {
+                    <tr class="@(pos == 1 ? "is-leader" : pos <= 2 ? "is-qualified" : "")">
+                        <td class="col-rank">@pos</td>
+                        <td class="col-team">@s.EquipoNombre</td>
+                        <td class="col-stat">@s.PJ</td>
+                        @if (!Compact)
+                        {
+                            <td class="col-stat">@s.PG</td>
+                            <td class="col-stat">@s.PE</td>
+                            <td class="col-stat">@s.PP</td>
+                            <td class="col-stat">@s.GF</td>
+                            <td class="col-stat">@s.GC</td>
+                        }
+                        <td class="col-stat @(s.DG > 0 ? "diff-pos" : s.DG < 0 ? "diff-neg" : "")">
+                            @(s.DG > 0 ? $"+{s.DG}" : s.DG.ToString())
+                        </td>
+                        <td class="col-pts">@s.Pts</td>
+                    </tr>
+                    pos++;
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<StandingsReadDTO>? Standings { get; set; }
+    [Parameter] public bool Compact { get; set; }
+    [Parameter] public int? MaxRows { get; set; }
+}

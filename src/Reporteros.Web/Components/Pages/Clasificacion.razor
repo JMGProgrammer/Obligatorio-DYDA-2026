@@ -4,100 +4,46 @@
 
 <PageTitle>Posiciones — REPORTEROS</PageTitle>
 
-<div class="rep-page-header">
-    <div>
-        <span class="rep-tag rep-tag-accent mb-2">ESTADÍSTICAS Y CLASIFICACIÓN</span>
-        <h1 class="rep-page-title">Tabla de Posiciones</h1>
-        <p class="rep-page-sub mb-0">Calculada en tiempo real por la API a partir de resultados confirmados</p>
-    </div>
-    <div class="rep-filter-bar">
-        <span class="rep-filter-label">Temporada:</span>
-        @for (long t = 1; t <= 4; t++)
-        {
-            var temp = t;
-            <button type="button"
-                    class="rep-sport-pill @(temporadaId == temp ? "active" : "")"
-                    @onclick="() => CambiarTemporadaAsync(temp)">
-                Temporada #@temp
-            </button>
-        }
-    </div>
-</div>
-
-@if (cargando)
-{
-    <div class="rep-skeleton-hero"></div>
-}
-else if (error is not null)
-{
-    <div class="rep-error-banner">
+<div class="ed-container py-4">
+    <header class="ed-page-header">
         <div>
-            <strong>Error al cargar la tabla de posiciones</strong>
-            <div class="small mt-1">@error</div>
+            <span class="ed-kicker">ESTADÍSTICAS</span>
+            <h1 class="ed-page-title">Tabla de Posiciones</h1>
         </div>
-        <button class="rep-btn-primary" @onclick="Cargar">Reintentar</button>
-    </div>
-}
-else if (tabla is null || tabla.Count == 0)
-{
-    <div class="rep-empty-state">
-        <div class="rep-empty-title">Sin datos de clasificación para la Temporada #@temporadaId</div>
-        <p class="rep-empty-sub mb-0">Se requieren partidos con resultado confirmado en esta temporada para computar la tabla.</p>
-    </div>
-}
-else
-{
-    <div class="rep-standings-wrap table-responsive">
-        <table class="rep-standings-table">
-            <thead>
-                <tr>
-                    <th class="col-pos">#</th>
-                    <th>EQUIPO / PARTICIPANTE</th>
-                    <th class="text-center">PJ</th>
-                    <th class="text-center">PG</th>
-                    <th class="text-center">PE</th>
-                    <th class="text-center">PP</th>
-                    <th class="text-center">GF</th>
-                    <th class="text-center">GC</th>
-                    <th class="text-center">DIF</th>
-                    <th class="text-center col-pts">PTS</th>
-                </tr>
-            </thead>
-            <tbody>
-                @{ var pos = 1; }
-                @foreach (var s in tabla)
-                {
-                    <tr class="@(pos <= 2 ? "row-top" : "")">
-                        <td class="col-pos">
-                            <span class="rep-pos-badge @(pos == 1 ? "pos-leader" : pos <= 3 ? "pos-podium" : "")">@pos</span>
-                        </td>
-                        <td>
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="rep-team-mini-avatar">@Iniciales(s.EquipoNombre)</span>
-                                <span class="fw-bold text-white">@s.EquipoNombre</span>
-                            </div>
-                        </td>
-                        <td class="text-center">@s.PJ</td>
-                        <td class="text-center">@s.PG</td>
-                        <td class="text-center">@s.PE</td>
-                        <td class="text-center">@s.PP</td>
-                        <td class="text-center">@s.GF</td>
-                        <td class="text-center">@s.GC</td>
-                        <td class="text-center">
-                            <span class="@(s.DG > 0 ? "rep-text-live" : s.DG < 0 ? "rep-text-danger" : "text-muted")">
-                                @(s.DG > 0 ? $"+{s.DG}" : s.DG.ToString())
-                            </span>
-                        </td>
-                        <td class="text-center col-pts">
-                            <span class="rep-pts-pill">@s.Pts</span>
-                        </td>
-                    </tr>
-                    pos++;
-                }
-            </tbody>
-        </table>
-    </div>
-}
+
+        <div class="ed-inline-filters" role="group" aria-label="Seleccionar temporada">
+            <span class="ed-filter-caption">Temporada:</span>
+            @for (long t = 1; t <= 4; t++)
+            {
+                var temp = t;
+                <button type="button"
+                        class="ed-filter-btn @(temporadaId == temp ? "is-active" : "")"
+                        @onclick="() => CambiarTemporadaAsync(temp)">
+                    Temporada #@temp
+                </button>
+            }
+        </div>
+    </header>
+
+    @if (cargando)
+    {
+        <div class="ed-loading-bar">Calculando posiciones...</div>
+    }
+    else if (error is not null)
+    {
+        <div class="ed-alert-error">
+            <span>Error al cargar la clasificación: @error</span>
+            <button type="button" class="ed-btn" @onclick="Cargar">Reintentar</button>
+        </div>
+    }
+    else
+    {
+        <StandingsWidget Standings="tabla" Compact="false" />
+        <p class="ed-table-footnote">
+            PJ: Partidos jugados · PG: Ganados · PE: Empatados · PP: Perdidos · GF: Tantos a favor · GC: Tantos en contra · DIF: Diferencia · PTS: Puntos. Solo se computan encuentros con estado aprobado o corregido.
+        </p>
+    }
+</div>
 
 @code {
     private long temporadaId = 1;
@@ -132,14 +78,5 @@ else
         {
             cargando = false;
         }
-    }
-
-    private static string Iniciales(string? nombre)
-    {
-        if (string.IsNullOrWhiteSpace(nombre)) return "UY";
-        var partes = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (partes.Length == 1)
-            return partes[0].Length >= 3 ? partes[0][..3].ToUpperInvariant() : partes[0].ToUpperInvariant();
-        return string.Concat(partes.Take(3).Select(p => char.ToUpperInvariant(p[0])));
     }
 }

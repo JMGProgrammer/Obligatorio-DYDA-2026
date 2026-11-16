@@ -1,0 +1,77 @@
+@namespace Reporteros.Web.Components.Shared
+
+<section class="ed-scorestrip" aria-label="Marcadores de la jornada">
+    <div class="ed-scorestrip-inner">
+        <div class="ed-scorestrip-controls">
+            <span class="ed-scorestrip-label">MARCADORES</span>
+            <div class="ed-scorestrip-tabs" role="tablist" aria-label="Filtrar marcadores por disciplina">
+                <button type="button"
+                        class="ed-strip-tab @(SelectedSport is null ? "is-active" : "")"
+                        @onclick="() => OnSelectSport.InvokeAsync(null)">
+                    Todos
+                </button>
+                @if (Sports is not null)
+                {
+                    @foreach (var s in Sports)
+                    {
+                        <button type="button"
+                                class="ed-strip-tab @(string.Equals(SelectedSport, s.Nombre, StringComparison.OrdinalIgnoreCase) ? "is-active" : "")"
+                                @onclick="() => OnSelectSport.InvokeAsync(s.Nombre)">
+                            @s.Nombre
+                        </button>
+                    }
+                }
+            </div>
+        </div>
+
+        <div class="ed-scorestrip-list">
+            @if (Matches is null || Matches.Count == 0)
+            {
+                <div class="ed-scorestrip-empty">Sin encuentros registrados para este filtro.</div>
+            }
+            else
+            {
+                @foreach (var m in Matches.Take(8))
+                {
+                    <a href="/partidos/@m.Id" class="ed-strip-item">
+                        <div class="ed-strip-meta">
+                            <span class="ed-strip-comp">@m.CompeticionNombre</span>
+                            <span class="ed-strip-state @StateClass(m.Estado)">@ShortState(m)</span>
+                        </div>
+                        <div class="ed-strip-row @(m.PuntosLocal > m.PuntosVisitante ? "is-winner" : "")">
+                            <span class="ed-strip-team">@m.EquipoLocalNombre</span>
+                            <span class="ed-strip-score">@(m.PuntosLocal?.ToString() ?? "—")</span>
+                        </div>
+                        <div class="ed-strip-row @(m.PuntosVisitante > m.PuntosLocal ? "is-winner" : "")">
+                            <span class="ed-strip-team">@m.EquipoVisitanteNombre</span>
+                            <span class="ed-strip-score">@(m.PuntosVisitante?.ToString() ?? "—")</span>
+                        </div>
+                    </a>
+                }
+            }
+        </div>
+
+        <a href="/partidos" class="ed-scorestrip-all">Agenda completa →</a>
+    </div>
+</section>
+
+@code {
+    [Parameter] public IReadOnlyList<PartidoReadDTO>? Matches { get; set; }
+    [Parameter] public IReadOnlyList<DeporteReadDTO>? Sports { get; set; }
+    [Parameter] public string? SelectedSport { get; set; }
+    [Parameter] public EventCallback<string?> OnSelectSport { get; set; }
+
+    private static string ShortState(PartidoReadDTO m) => m.Estado?.ToLowerInvariant() switch
+    {
+        "aprobado" or "finalizado" => "FINAL",
+        "corregido" => "RECTIF.",
+        _ => m.ProgramadoEn.ToString("dd/MM HH:mm")
+    };
+
+    private static string StateClass(string? estado) => estado?.ToLowerInvariant() switch
+    {
+        "aprobado" or "finalizado" => "st-final",
+        "corregido" => "st-corr",
+        _ => "st-prog"
+    };
+}

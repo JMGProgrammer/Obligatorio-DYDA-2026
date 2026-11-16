@@ -3,67 +3,48 @@
 @inject Reporteros.Web.Services.TokenStorage Tokens
 @inject NavigationManager Nav
 
-<header class="rep-header">
-    <div class="rep-topbar">
-        <div class="rep-container d-flex justify-content-between align-items-center">
-            <div class="d-flex align-items-center gap-3">
-                <span class="rep-topbar-pill">UY · COBERTURA MULTIDISCIPLINA</span>
-                <span class="rep-topbar-slogan d-none d-md-inline">Del estadio al servidor · Fútbol, Básquetbol y Esports</span>
-            </div>
-            <div class="d-flex align-items-center gap-3">
-                <span class="rep-topbar-meta">Horario UY (UTC-3)</span>
-                @if (Tokens.EstaAutenticado)
-                {
-                    <span class="rep-user-chip">
-                        <span class="rep-user-dot"></span>
-                        @Tokens.Nombre <small>(@Tokens.Rol)</small>
-                    </span>
-                    <button type="button" class="rep-btn-ghost-sm" @onclick="Logout">Salir</button>
-                }
-                else
-                {
-                    <a href="/login" class="rep-topbar-login">Acceso Editorial →</a>
-                }
-            </div>
-        </div>
-    </div>
-
-    <div class="rep-navbar">
-        <div class="rep-container d-flex flex-wrap justify-content-between align-items-center gap-3">
-            <a class="rep-brand-lockup text-decoration-none" href="">
-                <span class="rep-logo-mark" aria-hidden="true">
-                    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <path d="M4 20L12 6L19 13L25 8L21 20H4Z" fill="#58B8F8" fill-opacity="0.22" stroke="#58B8F8" stroke-width="2" stroke-linejoin="round"/>
-                        <circle cx="18" cy="11" r="1.75" fill="#F5F8FC"/>
-                        <path d="M21 11L26 9.5L22.5 13.5" stroke="#58B8F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-                <div>
-                    <span class="rep-brand-wordmark">REPORTEROS</span>
-                    <span class="rep-brand-sub d-none d-sm-inline">CENTRO DEPORTIVO URUGUAYO</span>
-                </div>
+<header class="ed-header">
+    <div class="ed-container ed-header-bar">
+        <div class="ed-header-left">
+            <a class="ed-brand" href="/">
+                <span class="ed-brand-mark" aria-hidden="true"></span>
+                <span class="ed-wordmark">REPORTEROS</span>
+                <span class="ed-edition-label d-none d-md-inline">URUGUAY</span>
             </a>
 
-            <nav class="rep-nav-links" aria-label="Navegación principal">
-                <NavLink class="rep-nav-item" href="" Match="NavLinkMatch.All">Portada</NavLink>
-                <NavLink class="rep-nav-item" href="partidos">Match Center</NavLink>
-                <NavLink class="rep-nav-item" href="competiciones">Competiciones</NavLink>
-                <NavLink class="rep-nav-item" href="clasificacion">Posiciones</NavLink>
-                <NavLink class="rep-nav-item" href="noticias">Noticias</NavLink>
+            <nav class="ed-primary-nav" aria-label="Navegación principal">
+                <NavLink class="ed-nav-link" href="" Match="NavLinkMatch.All">Portada</NavLink>
+                <NavLink class="ed-nav-link" href="partidos">Resultados</NavLink>
+                <NavLink class="ed-nav-link" href="clasificacion">Posiciones</NavLink>
+                <NavLink class="ed-nav-link" href="competiciones">Competiciones</NavLink>
+                <NavLink class="ed-nav-link" href="noticias">Crónicas</NavLink>
             </nav>
+        </div>
+
+        <div class="ed-header-right">
+            <span class="ed-header-date d-none d-lg-inline">@DateTime.Now.ToString("dd/MM/yyyy") · UY</span>
+            @if (Tokens.EstaAutenticado)
+            {
+                <span class="ed-editor-badge">@Tokens.Nombre (@Tokens.Rol)</span>
+                <button type="button" class="ed-link-button" @onclick="Logout">Cerrar sesión</button>
+            }
+            else
+            {
+                <a href="/login" class="ed-login-link">Redacción</a>
+            }
         </div>
     </div>
 
     @if (Tokens.EstaAutenticado)
     {
-        <div class="rep-adminbar">
-            <div class="rep-container d-flex flex-wrap align-items-center gap-2">
-                <span class="rep-adminbar-label">MESA DE EDICIÓN</span>
-                <NavLink class="rep-admin-link" href="admin/competiciones/crear">+ Competición</NavLink>
-                <NavLink class="rep-admin-link" href="admin/partidos/crear">+ Encuentro</NavLink>
-                <NavLink class="rep-admin-link" href="admin/partidos/resultado">Publicar / Corregir Marcador</NavLink>
-                <NavLink class="rep-admin-link" href="admin/articulos/crear">+ Crónica</NavLink>
-                <NavLink class="rep-admin-link" href="admin/articulos/publicar">Publicar Crónica</NavLink>
+        <div class="ed-subbar">
+            <div class="ed-container ed-subbar-inner">
+                <span class="ed-subbar-title">MESA EDITORIAL</span>
+                <NavLink class="ed-subbar-link" href="admin/partidos/resultado">Publicar / Rectificar resultado</NavLink>
+                <NavLink class="ed-subbar-link" href="admin/partidos/crear">Programar encuentro</NavLink>
+                <NavLink class="ed-subbar-link" href="admin/competiciones/crear">Nueva competición</NavLink>
+                <NavLink class="ed-subbar-link" href="admin/articulos/crear">Redactar crónica</NavLink>
+                <NavLink class="ed-subbar-link" href="admin/articulos/publicar">Publicar borrador</NavLink>
             </div>
         </div>
     }

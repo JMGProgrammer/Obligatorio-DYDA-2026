@@ -2,100 +2,45 @@
 @rendermode InteractiveServer
 @inject ReporterosApiClient Api
 
-<PageTitle>Match Center — REPORTEROS</PageTitle>
+<PageTitle>Resultados y Agenda — REPORTEROS</PageTitle>
 
-<div class="rep-page-header">
-    <div>
-        <span class="rep-tag rep-tag-accent mb-2">AGENDA Y MARCADORES</span>
-        <h1 class="rep-page-title">Match Center</h1>
-        <p class="rep-page-sub mb-0">«Cada resultado cuenta.» · Horarios en hora oficial de Uruguay (UTC-3)</p>
-    </div>
-    <div class="rep-filter-bar">
-        <span class="rep-filter-label">Temporada:</span>
-        @for (long t = 1; t <= 4; t++)
-        {
-            var temp = t;
-            <button type="button"
-                    class="rep-sport-pill @(temporadaId == temp ? "active" : "")"
-                    @onclick="() => CambiarTemporadaAsync(temp)">
-                Temporada #@temp
-            </button>
-        }
-    </div>
-</div>
-
-@if (cargando)
-{
-    <div class="rep-skeleton-hero"></div>
-}
-else if (error is not null)
-{
-    <div class="rep-error-banner">
+<div class="ed-container py-4">
+    <header class="ed-page-header">
         <div>
-            <strong>Error al consultar los encuentros</strong>
-            <div class="small mt-1">@error</div>
+            <span class="ed-kicker">CENTRO DE RESULTADOS</span>
+            <h1 class="ed-page-title">Resultados y Agenda</h1>
         </div>
-        <button class="rep-btn-primary" @onclick="Cargar">Reintentar</button>
-    </div>
-}
-else if (partidos is null || partidos.Count == 0)
-{
-    <div class="rep-empty-state">
-        <div class="rep-empty-title">No hay encuentros registrados para la Temporada #@temporadaId</div>
-        <p class="rep-empty-sub mb-3">Seleccioná otra temporada en la barra superior para consultar su fixture.</p>
-        <button class="rep-btn-secondary" @onclick="() => CambiarTemporadaAsync(1)">Ir a Temporada #1</button>
-    </div>
-}
-else
-{
-    <div class="d-flex flex-column gap-3">
-        @foreach (var p in partidos)
-        {
-            <a href="/partidos/@p.Id" class="rep-match-card @ClaseBordeDeporte(p.DeporteNombre)">
-                <div class="rep-match-card-head">
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="rep-tag @ClaseTagDeporte(p.DeporteNombre)">@p.DeporteNombre</span>
-                        <span class="rep-comp-label">@p.CompeticionNombre</span>
-                    </div>
-                    <div class="d-flex align-items-center gap-2">
-                        <span class="rep-match-date">@p.ProgramadoEn.ToString("dd/MM/yyyy · HH:mm") UY</span>
-                        <span class="rep-status-pill @ClaseEstado(p.Estado)">@TextoEstado(p.Estado)</span>
-                    </div>
-                </div>
 
-                <div class="rep-match-card-body">
-                    <div class="rep-match-team home">
-                        <span class="rep-team-name">@p.EquipoLocalNombre</span>
-                        <span class="rep-team-avatar">@Iniciales(p.EquipoLocalNombre)</span>
-                    </div>
+        <div class="ed-inline-filters" role="group" aria-label="Seleccionar temporada">
+            <span class="ed-filter-caption">Temporada:</span>
+            @for (long t = 1; t <= 4; t++)
+            {
+                var temp = t;
+                <button type="button"
+                        class="ed-filter-btn @(temporadaId == temp ? "is-active" : "")"
+                        @onclick="() => CambiarTemporadaAsync(temp)">
+                    Temporada #@temp
+                </button>
+            }
+        </div>
+    </header>
 
-                    <div class="rep-match-scorebox @(p.PuntosLocal.HasValue ? "has-score" : "pending")">
-                        @if (p.PuntosLocal.HasValue)
-                        {
-                            <span class="rep-score-digit">@p.PuntosLocal</span>
-                            <span class="rep-score-sep">:</span>
-                            <span class="rep-score-digit">@p.PuntosVisitante</span>
-                        }
-                        else
-                        {
-                            <span class="rep-score-vs">VS</span>
-                        }
-                    </div>
-
-                    <div class="rep-match-team away">
-                        <span class="rep-team-avatar rep-avatar-away">@Iniciales(p.EquipoVisitanteNombre)</span>
-                        <span class="rep-team-name">@p.EquipoVisitanteNombre</span>
-                    </div>
-                </div>
-
-                <div class="rep-match-card-foot">
-                    <span>Encuentro #@p.Id · @(p.PuntosLocal.HasValue ? $"Resultado verificado (v{p.Version})" : "Resultado pendiente de confirmación")</span>
-                    <span class="rep-match-cta">Abrir ficha técnica →</span>
-                </div>
-            </a>
-        }
-    </div>
-}
+    @if (cargando)
+    {
+        <div class="ed-loading-bar">Consultando encuentros...</div>
+    }
+    else if (error is not null)
+    {
+        <div class="ed-alert-error">
+            <span>Error al cargar los encuentros: @error</span>
+            <button type="button" class="ed-btn" @onclick="Cargar">Reintentar</button>
+        </div>
+    }
+    else
+    {
+        <MatchGroup Matches="partidos" />
+    }
+</div>
 
 @code {
     private long temporadaId = 1;
@@ -131,42 +76,4 @@ else
             cargando = false;
         }
     }
-
-    private static string Iniciales(string? nombre)
-    {
-        if (string.IsNullOrWhiteSpace(nombre)) return "UY";
-        var partes = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (partes.Length == 1)
-            return partes[0].Length >= 3 ? partes[0][..3].ToUpperInvariant() : partes[0].ToUpperInvariant();
-        return string.Concat(partes.Take(3).Select(p => char.ToUpperInvariant(p[0])));
-    }
-
-    private static string ClaseTagDeporte(string? nombre) => nombre?.ToLowerInvariant() switch
-    {
-        var n when n is not null && (n.Contains("fútbol") || n.Contains("futbol")) => "rep-tag-futbol",
-        var n when n is not null && (n.Contains("básquet") || n.Contains("basquet")) => "rep-tag-basquet",
-        _ => "rep-tag-esports"
-    };
-
-    private static string ClaseBordeDeporte(string? nombre) => nombre?.ToLowerInvariant() switch
-    {
-        var n when n is not null && (n.Contains("fútbol") || n.Contains("futbol")) => "sport-futbol",
-        var n when n is not null && (n.Contains("básquet") || n.Contains("basquet")) => "sport-basquet",
-        _ => "sport-esports"
-    };
-
-    private static string ClaseEstado(string? estado) => estado?.ToLowerInvariant() switch
-    {
-        "aprobado" or "finalizado" => "status-confirmed",
-        "corregido" => "status-corrected",
-        _ => "status-scheduled"
-    };
-
-    private static string TextoEstado(string? estado) => estado?.ToLowerInvariant() switch
-    {
-        "aprobado" => "Confirmado",
-        "corregido" => "Rectificado",
-        "programado" => "Programado",
-        _ => estado ?? "Sin confirmar"
-    };
 }

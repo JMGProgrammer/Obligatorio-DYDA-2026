@@ -8,34 +8,49 @@
 
 <PageTitle>Crear artículo — REPORTEROS</PageTitle>
 
-<h1>Crear artículo (borrador)</h1>
+<div class="ed-container py-4">
+<div class="ed-form-sheet ed-form-sheet-wide">
+<header class="ed-form-header">
+    <span class="ed-kicker">MESA EDITORIAL</span>
+    <h1 class="ed-form-title">Redactar crónica (borrador)</h1>
+</header>
 
-<EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar">
-    <div class="mb-2">
-        <label>Autor Id</label>
-        <InputNumber @bind-Value="modelo.AutorUsuarioId" class="form-control" />
+<EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar" class="ed-form">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="ed-field">
+                <label>Autor Id</label>
+                <InputNumber @bind-Value="modelo.AutorUsuarioId" class="form-control" />
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="ed-field">
+                <label>Slug URL</label>
+                <InputText @bind-Value="modelo.Slug" class="form-control" placeholder="clasico-definicion-apertura" />
+            </div>
+        </div>
     </div>
-    <div class="mb-2">
-        <label>Slug</label>
-        <InputText @bind-Value="modelo.Slug" class="form-control" />
-    </div>
-    <div class="mb-2">
-        <label>Título</label>
+    <div class="ed-field">
+        <label>Titular periodístico</label>
         <InputText @bind-Value="modelo.Titulo" class="form-control" />
     </div>
-    <div class="mb-2">
-        <label>Resumen</label>
+    <div class="ed-field">
+        <label>Bajada / Resumen</label>
         <InputText @bind-Value="modelo.Resumen" class="form-control" />
     </div>
-    <div class="mb-2">
-        <label>Cuerpo</label>
-        <InputTextArea @bind-Value="modelo.Cuerpo" class="form-control" />
+    <div class="ed-field">
+        <label>Cuerpo de la nota</label>
+        <InputTextArea @bind-Value="modelo.Cuerpo" class="form-control" rows="6" />
     </div>
-    <button type="submit" class="btn btn-primary">Crear borrador</button>
+    <div class="ed-form-actions">
+        <button type="submit" class="ed-btn">Guardar borrador</button>
+    </div>
 </EditForm>
 
-@if (mensaje is not null) { <p class="mt-2">@mensaje</p> }
-@if (error is not null) { <p class="text-danger mt-2">Error: @error</p> }
+@if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
+@if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
+</div>
+</div>
 
 @code {
     protected override void OnInitialized()

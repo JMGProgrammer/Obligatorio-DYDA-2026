@@ -5,21 +5,25 @@
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
 @inject NavigationManager Nav
-@inject NavigationManager Nav
 
-<PageTitle>Crear competición — REPORTEROS</PageTitle>
+<PageTitle>Nueva competición — REPORTEROS</PageTitle>
 
-<h1>Crear competición</h1>
+<div class="ed-container py-4">
+<div class="ed-form-sheet">
+<header class="ed-form-header">
+    <span class="ed-kicker">MESA EDITORIAL</span>
+    <h1 class="ed-form-title">Registrar competición</h1>
+</header>
 
 @if (cargando)
 {
-    <p>Cargando...</p>
+    <div class="ed-loading-bar">Cargando catálogo...</div>
 }
 else
 {
-    <EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar">
-        <div class="mb-2">
-            <label>Deporte</label>
+    <EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar" class="ed-form">
+        <div class="ed-field">
+            <label>Disciplina</label>
             <InputSelect @bind-Value="modelo.DeporteId" class="form-control">
                 @foreach (var d in deportes ?? new())
                 {
@@ -27,34 +31,44 @@ else
                 }
             </InputSelect>
         </div>
-        <div class="mb-2">
-            <label>Nombre</label>
+        <div class="ed-field">
+            <label>Nombre oficial</label>
             <InputText @bind-Value="modelo.Nombre" class="form-control" />
         </div>
-        <div class="mb-2">
-            <label>Ámbito</label>
-            <InputText @bind-Value="modelo.Ambito" class="form-control" />
+        <div class="row g-3">
+            <div class="col-6">
+                <div class="ed-field">
+                    <label>Ámbito</label>
+                    <InputText @bind-Value="modelo.Ambito" class="form-control" />
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="ed-field">
+                    <label>Formato</label>
+                    <InputText @bind-Value="modelo.Formato" class="form-control" />
+                </div>
+            </div>
         </div>
-        <div class="mb-2">
-            <label>Formato</label>
-            <InputText @bind-Value="modelo.Formato" class="form-control" />
-        </div>
-        <div class="mb-2">
+        <div class="ed-field">
             <label>Juego Id (opcional, solo esports)</label>
             <InputNumber @bind-Value="modelo.JuegoId" class="form-control" />
         </div>
-        <button type="submit" class="btn btn-primary">Crear</button>
+        <div class="ed-form-actions">
+            <button type="submit" class="ed-btn">Crear competición</button>
+        </div>
     </EditForm>
 
     @if (mensaje is not null)
     {
-        <p class="mt-2">@mensaje</p>
+        <div class="ed-alert-ok mt-3">@mensaje</div>
     }
     @if (error is not null)
     {
-        <p class="text-danger mt-2">Error: @error</p>
+        <div class="ed-alert-error mt-3">Error: @error</div>
     }
 }
+</div>
+</div>
 
 @code {
     private List<DeporteReadDTO>? deportes;

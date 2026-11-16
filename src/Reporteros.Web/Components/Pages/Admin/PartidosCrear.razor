@@ -8,69 +8,98 @@
 
 <PageTitle>Crear partido — REPORTEROS</PageTitle>
 
-<h1>Crear partido</h1>
+<div class="ed-container py-4">
+<div class="ed-form-sheet ed-form-sheet-wide">
+<header class="ed-form-header">
+    <span class="ed-kicker">MESA EDITORIAL</span>
+    <h1 class="ed-form-title">Programar encuentro</h1>
+</header>
 
 @if (cargando)
 {
-    <p>Cargando...</p>
+    <div class="ed-loading-bar">Cargando catálogos...</div>
 }
 else
 {
-    <EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar">
-        <div class="mb-2">
-            <label>Competición</label>
-            <InputSelect @bind-Value="competicionId" class="form-control" @bind-Value:after="CargarTemporadas">
-                @foreach (var c in competiciones ?? new())
-                {
-                    <option value="@c.Id">@c.Nombre</option>
-                }
-            </InputSelect>
+    <EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar" class="ed-form">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="ed-field">
+                    <label>Competición</label>
+                    <InputSelect @bind-Value="competicionId" class="form-control" @bind-Value:after="CargarTemporadas">
+                        @foreach (var c in competiciones ?? new())
+                        {
+                            <option value="@c.Id">@c.Nombre</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="ed-field">
+                    <label>Temporada</label>
+                    <InputSelect @bind-Value="modelo.TemporadaId" class="form-control">
+                        @foreach (var t in temporadas)
+                        {
+                            <option value="@t.Id">@t.Etiqueta (@t.Estado)</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
         </div>
-        <div class="mb-2">
-            <label>Temporada</label>
-            <InputSelect @bind-Value="modelo.TemporadaId" class="form-control">
-                @foreach (var t in temporadas)
-                {
-                    <option value="@t.Id">@t.Etiqueta (@t.Estado)</option>
-                }
-            </InputSelect>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="ed-field">
+                    <label>Equipo local</label>
+                    <InputSelect @bind-Value="modelo.EquipoLocalId" class="form-control">
+                        @foreach (var e in equipos ?? new())
+                        {
+                            <option value="@e.Id">@e.Nombre</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="ed-field">
+                    <label>Equipo visitante</label>
+                    <InputSelect @bind-Value="modelo.EquipoVisitanteId" class="form-control">
+                        @foreach (var e in equipos ?? new())
+                        {
+                            <option value="@e.Id">@e.Nombre</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
         </div>
-        <div class="mb-2">
-            <label>Equipo local</label>
-            <InputSelect @bind-Value="modelo.EquipoLocalId" class="form-control">
-                @foreach (var e in equipos ?? new())
-                {
-                    <option value="@e.Id">@e.Nombre</option>
-                }
-            </InputSelect>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="ed-field">
+                    <label>Fecha y hora</label>
+                    <InputDate Type="InputDateType.DateTimeLocal" @bind-Value="fecha" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="ed-field">
+                    <label>Mejor de (esports, opcional)</label>
+                    <InputNumber @bind-Value="modelo.MejorDe" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="ed-field">
+                    <label>Fuente Id (opcional)</label>
+                    <InputNumber @bind-Value="modelo.FuenteId" class="form-control" />
+                </div>
+            </div>
         </div>
-        <div class="mb-2">
-            <label>Equipo visitante</label>
-            <InputSelect @bind-Value="modelo.EquipoVisitanteId" class="form-control">
-                @foreach (var e in equipos ?? new())
-                {
-                    <option value="@e.Id">@e.Nombre</option>
-                }
-            </InputSelect>
+        <div class="ed-form-actions">
+            <button type="submit" class="ed-btn">Programar encuentro</button>
         </div>
-        <div class="mb-2">
-            <label>Fecha/hora (UTC)</label>
-            <InputDate Type="InputDateType.DateTimeLocal" @bind-Value="fecha" class="form-control" />
-        </div>
-        <div class="mb-2">
-            <label>Mejor de (esports, opcional)</label>
-            <InputNumber @bind-Value="modelo.MejorDe" class="form-control" />
-        </div>
-        <div class="mb-2">
-            <label>Fuente Id (opcional)</label>
-            <InputNumber @bind-Value="modelo.FuenteId" class="form-control" />
-        </div>
-        <button type="submit" class="btn btn-primary">Crear</button>
     </EditForm>
 
-    @if (mensaje is not null) { <p class="mt-2">@mensaje</p> }
-    @if (error is not null) { <p class="text-danger mt-2">Error: @error</p> }
+    @if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
+    @if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
 }
+</div>
+</div>
 
 @code {
     private List<CompeticionReadDTO>? competiciones;

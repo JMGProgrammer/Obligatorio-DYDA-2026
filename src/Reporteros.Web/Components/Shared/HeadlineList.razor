@@ -1,0 +1,53 @@
+@namespace Reporteros.Web.Components.Shared
+
+<div class="ed-headline-stack">
+    @if (Articles is null || Articles.Count == 0)
+    {
+        <p class="ed-muted-note">No hay otras notas publicadas en esta edición.</p>
+    }
+    else
+    {
+        var index = 0;
+        @foreach (var item in Articles)
+        {
+            index++;
+            <article class="ed-secondary-item @(index == 1 ? "is-featured-secondary" : "")">
+                @if (index == 1 && ShowThumbnailOnFirst)
+                {
+                    <a href="/noticias/@item.Slug" class="ed-sec-thumb" aria-hidden="true" tabindex="-1">
+                        <img src="@ResolveThumb(item)" alt="" loading="lazy" />
+                    </a>
+                }
+                <div class="ed-sec-body">
+                    <div class="ed-kicker-row">
+                        <span class="ed-kicker-muted">@item.AutorNombre</span>
+                        <span class="ed-kicker-sep">·</span>
+                        <time class="ed-timestamp">@(item.PublicadoEn?.ToString("dd/MM HH:mm") ?? "Reciente")</time>
+                    </div>
+                    <h3 class="ed-sec-headline">
+                        <a href="/noticias/@item.Slug">@item.Titulo</a>
+                    </h3>
+                    @if (index <= 2)
+                    {
+                        <p class="ed-sec-summary">@item.Resumen</p>
+                    }
+                </div>
+            </article>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<ArticuloReadDTO>? Articles { get; set; }
+    [Parameter] public bool ShowThumbnailOnFirst { get; set; } = true;
+
+    private static string ResolveThumb(ArticuloReadDTO art)
+    {
+        var text = $"{art.Titulo} {art.Resumen}".ToLowerInvariant();
+        if (text.Contains("básquet") || text.Contains("basquet"))
+            return "https://images.unsplash.com/photo-1519861531473-9200262188bf?auto=format&fit=crop&w=600&q=80";
+        if (text.Contains("esport") || text.Contains("valorant") || text.Contains("gaming"))
+            return "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=600&q=80";
+        return "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=600&q=80";
+    }
+}
