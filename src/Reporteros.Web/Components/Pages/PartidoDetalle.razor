@@ -1,0 +1,60 @@
+@page "/partidos/{id:long}"
+
+@inject ReporterosApiClient Api
+
+<PageTitle>@(partido is not null ? $"{partido.EquipoLocalNombre} vs {partido.EquipoVisitanteNombre}" : "Ficha de partido") — REPORTEROS</PageTitle>
+
+@if (cargando)
+{
+    <p>Cargando...</p>
+}
+else if (error is not null)
+{
+    <p class="text-danger">Error: @error</p>
+}
+else if (partido is not null)
+{
+    <h1>@partido.EquipoLocalNombre vs @partido.EquipoVisitanteNombre</h1>
+    <p class="text-muted">@partido.DeporteNombre · @partido.CompeticionNombre</p>
+
+    <div class="card my-3">
+        <div class="card-body">
+            <h2 class="card-title">
+                @(partido.PuntosLocal.HasValue ? $"{partido.PuntosLocal} - {partido.PuntosVisitante}" : "Sin marcador")
+            </h2>
+            <p class="mb-1"><strong>Estado:</strong> @partido.Estado</p>
+            <p class="mb-1"><strong>Programado:</strong> @partido.ProgramadoEn.ToString("yyyy-MM-dd HH:mm")</p>
+            <p class="mb-0"><strong>Versión resultado:</strong> @partido.Version</p>
+        </div>
+    </div>
+
+    <p><a href="/partidos">Volver a partidos</a></p>
+}
+else
+{
+    <p>Partido no encontrado.</p>
+    <p><a href="/partidos">Volver a partidos</a></p>
+}
+
+@code {
+    [Parameter] public long id { get; set; }
+    private PartidoReadDTO? partido;
+    private bool cargando = true;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            partido = await Api.GetPartidoPorIdAsync(id);
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

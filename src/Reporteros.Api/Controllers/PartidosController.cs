@@ -30,6 +30,14 @@ namespace Reporteros.Api.Controllers
             return Ok(resultado);
         }
 
+        [HttpGet("{id:long}")]
+        public async Task<ActionResult<PartidoReadDTO>> ObtenerPorId(long id, CancellationToken cancellationToken)
+        {
+            var partido = await _servicio.ObtenerPorIdAsync(id, cancellationToken);
+            if (partido is null) return NotFound();
+            return Ok(partido);
+        }
+
         [Authorize(Roles = "admin,editor")]
         [HttpPost]
         public async Task<ActionResult<PartidoReadDTO>> Crear([FromBody] PartidoCreateDTO dto, CancellationToken cancellationToken)

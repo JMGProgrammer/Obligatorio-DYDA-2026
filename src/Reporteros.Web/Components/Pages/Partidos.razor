@@ -36,6 +36,7 @@ else if (partidos is not null)
                 <th>Estado</th>
                 <th>Marcador</th>
                 <th>Versión</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -51,6 +52,7 @@ else if (partidos is not null)
                     <td>@p.Estado</td>
                     <td>@(p.PuntosLocal.HasValue ? $"{p.PuntosLocal} - {p.PuntosVisitante}" : "-")</td>
                     <td>@p.Version</td>
+                    <td><a href="/partidos/@p.Id">Ficha</a></td>
                 </tr>
             }
         </tbody>

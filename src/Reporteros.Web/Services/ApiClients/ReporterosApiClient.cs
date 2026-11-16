@@ -79,6 +79,17 @@ public sealed class ReporterosApiClient(HttpClient httpClient)
                ?? new List<PartidoReadDTO>();
     }
 
+    public async Task<PartidoReadDTO?> GetPartidoPorIdAsync(long id, CancellationToken cancellationToken = default)
+    {
+        var response = await _http.GetAsync($"api/v1/partidos/{id}", cancellationToken);
+        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<PartidoReadDTO>(cancellationToken);
+    }
+
     public async Task<CompeticionReadDTO> CrearCompeticionAsync(CompeticionCreateDTO input, CancellationToken cancellationToken = default)
     {
         var response = await _http.PostAsJsonAsync("api/v1/competiciones", input, cancellationToken);

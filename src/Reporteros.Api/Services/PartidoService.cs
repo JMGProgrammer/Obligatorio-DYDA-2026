@@ -69,6 +69,14 @@ namespace Reporteros.Api.Services
             return partidos.Select(Mapear).ToList();
         }
 
+        public async Task<PartidoReadDTO?> ObtenerPorIdAsync(long id, CancellationToken cancellationToken = default)
+        {
+            var partido = await ConsultaBase()
+                .FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+
+            return partido is null ? null : Mapear(partido);
+        }
+
         public async Task<PartidoReadDTO> CrearAsync(PartidoCreateDTO dto, CancellationToken cancellationToken = default)
         {
             if (dto.EquipoLocalId == dto.EquipoVisitanteId)
