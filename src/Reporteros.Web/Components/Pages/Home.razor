@@ -2,33 +2,117 @@
 
 @inject ReporterosApiClient Api
 
-<PageTitle>REPORTEROS</PageTitle>
+<PageTitle>REPORTEROS — Inicio</PageTitle>
 
-<h1>REPORTEROS</h1>
-<p>Centro de información deportiva uruguaya.</p>
+<div class="rep-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h1 class="mb-1 fw-bold">REPORTEROS</h1>
+            <p class="text-muted mb-0">Centro de información deportiva uruguaya · Fútbol, Básquetbol y Esports</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/partidos" class="btn btn-primary btn-sm">Ver partidos</a>
+            <a href="/clasificacion" class="btn btn-outline-primary btn-sm">Clasificación</a>
+            <a href="/noticias" class="btn btn-outline-secondary btn-sm">Noticias</a>
+        </div>
+    </div>
+</div>
 
 @if (cargando)
 {
-    <p>Cargando...</p>
+    <p>Cargando portada...</p>
 }
 else if (error is not null)
 {
-    <p class="text-danger">Error: @error</p>
+    <div class="alert alert-danger">Error al cargar portada: @error</div>
 }
-else if (deportes is not null)
+else
 {
-    <h2>Deportes</h2>
-    <ul>
-        @foreach (var d in deportes)
-        {
-            <li>@d.Nombre (@d.Tipo) — <a href="/competiciones">ver competiciones</a></li>
-        }
-    </ul>
-    <p>API saludable: @(saludable ? "si" : "no")</p>
+    @if (deportes is not null && deportes.Count > 0)
+    {
+        <h2 class="h5 rep-section-title">Disciplinas</h2>
+        <div class="row g-3 mb-4">
+            @foreach (var d in deportes)
+            {
+                <div class="col-12 col-md-4">
+                    <div class="rep-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <span class="rep-badge @BadgeDeporte(d.Nombre) mb-2">@d.Tipo</span>
+                            <h3 class="h5 fw-bold mb-1">@d.Nombre</h3>
+                        </div>
+                        <a href="/competiciones" class="text-decoration-none small fw-semibold mt-2">Ver competiciones →</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="row g-4 mb-4">
+        <div class="col-12 col-lg-7">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h5 rep-section-title mb-0">Partidos recientes y próximos</h2>
+                <a href="/partidos" class="small text-decoration-none">Ver todos</a>
+            </div>
+            @if (partidos is null || partidos.Count == 0)
+            {
+                <div class="rep-card text-muted">No hay partidos cargados.</div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var p in partidos.Take(5))
+                    {
+                        <a href="/partidos/@p.Id" class="rep-card text-decoration-none text-reset d-block">
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <div>
+                                    <div class="small text-muted">@p.DeporteNombre · @p.CompeticionNombre</div>
+                                    <div class="fw-semibold">@p.EquipoLocalNombre vs @p.EquipoVisitanteNombre</div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="fw-bold">
+                                        @(p.PuntosLocal.HasValue ? $"{p.PuntosLocal} - {p.PuntosVisitante}" : p.ProgramadoEn.ToString("dd/MM HH:mm"))
+                                    </div>
+                                    <span class="rep-badge @BadgeEstado(p.Estado)">@p.Estado</span>
+                                </div>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="h5 rep-section-title mb-0">Últimas noticias</h2>
+                <a href="/noticias" class="small text-decoration-none">Ver todas</a>
+            </div>
+            @if (articulos is null || articulos.Count == 0)
+            {
+                <div class="rep-card text-muted">No hay noticias publicadas.</div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var a in articulos.Take(3))
+                    {
+                        <a href="/noticias/@a.Slug" class="rep-card text-decoration-none text-reset d-block">
+                            <div class="fw-semibold mb-1">@a.Titulo</div>
+                            <div class="small text-muted">@a.Resumen</div>
+                            <div class="small text-muted mt-1">@a.PublicadoEn?.ToString("yyyy-MM-dd") · @a.AutorNombre</div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <p class="small text-muted">Estado API: @(saludable ? "En línea" : "Sin respuesta")</p>
 }
 
 @code {
     private List<DeporteReadDTO>? deportes;
+    private List<PartidoReadDTO>? partidos;
+    private List<ArticuloReadDTO>? articulos;
     private bool cargando = true;
     private bool saludable;
     private string? error;
@@ -39,6 +123,8 @@ else if (deportes is not null)
         {
             saludable = await Api.IsHealthyAsync();
             deportes = await Api.GetDeportesAsync();
+            partidos = await Api.GetPartidosPorTemporadaAsync(1);
+            articulos = await Api.GetArticulosAsync();
         }
         catch (Exception ex)
         {
@@ -49,4 +135,18 @@ else if (deportes is not null)
             cargando = false;
         }
     }
+
+    private static string BadgeEstado(string? estado) => estado?.ToLowerInvariant() switch
+    {
+        "aprobado" => "rep-badge-aprobado",
+        "corregido" => "rep-badge-corregido",
+        _ => "rep-badge-programado"
+    };
+
+    private static string BadgeDeporte(string? nombre) => nombre?.ToLowerInvariant() switch
+    {
+        var n when n is not null && n.Contains("fútbol") || (n is not null && n.Contains("futbol")) => "rep-badge-futbol",
+        var n when n is not null && (n.Contains("básquet") || n.Contains("basquet")) => "rep-badge-basquet",
+        _ => "rep-badge-esports"
+    };
 }
