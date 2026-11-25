@@ -1,6 +1,7 @@
 @implements IDisposable
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject Reporteros.Web.Services.TokenStorage Tokens
+@inject Reporteros.Web.Services.SesionStorage Sesion
 @inject NavigationManager Nav
 
 <header class="ed-header">
@@ -35,7 +36,7 @@
         </div>
     </div>
 
-    @if (Tokens.EstaAutenticado)
+    @if (PuedeEditar)
     {
         <div class="ed-subbar">
             <div class="ed-container ed-subbar-inner">
@@ -51,9 +52,21 @@
 </header>
 
 @code {
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         Tokens.OnChange += StateHasChanged;
+        // sessionStorage solo existe durante renderizado interactivo.
+        if (RendererInfo.IsInteractive)
+        {
+            try
+            {
+                await Sesion.RestaurarAsync();
+            }
+            catch (JSException)
+            {
+                // Sin almacenamiento disponible, la sesión queda solo en memoria.
+            }
+        }
     }
 
     public void Dispose()
@@ -61,9 +74,11 @@
         Tokens.OnChange -= StateHasChanged;
     }
 
-    private void Logout()
+    private bool PuedeEditar => Tokens.EstaAutenticado && Tokens.Rol is "admin" or "editor" or "revisor";
+
+    private async Task Logout()
     {
-        Tokens.Limpiar();
+        await Sesion.BorrarAsync();
         Nav.NavigateTo("/");
     }
 }

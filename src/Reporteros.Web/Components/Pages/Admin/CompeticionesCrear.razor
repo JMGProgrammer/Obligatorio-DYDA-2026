@@ -1,6 +1,6 @@
 @page "/admin/competiciones/crear"
 
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
@@ -88,7 +88,7 @@ else
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErroresApi.Describir(ex);
         }
         finally
         {
@@ -108,7 +108,7 @@ else
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErroresApi.Describir(ex);
         }
     }
 }

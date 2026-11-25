@@ -1,3 +1,6 @@
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -7,9 +10,6 @@ using Microsoft.IdentityModel.Tokens;
 using Reporteros.Api.Data;
 using Reporteros.Api.DTOs;
 using Reporteros.Api.Models;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 
 namespace Reporteros.Api.Controllers
 {
@@ -41,8 +41,8 @@ namespace Reporteros.Api.Controllers
             if (resultado == PasswordVerificationResult.Failed)
                 return Unauthorized(new { error = "Credenciales invalidas." });
 
-            var token = GenerarToken(usuario);
             var expira = DateTime.UtcNow.AddHours(8);
+            var token = GenerarToken(usuario, expira);
 
             return Ok(new LoginResponseDTO
             {
@@ -79,9 +79,9 @@ namespace Reporteros.Api.Controllers
             });
         }
 
-        private string GenerarToken(Usuario usuario)
+        private string GenerarToken(Usuario usuario, DateTime expira)
         {
-            var key = _config["Jwt:Key"] ?? "ReporterosDevSigningKey_AtLeast32CharsLong!!";
+            var key = _config["Jwt:Key"] ?? throw new InvalidOperationException("Falta la configuración 'Jwt:Key'.");
             var issuer = _config["Jwt:Issuer"] ?? "Reporteros";
             var audience = _config["Jwt:Audience"] ?? "Reporteros";
 
@@ -101,7 +101,7 @@ namespace Reporteros.Api.Controllers
                 issuer: issuer,
                 audience: audience,
                 claims: claims,
-                expires: DateTime.UtcNow.AddHours(8),
+                expires: expira,
                 signingCredentials: creds);
 
             return new JwtSecurityTokenHandler().WriteToken(token);

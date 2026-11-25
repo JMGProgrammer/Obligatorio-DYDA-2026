@@ -49,16 +49,25 @@
 ## ADR-017 — Modo de renderizado Blazor (APROBADO POR EL EQUIPO)
 Blazor Web App + Interactive Server, manteniendo peticiones HTTP a API separada. La aplicación base fue generada con este modo.
 
-## ADR-018 — Estrategia de acceso a datos (PENDIENTE)
-EF Core y migraciones si existe proveedor compatible con la versión del SDK de la materia; alternativa de repositorios ADO.NET con scripts versionados si lo exigen.
+## ADR-018 — Estrategia de acceso a datos (APROBADO E IMPLEMENTADO)
+EF Core 9 con proveedor Pomelo/MySqlConnector sobre .NET 10, migraciones versionadas y fábrica en tiempo de diseño. Se descartan repositorios ADO.NET con scripts manuales.
 
 ## ADR-019 — Monorepo simplificado (APROBADO POR EL EQUIPO)
 - **Decisión:** mantener un único repositorio con una solución clásica `Reporteros.sln` que contiene solo `Reporteros.Api` y `Reporteros.Web`; `mobile/`, documentación y recursos conviven fuera de la solución.
 - **Contexto:** el equipo conoce una organización API por carpetas (`Controllers`, `Services`, `DTOs`, `Models`) y prioriza una curva de aprendizaje gradual.
 - **Consecuencia:** no se crean proyectos separados Domain/Application/Infrastructure/Contracts. Los límites se aplican mediante estructura, revisión de PR y reglas documentadas. Si el proyecto crece, las carpetas pueden extraerse a proyectos sin cambiar el contrato HTTP.
 
+## ADR-020 — Cliente móvil (APROBADO POR EL EQUIPO)
+Tecnología cerrada como Expo + React Native consumiendo la misma API HTTP/JSON; se implementa en la fase final (W4), sin acceso directo a MySQL ni lógica de negocio duplicada.
+
 ## ADR-021 — Secuenciación API-first (DB + API antes que Web)
 - **Decisión:** asentar primero la base de datos y la API con datos de prueba en abundancia; la Web (Blazor) se aborda recién cuando la API esté validada con un cliente HTTP independiente (curl/Postman) y tests de integración verdes (TC-API-01..07).
 - **Contexto:** evitar pantallas Blazor con datos hardcodeados y consumo de endpoints no estabilizados; validar el contrato HTTP sin depender del frontend.
 - **Consecuencias:** gate explícito "API estable" antes de W1; seed de datos abundante y representativo como requisito previo; la Web reutiliza el mismo cliente HTTP y no duplica reglas.
 - **Revisión:** si la docencia exige demo temprana de UI, se puede usar un cliente HTTP independiente como evidencia sin adelantar Blazor.
+
+## ADR-022 — Autenticación JWT e identidad derivada del token (IMPLEMENTADO)
+- **Decisión:** JWT Bearer emitido por la API, con roles `admin`, `editor`, `revisor` y `visitante`. La web guarda la sesión en `sessionStorage` protegido y envía el token por solicitud; la API obtiene autor y editor del claim `NameIdentifier`.
+- **Contexto:** se descarta ASP.NET Core Identity y el envío de IDs de usuario desde formularios o query params, que permitía suplantación en auditoría.
+- **Consecuencias:** `Jwt:Key` es obligatoria fuera de Development; los DTO de creación ya no incluyen `AutorUsuarioId` ni aceptan `editorId`; el handler compartido de `HttpClientFactory` se reemplaza por headers por solicitud.
+- **Revisión:** si se agrega cliente móvil en navegador, evaluar CORS y renovación de token antes de reutilizar la sesión web.

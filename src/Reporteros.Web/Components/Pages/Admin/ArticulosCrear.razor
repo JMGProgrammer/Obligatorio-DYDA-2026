@@ -1,6 +1,6 @@
 @page "/admin/articulos/crear"
 
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
@@ -16,18 +16,11 @@
 </header>
 
 <EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar" class="ed-form">
+    <DataAnnotationsValidator />
     <div class="row g-3">
-        <div class="col-md-4">
-            <div class="ed-field">
-                <label>Autor Id</label>
-                <InputNumber @bind-Value="modelo.AutorUsuarioId" class="form-control" />
-            </div>
-        </div>
-        <div class="col-md-8">
-            <div class="ed-field">
-                <label>Slug URL</label>
-                <InputText @bind-Value="modelo.Slug" class="form-control" placeholder="clasico-definicion-apertura" />
-            </div>
+        <div class="ed-field">
+            <label>Slug URL</label>
+            <InputText @bind-Value="modelo.Slug" class="form-control" placeholder="clasico-definicion-apertura" />
         </div>
     </div>
     <div class="ed-field">
@@ -58,7 +51,7 @@
         if (!Tokens.EstaAutenticado) { Nav.NavigateTo("/login"); }
     }
 
-    private ArticuloCreateDTO modelo = new() { AutorUsuarioId = 2 };
+    private ArticuloCreateDTO modelo = new();
     private string? error;
     private string? mensaje;
 
@@ -70,11 +63,11 @@
         {
             var creado = await Api.CrearArticuloAsync(modelo);
             mensaje = $"Borrador creado Id={creado.Id}: {creado.Titulo}";
-            modelo = new ArticuloCreateDTO { AutorUsuarioId = modelo.AutorUsuarioId };
+            modelo = new ArticuloCreateDTO();
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErroresApi.Describir(ex);
         }
     }
 }

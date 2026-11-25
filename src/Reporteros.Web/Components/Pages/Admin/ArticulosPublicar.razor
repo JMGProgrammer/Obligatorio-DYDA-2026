@@ -1,6 +1,6 @@
 @page "/admin/articulos/publicar"
 
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
@@ -50,7 +50,7 @@
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErroresApi.Describir(ex);
         }
     }
 }

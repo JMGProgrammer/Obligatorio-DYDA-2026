@@ -231,6 +231,21 @@ namespace Reporteros.Api.Data
             modelBuilder.Entity<ArticuloDeporte>().HasData(
                 new ArticuloDeporte { ArticuloId = 1, DeporteId = 1 }
             );
+
+            // Juego de datos ampliado (IDs nuevos: la migracion solo inserta filas).
+            modelBuilder.Entity<Juego>().HasData(SeedDataAmpliado.Juegos);
+            modelBuilder.Entity<Fuente>().HasData(SeedDataAmpliado.Fuentes);
+            modelBuilder.Entity<Usuario>().HasData(SeedDataAmpliado.Usuarios);
+            modelBuilder.Entity<Competicion>().HasData(SeedDataAmpliado.Competiciones);
+            modelBuilder.Entity<Temporada>().HasData(SeedDataAmpliado.Temporadas);
+            modelBuilder.Entity<Equipo>().HasData(SeedDataAmpliado.Equipos);
+            modelBuilder.Entity<EquipoTemporada>().HasData(SeedDataAmpliado.EquiposTemporada);
+            modelBuilder.Entity<Partido>().HasData(SeedDataAmpliado.Partidos);
+            modelBuilder.Entity<EventoPartido>().HasData(SeedDataAmpliado.EventosPartido);
+            modelBuilder.Entity<RevisionResultado>().HasData(SeedDataAmpliado.RevisionesResultado);
+            modelBuilder.Entity<Articulo>().HasData(SeedDataAmpliado.Articulos);
+            modelBuilder.Entity<ArticuloDeporte>().HasData(SeedDataAmpliado.ArticulosDeporte);
+            modelBuilder.Entity<RegistroAuditoria>().HasData(SeedDataAmpliado.RegistrosAuditoria);
         }
     }
 }

@@ -15,6 +15,27 @@ namespace Reporteros.Api.Services
             _contexto = contexto;
         }
 
+        public async Task<IReadOnlyList<TemporadaReadDTO>> ObtenerTodasAsync(CancellationToken cancellationToken = default)
+        {
+            return await _contexto.Temporadas
+                .AsNoTracking()
+                .Include(t => t.Competicion)
+                .OrderBy(t => t.Competicion.DeporteId)
+                .ThenBy(t => t.CompeticionId)
+                .ThenBy(t => t.Inicio)
+                .Select(t => new TemporadaReadDTO
+                {
+                    Id = t.Id,
+                    CompeticionId = t.CompeticionId,
+                    CompeticionNombre = t.Competicion.Nombre,
+                    Etiqueta = t.Etiqueta,
+                    Inicio = t.Inicio,
+                    Fin = t.Fin,
+                    Estado = t.Estado
+                })
+                .ToListAsync(cancellationToken);
+        }
+
         public async Task<IReadOnlyList<TemporadaReadDTO>> ObtenerPorCompeticionAsync(long competicionId, CancellationToken cancellationToken = default)
         {
             return await _contexto.Temporadas

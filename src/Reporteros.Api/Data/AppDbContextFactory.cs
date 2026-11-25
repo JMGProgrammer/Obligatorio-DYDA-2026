@@ -23,7 +23,7 @@ namespace Reporteros.Api.Data
                 .Build();
 
             var cadena = configuracion.GetConnectionString("DefaultConnection")
-                ?? "Server=localhost;Database=reporteros;User=reporteros;Password=reporteros;";
+                ?? "Server=localhost;Database=reporteros;User=<USUARIO>;Password=<PASSWORD>;";
 
             var opciones = new DbContextOptionsBuilder<AppDbContext>()
                 .UseMySql(cadena, ServerVersion.Create(new Version(8, 0, 0), ServerType.MySql))

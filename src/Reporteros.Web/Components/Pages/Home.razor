@@ -1,5 +1,5 @@
 @page "/"
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
 
 <PageTitle>REPORTEROS — Periodismo y resultados del deporte uruguayo</PageTitle>
@@ -119,6 +119,7 @@ else
 @code {
     private List<DeporteReadDTO>? deportes;
     private List<CompeticionReadDTO>? competiciones;
+    private List<TemporadaReadDTO> temporadas = new();
     private List<PartidoReadDTO> todosLosPartidos = new();
     private List<ArticuloReadDTO>? articulos;
     private List<StandingsReadDTO>? standingsPortada;
@@ -147,7 +148,8 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        await CargarDatosAsync();
+        if (RendererInfo.IsInteractive)
+            await CargarDatosAsync();
     }
 
     private async Task CargarDatosAsync()
@@ -159,14 +161,16 @@ else
             deportes = await Api.GetDeportesAsync();
             competiciones = await Api.GetCompeticionesAsync();
             articulos = await Api.GetArticulosAsync();
-            standingsPortada = await Api.GetStandingsAsync(1);
+            temporadas = await Api.GetTemporadasAsync();
+            if (temporadas.Count > 0)
+                standingsPortada = await Api.GetStandingsAsync(temporadas.First().Id);
 
             var acumulados = new List<PartidoReadDTO>();
-            for (long tempId = 1; tempId <= 4; tempId++)
+            foreach (var temp in temporadas)
             {
                 try
                 {
-                    var lista = await Api.GetPartidosPorTemporadaAsync(tempId);
+                    var lista = await Api.GetPartidosPorTemporadaAsync(temp.Id);
                     if (lista.Count > 0)
                     {
                         acumulados.AddRange(lista);
@@ -186,7 +190,7 @@ else
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErroresApi.Describir(ex);
         }
         finally
         {

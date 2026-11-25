@@ -16,6 +16,13 @@ namespace Reporteros.Api.Controllers
             _servicio = servicio;
         }
 
+        [HttpGet]
+        public async Task<ActionResult<IReadOnlyList<TemporadaReadDTO>>> ObtenerTodas(CancellationToken cancellationToken)
+        {
+            var resultado = await _servicio.ObtenerTodasAsync(cancellationToken);
+            return Ok(resultado);
+        }
+
         [HttpGet("por-competicion/{competicionId:long}")]
         public async Task<ActionResult<IReadOnlyList<TemporadaReadDTO>>> ObtenerPorCompeticion(long competicionId, CancellationToken cancellationToken)
         {

@@ -1,20 +1,27 @@
-namespace Reporteros.Web.Services.ApiClients;
-
+using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Reporteros.Web.DTOs;
 
-// Cliente tipado de la API: las paginas inyectan esta clase y llaman metodos,
-// sin conocer URLs ni detalles de HTTP. La BaseAddress se fija en Program.cs.
-public sealed class ReporterosApiClient(HttpClient httpClient)
+namespace Reporteros.Web.Services.ApiClients;
+
+/// <summary>
+/// Cliente tipado de la API. El token se agrega a cada solicitud desde el TokenStorage
+/// del circuito Blazor: un DelegatingHandler de IHttpClientFactory vive en otro scope
+/// y no ve la sesión del usuario.
+/// </summary>
+public sealed class ReporterosApiClient(HttpClient httpClient, TokenStorage tokens)
 {
     private readonly HttpClient _http = httpClient;
+    private readonly TokenStorage _tokens = tokens;
 
     public async Task<bool> IsHealthyAsync(CancellationToken cancellationToken = default)
     {
         try
         {
-            using var response = await _http.GetAsync("health", cancellationToken);
-            return response.IsSuccessStatusCode;
+            using var solicitud = CrearSolicitud(HttpMethod.Get, "health");
+            using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+            return respuesta.IsSuccessStatusCode;
         }
         catch (HttpRequestException)
         {
@@ -28,139 +35,115 @@ public sealed class ReporterosApiClient(HttpClient httpClient)
 
     public async Task<LoginResponseDTO?> LoginAsync(LoginRequestDTO input, CancellationToken cancellationToken = default)
     {
-        var response = await _http.PostAsJsonAsync("api/v1/auth/login", input, cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        using var solicitud = CrearSolicitud(HttpMethod.Post, "api/v1/auth/login", input);
+        using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+        if (respuesta.StatusCode == HttpStatusCode.Unauthorized)
             return null;
-        return await response.Content.ReadFromJsonAsync<LoginResponseDTO>(cancellationToken);
+        respuesta.EnsureSuccessStatusCode();
+        return await respuesta.Content.ReadFromJsonAsync<LoginResponseDTO>(cancellationToken);
     }
 
-    public async Task<List<DeporteReadDTO>> GetDeportesAsync(CancellationToken cancellationToken = default)
-    {
-        return await _http.GetFromJsonAsync<List<DeporteReadDTO>>("api/v1/deportes", cancellationToken)
-               ?? new List<DeporteReadDTO>();
-    }
+    public Task<List<DeporteReadDTO>> GetDeportesAsync(CancellationToken cancellationToken = default)
+        => LeerListaAsync<DeporteReadDTO>("api/v1/deportes", cancellationToken);
 
-    public async Task<List<CompeticionReadDTO>> GetCompeticionesAsync(CancellationToken cancellationToken = default)
-    {
-        return await _http.GetFromJsonAsync<List<CompeticionReadDTO>>("api/v1/competiciones", cancellationToken)
-               ?? new List<CompeticionReadDTO>();
-    }
+    public Task<List<CompeticionReadDTO>> GetCompeticionesAsync(CancellationToken cancellationToken = default)
+        => LeerListaAsync<CompeticionReadDTO>("api/v1/competiciones", cancellationToken);
 
-    public async Task<List<TemporadaReadDTO>> GetTemporadasPorCompeticionAsync(long competicionId, CancellationToken cancellationToken = default)
-    {
-        return await _http.GetFromJsonAsync<List<TemporadaReadDTO>>($"api/v1/temporadas/por-competicion/{competicionId}", cancellationToken)
-               ?? new List<TemporadaReadDTO>();
-    }
+    public Task<List<TemporadaReadDTO>> GetTemporadasAsync(CancellationToken cancellationToken = default)
+        => LeerListaAsync<TemporadaReadDTO>("api/v1/temporadas", cancellationToken);
 
-    public async Task<List<EquipoReadDTO>> GetEquiposAsync(CancellationToken cancellationToken = default)
-    {
-        return await _http.GetFromJsonAsync<List<EquipoReadDTO>>("api/v1/equipos", cancellationToken)
-               ?? new List<EquipoReadDTO>();
-    }
+    public Task<List<TemporadaReadDTO>> GetTemporadasPorCompeticionAsync(long competicionId, CancellationToken cancellationToken = default)
+        => LeerListaAsync<TemporadaReadDTO>($"api/v1/temporadas/por-competicion/{competicionId}", cancellationToken);
 
-    public async Task<List<StandingsReadDTO>> GetStandingsAsync(long temporadaId, CancellationToken cancellationToken = default)
-    {
-        return await _http.GetFromJsonAsync<List<StandingsReadDTO>>($"api/v1/temporadas/{temporadaId}/clasificacion", cancellationToken)
-               ?? new List<StandingsReadDTO>();
-    }
+    public Task<List<EquipoReadDTO>> GetEquiposAsync(CancellationToken cancellationToken = default)
+        => LeerListaAsync<EquipoReadDTO>("api/v1/equipos", cancellationToken);
 
-    public async Task<List<PartidoReadDTO>> GetPartidosPorTemporadaAsync(long temporadaId, CancellationToken cancellationToken = default)
-    {
-        return await _http.GetFromJsonAsync<List<PartidoReadDTO>>($"api/v1/partidos/por-temporada/{temporadaId}", cancellationToken)
-               ?? new List<PartidoReadDTO>();
-    }
+    public Task<List<StandingsReadDTO>> GetStandingsAsync(long temporadaId, CancellationToken cancellationToken = default)
+        => LeerListaAsync<StandingsReadDTO>($"api/v1/temporadas/{temporadaId}/clasificacion", cancellationToken);
 
-    public async Task<List<PartidoReadDTO>> GetPartidosPorFechaAsync(DateTime fecha, long? deporteId = null, CancellationToken cancellationToken = default)
+    public Task<List<PartidoReadDTO>> GetPartidosPorTemporadaAsync(long temporadaId, CancellationToken cancellationToken = default)
+        => LeerListaAsync<PartidoReadDTO>($"api/v1/partidos/por-temporada/{temporadaId}", cancellationToken);
+
+    public Task<List<PartidoReadDTO>> GetPartidosPorFechaAsync(DateTime fecha, long? deporteId = null, CancellationToken cancellationToken = default)
     {
         var url = $"api/v1/partidos?fecha={fecha:yyyy-MM-dd}";
         if (deporteId.HasValue)
             url += $"&deporteId={deporteId.Value}";
-        return await _http.GetFromJsonAsync<List<PartidoReadDTO>>(url, cancellationToken)
-               ?? new List<PartidoReadDTO>();
+        return LeerListaAsync<PartidoReadDTO>(url, cancellationToken);
     }
 
     public async Task<PartidoReadDTO?> GetPartidoPorIdAsync(long id, CancellationToken cancellationToken = default)
     {
-        var response = await _http.GetAsync($"api/v1/partidos/{id}", cancellationToken);
-        if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
-        {
+        using var solicitud = CrearSolicitud(HttpMethod.Get, $"api/v1/partidos/{id}");
+        using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+        if (respuesta.StatusCode == HttpStatusCode.NotFound)
             return null;
-        }
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadFromJsonAsync<PartidoReadDTO>(cancellationToken);
+        respuesta.EnsureSuccessStatusCode();
+        return await respuesta.Content.ReadFromJsonAsync<PartidoReadDTO>(cancellationToken);
     }
 
-    public async Task<CompeticionReadDTO> CrearCompeticionAsync(CompeticionCreateDTO input, CancellationToken cancellationToken = default)
-    {
-        var response = await _http.PostAsJsonAsync("api/v1/competiciones", input, cancellationToken);
-        if (!response.IsSuccessStatusCode)
-        {
-            var detalle = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new Exception($"Error {(int)response.StatusCode}: {detalle}");
-        }
-        return await response.Content.ReadFromJsonAsync<CompeticionReadDTO>(cancellationToken)
-               ?? throw new InvalidOperationException("La API respondio sin datos.");
-    }
+    public Task<CompeticionReadDTO> CrearCompeticionAsync(CompeticionCreateDTO input, CancellationToken cancellationToken = default)
+        => EscribirAsync<CompeticionReadDTO>(HttpMethod.Post, "api/v1/competiciones", input, cancellationToken);
 
-    public async Task<PartidoReadDTO> CrearPartidoAsync(PartidoCreateDTO input, CancellationToken cancellationToken = default)
-    {
-        var response = await _http.PostAsJsonAsync("api/v1/partidos", input, cancellationToken);
-        if (!response.IsSuccessStatusCode)
-        {
-            var detalle = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new Exception($"Error {(int)response.StatusCode}: {detalle}");
-        }
-        return await response.Content.ReadFromJsonAsync<PartidoReadDTO>(cancellationToken)
-               ?? throw new InvalidOperationException("La API respondio sin datos.");
-    }
+    public Task<PartidoReadDTO> CrearPartidoAsync(PartidoCreateDTO input, CancellationToken cancellationToken = default)
+        => EscribirAsync<PartidoReadDTO>(HttpMethod.Post, "api/v1/partidos", input, cancellationToken);
 
-    public async Task<List<ArticuloReadDTO>> GetArticulosAsync(CancellationToken cancellationToken = default)
-    {
-        return await _http.GetFromJsonAsync<List<ArticuloReadDTO>>("api/v1/articulos", cancellationToken)
-               ?? new List<ArticuloReadDTO>();
-    }
+    public Task<List<ArticuloReadDTO>> GetArticulosAsync(CancellationToken cancellationToken = default)
+        => LeerListaAsync<ArticuloReadDTO>("api/v1/articulos", cancellationToken);
 
     public async Task<ArticuloReadDTO?> GetArticuloPorSlugAsync(string slug, CancellationToken cancellationToken = default)
     {
-        var response = await _http.GetAsync($"api/v1/articulos/{slug}", cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        using var solicitud = CrearSolicitud(HttpMethod.Get, $"api/v1/articulos/{slug}");
+        using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+        if (!respuesta.IsSuccessStatusCode)
             return null;
-        return await response.Content.ReadFromJsonAsync<ArticuloReadDTO>(cancellationToken);
+        return await respuesta.Content.ReadFromJsonAsync<ArticuloReadDTO>(cancellationToken);
     }
 
-    public async Task<ArticuloReadDTO> CrearArticuloAsync(ArticuloCreateDTO input, CancellationToken cancellationToken = default)
+    public Task<ArticuloReadDTO> CrearArticuloAsync(ArticuloCreateDTO input, CancellationToken cancellationToken = default)
+        => EscribirAsync<ArticuloReadDTO>(HttpMethod.Post, "api/v1/admin/articulos", input, cancellationToken);
+
+    public Task<PartidoReadDTO> PublicarResultadoAsync(long id, PartidoResultadoDTO input, CancellationToken cancellationToken = default)
+        => EscribirAsync<PartidoReadDTO>(HttpMethod.Put, $"api/v1/partidos/{id}/resultado", input, cancellationToken);
+
+    public Task<ArticuloReadDTO> PublicarArticuloAsync(long id, CancellationToken cancellationToken = default)
+        => EscribirAsync<ArticuloReadDTO>(HttpMethod.Post, $"api/v1/admin/articulos/{id}/publish", null, cancellationToken);
+
+    private HttpRequestMessage CrearSolicitud(HttpMethod metodo, string url, object? cuerpo = null)
     {
-        var response = await _http.PostAsJsonAsync("api/v1/admin/articulos", input, cancellationToken);
-        if (!response.IsSuccessStatusCode)
-        {
-            var detalle = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new Exception($"Error {(int)response.StatusCode}: {detalle}");
-        }
-        return await response.Content.ReadFromJsonAsync<ArticuloReadDTO>(cancellationToken)
-               ?? throw new InvalidOperationException("La API respondio sin datos.");
+        var solicitud = new HttpRequestMessage(metodo, url);
+        if (!string.IsNullOrWhiteSpace(_tokens.Token))
+            solicitud.Headers.Authorization = new AuthenticationHeaderValue("Bearer", _tokens.Token);
+        if (cuerpo is not null)
+            solicitud.Content = JsonContent.Create(cuerpo);
+        return solicitud;
     }
 
-    public async Task<PartidoReadDTO> PublicarResultadoAsync(long id, long editorId, PartidoResultadoDTO input, CancellationToken cancellationToken = default)
+    private async Task<List<T>> LeerListaAsync<T>(string url, CancellationToken cancellationToken)
     {
-        var response = await _http.PutAsJsonAsync($"api/v1/partidos/{id}/resultado?editorId={editorId}", input, cancellationToken);
-        if (!response.IsSuccessStatusCode)
-        {
-            var detalle = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new Exception($"Error {(int)response.StatusCode}: {detalle}");
-        }
-        return await response.Content.ReadFromJsonAsync<PartidoReadDTO>(cancellationToken)
-               ?? throw new InvalidOperationException("La API respondio sin datos.");
+        using var solicitud = CrearSolicitud(HttpMethod.Get, url);
+        using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+        respuesta.EnsureSuccessStatusCode();
+        return await respuesta.Content.ReadFromJsonAsync<List<T>>(cancellationToken) ?? new List<T>();
     }
 
-    public async Task<ArticuloReadDTO> PublicarArticuloAsync(long id, CancellationToken cancellationToken = default)
+    private async Task<T> EscribirAsync<T>(HttpMethod metodo, string url, object? cuerpo, CancellationToken cancellationToken)
     {
-        var response = await _http.PostAsync($"api/v1/admin/articulos/{id}/publish", null, cancellationToken);
-        if (!response.IsSuccessStatusCode)
+        using var solicitud = CrearSolicitud(metodo, url, cuerpo);
+        using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+        if (!respuesta.IsSuccessStatusCode)
         {
-            var detalle = await response.Content.ReadAsStringAsync(cancellationToken);
-            throw new Exception($"Error {(int)response.StatusCode}: {detalle}");
+            var detalle = await respuesta.Content.ReadAsStringAsync(cancellationToken);
+            throw new ApiException(respuesta.StatusCode, detalle);
         }
-        return await response.Content.ReadFromJsonAsync<ArticuloReadDTO>(cancellationToken)
-               ?? throw new InvalidOperationException("La API respondio sin datos.");
+        return await respuesta.Content.ReadFromJsonAsync<T>(cancellationToken)
+               ?? throw new InvalidOperationException("La API respondió sin datos.");
     }
+}
+
+public sealed class ApiException(HttpStatusCode statusCode, string detalle)
+    : Exception($"Error {(int)statusCode}: {detalle}")
+{
+    public HttpStatusCode StatusCode { get; } = statusCode;
+    public string Detalle { get; } = detalle;
 }

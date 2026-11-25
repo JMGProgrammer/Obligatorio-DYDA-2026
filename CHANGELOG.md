@@ -1,7 +1,7 @@
 # CHANGELOG — Registro de cambios del proyecto
 
 > **REPORTEROS · Proyecto obligatorio · Equipo:** Juan Meny, Mateo Rilla y Facundo Villalba.  
-> **Estado:** Iteración **W3 cerrada** (API-first A0–A4 + Web W1–W3 completados). **Confirmado:** ASP.NET Core Web API y Blazor Web App sobre .NET 10; MySQL (Aiven); auth JWT; verticales de deportes, competiciones, partidos, clasificaciones y noticias. **Pendiente:** W4 (evidencia cliente HTTP independiente / móvil Expo + React Native) y W5 (tests integrales, documentación final y demo).
+> **Estado:** Iteración **W3 cerrada** (API-first A0–A4 + Web W1–W3 completados). **Confirmado:** ASP.NET Core Web API y Blazor Web App sobre .NET 10; MySQL local (Aiven descartado); auth JWT; verticales de deportes, competiciones, partidos, clasificaciones y noticias. **Pendiente:** W4 (evidencia cliente HTTP independiente / móvil Expo + React Native) y W5 (tests integrales, documentación final y demo).
 
 ## Convenciones
 - Formato inspirado en Keep a Changelog; versionado por hitos **H0–H5** de [ROADMAP](docs/06-gestion/ROADMAP.md) en lugar de versiones de software: no hay liberaciones todavía.
@@ -9,6 +9,20 @@
 - Categorías: **Añadido**, **Cambiado**, **Corregido**, **Eliminado**. La fecha de la entrada es la del cierre real (commit o gate), nunca estimada.
 
 ## [No liberado]
+
+### Añadido — 2026-11-25
+- Seed ampliado con 213 filas nuevas mediante la migración `SeedDatosPruebaAmpliado`: 30 equipos, 13 temporadas, 76 inscripciones, 54 partidos, 14 eventos, 5 revisiones, 15 noticias y auditoría. No modifica ni borra los registros ya sembrados.
+- El dataset cubre los tres deportes, todos los estados de partido y noticia, correcciones con antes/después, caso BO3 2-1 y caso inválido 3-1.
+- Endpoint `GET /api/v1/temporadas` y filtros de temporada dinámicos en portada, partidos, clasificación y publicación de resultados; se eliminaron los IDs `1..4` hardcodeados.
+
+### Corregido — 2026-11-25
+- Se retiró del repositorio `appsettings.Development.json` de la API, que contenía credenciales reales de Aiven, y se agregó una plantilla sin secretos. **La credencial expuesta debe rotarse en el proveedor.**
+- `Jwt:Key` pasa a ser obligatoria fuera de Development; la API y el login usan la misma configuración.
+- La API deriva el autor de artículos y el editor de resultados del JWT; se eliminaron `AutorUsuarioId` y el parámetro `editorId` del contrato.
+- La Web adjunta el Bearer por solicitud desde el circuito Blazor, persiste la sesión en `sessionStorage` protegido, respeta la expiración y muestra errores HTTP traducidos.
+- Se normalizaron fin de línea y BOM, se fijó `eol=lf` en `.gitattributes` y se ordenaron los usings: `dotnet format --verify-no-changes` vuelve a pasar.
+- Se actualizó el contrato HTTP documentado, el README y los ADR para reflejar el estado real de API, auth y persistencia.
+
 Pendientes: W4 (cliente HTTP independiente / móvil Expo) y W5 (tests, documentación final y demo).
 
 ## W3 — Noticias, fichas y clasificaciones · 2026-11-16

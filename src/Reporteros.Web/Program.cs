@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage;
 using Reporteros.Web.Components;
 using Reporteros.Web.Services;
 using Reporteros.Web.Services.ApiClients;
@@ -9,7 +10,8 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 builder.Services.AddScoped<TokenStorage>();
-builder.Services.AddTransient<AuthorizationMessageHandler>();
+builder.Services.AddScoped<ProtectedSessionStorage>();
+builder.Services.AddScoped<SesionStorage>();
 
 var apiBaseUrl = builder.Configuration["Api:BaseUrl"]
     ?? throw new InvalidOperationException("La configuración Api:BaseUrl es obligatoria.");
@@ -18,8 +20,7 @@ builder.Services.AddHttpClient<ReporterosApiClient>(client =>
 {
     client.BaseAddress = new Uri(apiBaseUrl);
     client.Timeout = TimeSpan.FromSeconds(10);
-})
-.AddHttpMessageHandler<AuthorizationMessageHandler>();
+});
 
 var app = builder.Build();
 

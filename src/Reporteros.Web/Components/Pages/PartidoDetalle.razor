@@ -112,7 +112,7 @@
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErroresApi.Describir(ex);
         }
         finally
         {

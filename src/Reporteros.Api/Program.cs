@@ -1,3 +1,4 @@
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
@@ -5,7 +6,6 @@ using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 using Reporteros.Api.Data;
 using Reporteros.Api.Interfaces;
 using Reporteros.Api.Services;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +15,14 @@ builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 
 // Autenticacion JWT (para Web y futuro cliente movil).
-var jwtKey = builder.Configuration["Jwt:Key"] ?? "ReporterosDevSigningKey_AtLeast32CharsLong!!";
+if (string.IsNullOrWhiteSpace(builder.Configuration["Jwt:Key"]) && builder.Environment.IsDevelopment())
+{
+    // Solo para desarrollo local; nunca usar esta clave en entornos publicados.
+    builder.Configuration["Jwt:Key"] = "ReporterosDevSigningKey_AtLeast32CharsLong!!";
+}
+var jwtKey = builder.Configuration["Jwt:Key"];
+if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
+    throw new InvalidOperationException("Falta la configuración 'Jwt:Key' (mínimo 32 caracteres).");
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {

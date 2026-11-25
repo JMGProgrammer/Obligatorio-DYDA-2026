@@ -11,13 +11,13 @@
 - **Demo:** API y Blazor accesibles por HTTPS, MySQL privada; URLs conocidas por docentes.
 
 ## Configuración recomendada
-API: `ConnectionStrings:Reporteros` (secreto), `AllowedHosts`, configuración auth y logs. Blazor: `Api:BaseUrl` pública/accesible desde servidor web. **No** incrustar credenciales MySQL ni tokens en componentes `.razor` o archivos estáticos.
+API: `ConnectionStrings:DefaultConnection`, `Jwt:Key`, `Jwt:Issuer`, `Jwt:Audience`, `AllowedHosts` y logs, todos como secretos/variables de entorno. Blazor: `Api:BaseUrl` accesible desde el servidor web. **No** incrustar credenciales MySQL ni tokens en componentes `.razor` o archivos estáticos. Plantilla sin secretos: `src/Reporteros.Api/appsettings.Development.json.example`.
 
 ## Arranque reproducible
 1. Restaurar paquetes desde `dotnet restore`.
 2. Iniciar MySQL y crear credencial de servicio sin privilegios de root.
 3. Aplicar migraciones EF (si se adopta ORM) o scripts versionados aprobados.
-4. Arrancar `Reporteros.Api`, verificar `/health` opcional y `GET /api/v1/sports`.
+4. Arrancar `Reporteros.Api`, verificar `/health` y `GET /api/v1/deportes`.
 5. Arrancar `Reporteros.Web` con `Api:BaseUrl` correcto.
 6. Probar consulta desde Blazor, curl/Postman y registro admin.
 

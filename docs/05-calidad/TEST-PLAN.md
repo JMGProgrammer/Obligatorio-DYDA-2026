@@ -43,6 +43,8 @@ La API no se considera estable hasta contar con datos de prueba abundantes y rep
 - Noticia en borrador, publicada y archivada.
 - Al menos un partido sin fuente verificable (para TC-03) y un usuario por rol (anónimo, editor, revisor, admin).
 
+> Cobertura del seed ampliado (2026-11-25): 3 disciplinas, 9 competiciones, 13 temporadas, 30 equipos y 54 partidos con siete estados (`programado`, `en_juego`, `finalizado`, `provisional`, `suspendido`, `publicado`, `cancelado`); 5 revisiones con auditoría antes/después, caso BO3 2-1 y caso inválido 3-1; noticias `publicada`, `borrador` y `archivada`. Los empates y desempates de standings se ejercitan con los partidos `finalizado`/`publicado`.
+
 La validación de la API con cliente HTTP independiente (TC-API-01..07) se ejecuta sobre este seed antes de iniciar cualquier componente Blazor.
 
 ## 4. Defectos

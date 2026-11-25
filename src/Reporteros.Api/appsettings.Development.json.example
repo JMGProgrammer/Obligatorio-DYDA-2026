@@ -1,0 +1,16 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=<HOST_AIVEN>;Port=<PORT>;Database=<DB>;User=<USER>;Password=<PASSWORD>;SslMode=Required;SslCa=<RUTA_LOCAL_AL_CERTIFICADO>"
+  },
+  "Jwt": {
+    "Key": "<CLAVE_DE_FIRMA_DE_AL_MENOS_32_CARACTERES>",
+    "Issuer": "Reporteros",
+    "Audience": "Reporteros"
+  }
+}

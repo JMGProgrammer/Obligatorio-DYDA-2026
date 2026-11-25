@@ -1,5 +1,5 @@
 @page "/clasificacion"
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
 
 <PageTitle>Posiciones — REPORTEROS</PageTitle>
@@ -13,13 +13,13 @@
 
         <div class="ed-inline-filters" role="group" aria-label="Seleccionar temporada">
             <span class="ed-filter-caption">Temporada:</span>
-            @for (long t = 1; t <= 4; t++)
+            @foreach (var temp in temporadas)
             {
-                var temp = t;
                 <button type="button"
-                        class="ed-filter-btn @(temporadaId == temp ? "is-active" : "")"
-                        @onclick="() => CambiarTemporadaAsync(temp)">
-                    Temporada #@temp
+                        class="ed-filter-btn @(temporadaId == temp.Id ? "is-active" : "")"
+                        title="@temp.CompeticionNombre"
+                        @onclick="() => CambiarTemporadaAsync(temp.Id)">
+                    @temp.Etiqueta
                 </button>
             }
         </div>
@@ -47,12 +47,23 @@
 
 @code {
     private long temporadaId = 1;
+    private List<TemporadaReadDTO> temporadas = new();
     private List<StandingsReadDTO>? tabla;
     private bool cargando = true;
     private string? error;
 
     protected override async Task OnInitializedAsync()
     {
+        try
+        {
+            temporadas = await Api.GetTemporadasAsync();
+            if (temporadas.Count > 0)
+                temporadaId = temporadas.First().Id;
+        }
+        catch (Exception ex)
+        {
+            error = ErroresApi.Describir(ex);
+        }
         await Cargar();
     }
 
@@ -72,7 +83,7 @@
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErroresApi.Describir(ex);
         }
         finally
         {

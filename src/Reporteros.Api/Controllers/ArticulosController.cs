@@ -33,14 +33,17 @@ namespace Reporteros.Api.Controllers
         }
 
         [Authorize(Roles = "admin,editor")]
-        [HttpPost]
-        [Route("/api/v1/admin/articulos")]
+        [HttpPost("/api/v1/admin/articulos")]
         public async Task<ActionResult<ArticuloReadDTO>> CrearBorrador([FromBody] ArticuloCreateDTO dto, CancellationToken cancellationToken)
         {
+            var autorId = UsuarioActual.ObtenerId(User);
+            if (autorId is null)
+                return Unauthorized(new { error = "Sesión no válida." });
+
             try
             {
-                var creado = await _servicio.CrearBorradorAsync(dto, cancellationToken);
-                return CreatedAtAction(nameof(ObtenerPorSlug), new { slug = creado.Slug }, creado);
+                var creado = await _servicio.CrearBorradorAsync(dto, autorId.Value, cancellationToken);
+                return StatusCode(StatusCodes.Status201Created, creado);
             }
             catch (KeyNotFoundException ex)
             {
@@ -53,8 +56,7 @@ namespace Reporteros.Api.Controllers
         }
 
         [Authorize(Roles = "admin,editor,revisor")]
-        [HttpPost("{id:long}/publish")]
-        [Route("/api/v1/admin/articulos/{id:long}/publish")]
+        [HttpPost("/api/v1/admin/articulos/{id:long}/publish")]
         public async Task<ActionResult<ArticuloReadDTO>> Publicar(long id, CancellationToken cancellationToken)
         {
             try

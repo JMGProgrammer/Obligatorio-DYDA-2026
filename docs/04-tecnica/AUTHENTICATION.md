@@ -6,13 +6,13 @@
 > Estado: especificación de trabajo; validar exigencias específicas con la docencia.
 
 ## Estado
-C# y ASP.NET Core están cerrados; **el mecanismo de sesión concreto se decide durante implementación** según conocimientos y evaluación docente. El diseño debe admitir hoy una web Blazor y luego un cliente móvil remoto.
+**Implementado:** la API emite JWT Bearer en `POST /api/v1/auth/login` y valida firma, issuer, audience y expiración. La web Blazor conserva la sesión en `sessionStorage` protegido con alcance por pestaña y envía el token por solicitud. La clave de firma se lee de `Jwt:Key` y su ausencia detiene el arranque fuera de desarrollo. Roles en minúsculas: `visitante`, `editor`, `revisor`, `admin`.
 
-## Roles propuestos
-- `Visitor`: acceso público sin login.
-- `Editor`: crea/edita competiciones, partidos preliminares, borradores de noticias.
-- `Reviewer`: confirma resultados y publicaciones.
-- `Admin`: administra permisos y auditoría.
+## Roles
+- `visitante`: acceso público sin login.
+- `editor`: crea/edita competiciones, partidos preliminares, borradores de noticias.
+- `revisor`: confirma resultados y publicaciones.
+- `admin`: administración completa y auditoría.
 
 ## Política
 - La autorización se verifica en API, **no** por ocultar botones en Blazor.
@@ -20,12 +20,10 @@ C# y ASP.NET Core están cerrados; **el mecanismo de sesión concreto se decide 
 - `Match.PublishResult` requiere Reviewer/Admin; corrección requiere motivo, versión válida y auditoría.
 - Evitar permitir a usuarios arbitrarios registrarse como editores; alta de cuentas administrativas controlada.
 
-## Alternativas a evaluar
-**Opción A — Identity + sesión/cookies web y tokens para móvil:** integración sofisticada; requiere documentar emisión, validación, expiración y protección CSRF de cookies.  
-**Opción B — autenticación API por bearer tokens con almacén seguro y sesión web mediada por servidor:** facilita consumidores; implementar manejo y renovación seguros.  
-**Opción C — solo usuarios de demo administrados por servidor en etapa inicial:** minimiza alcance pero no sirve como solución final de autenticación si la materia la exige.
+## Esquema seleccionado
+Opción B: bearer tokens emitidos por la API y reutilizables por Blazor y el futuro cliente móvil. No se usa ASP.NET Core Identity; los usuarios demo se siembran con contraseñas hasheadas y la API deriva autor/editor del claim `NameIdentifier`, nunca de datos del formulario.
 
-No inventar JWT propios, no enviar contraseñas salvo por HTTPS, no persistir tokens sensibles de larga vida en localStorage, no exponer claves en `appsettings.json` versionado. Si se usan cookies, proteger endpoints mutables frente a CSRF. Si se usa bearer, verificar firma/issuer/audience y expiración; no confiar en tokens sin validar.
+No enviar contraseñas salvo por HTTPS, no persistir tokens en `localStorage`, no exponer claves en archivos versionados. La API valida firma, issuer, audience y expiración en cada solicitud protegida.
 
 ## Flujo ilustrativo
 1. Usuario solicita sesión mediante flujo seleccionado.

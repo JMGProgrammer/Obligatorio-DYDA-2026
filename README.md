@@ -7,7 +7,7 @@
 > **REPORTEROS — Centro de información deportiva uruguaya**  
 > Equipo: Juan Meny · Mateo Rilla · Facundo Villalba  
 > **Stack confirmado por el equipo:** ASP.NET Core Web API (C#) · MySQL · Blazor Web App (.NET) · Expo + React Native (Expo Go) vía HTTP/JSON.
-> Estado: monorepo base inicializado con .NET 10; persistencia y funcionalidades pendientes.
+> Estado: iteración **W3 cerrada**. API, persistencia, autenticación JWT y web Blazor funcionando, con seed ampliado para demo; pendientes W4 (cliente móvil) y W5 (tests, documentación final y demo).
 
 ## Objetivo
 REPORTEROS reúne la información del deporte uruguayo: **fútbol, básquetbol y esports**, con especial atención al ecosistema de AUDV cuando existan datos y permisos verificables. El nombre une **reporteros** y **teros** (ave nacional). Es una plataforma editorial e informativa, no una herramienta de inscripción de torneos.
@@ -33,10 +33,10 @@ flowchart LR
 | Base de datos | MySQL |
 | Aplicación web | Blazor Web App (componentes Razor `.razor`), consumidora HTTP de la API |
 | Cliente móvil | Expo + React Native, validado en desarrollo con Expo Go; se implementará al final |
-| ORM | EF Core + proveedor MySQL **propuesto**, sujeto a compatibilidad de versiones |
-| Renderizado Blazor | Interactive Server |
-| Auth | ASP.NET Core Identity / tokens o cookies según frontera, decisión por cerrar |
-| Competiciones y proveedores de datos | Pendiente de selección y validación |
+| ORM | EF Core + Pomelo/MySqlConnector, con migraciones versionadas |
+| Renderizado Blazor | Interactive Server (sin prerender en autenticación y admin) |
+| Auth | JWT Bearer emitido por la API, roles `admin`, `editor`, `revisor`, `visitante` |
+| Competiciones y proveedores de datos | Juego de datos sintético de las 3 disciplinas (30 equipos, 13 temporadas, 54 partidos); pendiente confirmación académica de reglas |
 
 **Terminología:** en la conversación se indicó «Blazor Pages». La especificación adopta **Blazor Web App con páginas de componentes Razor**, no el framework separado **ASP.NET Core Razor Pages** (`.cshtml`). Confirmar este matiz con el profesor.
 
@@ -49,6 +49,8 @@ flowchart LR
 - [USER-STORIES.md](docs/02-requisitos/USER-STORIES.md)
 - [DESIGN.md](docs/03-diseno/DESIGN.md)
 - [INFORMATION-ARCHITECTURE.md](docs/03-diseno/INFORMATION-ARCHITECTURE.md)
+- [PLAN-DISENO-WEB.md](docs/03-diseno/PLAN-DISENO-WEB.md)
+- [ASSETS-DATASET.md](docs/03-diseno/ASSETS-DATASET.md)
 - [API-CONTRACTS.md](docs/04-tecnica/API-CONTRACTS.md)
 - [API.md](docs/04-tecnica/API.md)
 - [ARCHITECTURE.md](docs/04-tecnica/ARCHITECTURE.md)
@@ -63,6 +65,7 @@ flowchart LR
 - [TECH-STACK.md](docs/04-tecnica/TECH-STACK.md)
 - [QUALITY.md](docs/05-calidad/QUALITY.md)
 - [TEST-PLAN.md](docs/05-calidad/TEST-PLAN.md)
+- [TRACEABILITY.md](docs/05-calidad/TRACEABILITY.md)
 - [DECISIONS.md](docs/06-gestion/DECISIONS.md)
 - [RISKS.md](docs/06-gestion/RISKS.md)
 - [ROADMAP.md](docs/06-gestion/ROADMAP.md)
@@ -90,45 +93,52 @@ La solución `.NET` contiene únicamente `Reporteros.Api` y `Reporteros.Web`. El
 
 - .NET SDK 10 (el rango compatible está fijado en `global.json`).
 - Git.
-- MySQL se incorporará al comenzar persistencia.
+- MySQL 8 o MariaDB local (Aiven quedó descartado; la credencial histórica debe rotarse).
 
-### Configuración de la base de datos (MySQL / Aiven)
+### Configuración de la base de datos (MySQL local)
 
 La cadena de conexión **no se versiona** (ni User Secrets ni variables de entorno se commitean). Cada integrante debe configurar la suya una vez al clonar.
 
 **Opción A — User Secrets (recomendada):**
 ```bash
 cd src/Reporteros.Api
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=<HOST>;Port=<PORT>;Database=<DB>;User=<USER>;Password=<PASS>;SslMode=Required;"
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Port=3306;Database=reporteros;User=<USER>;Password=<PASS>;"
 ```
 Verificar con `dotnet user-secrets list`.
 
 **Opción B — Variable de entorno:**
 ```bash
-export ConnectionStrings__DefaultConnection="Server=<HOST>;Port=<PORT>;Database=<DB>;User=<USER>;Password=<PASS>;SslMode=Required;"
+export ConnectionStrings__DefaultConnection="Server=localhost;Port=3306;Database=reporteros;User=<USER>;Password=<PASS>;"
 ```
 
 **Opción C — `appsettings.Development.json` local (no commitear):**
-Crear `src/Reporteros.Api/appsettings.Development.json` (gitignored) con:
-```json
-{ "ConnectionStrings": { "DefaultConnection": "Server=...;...;SslMode=Required;" } }
-```
+Copiar `src/Reporteros.Api/appsettings.Development.json.example` a `appsettings.Development.json` y completar los valores. El archivo está ignorado por Git. Para publicar, definir `Jwt__Key` (mínimo 32 caracteres), `Jwt__Issuer`, `Jwt__Audience` y `ConnectionStrings__DefaultConnection` como variables de entorno o secretos; la API falla en arranque si falta la clave de firma.
 
 Después de configurarla:
 ```bash
 cd src/Reporteros.Api
-dotnet ef database update   # crea tablas + seed de 3 deportes
+dotnet ef database update   # crea tablas y aplica el seed completo (3 deportes, 30 equipos, 54 partidos)
 dotnet run                  # levanta la API
 curl http://localhost:5279/api/v1/deportes
 ```
 
-> Si el equipo prefiere cero configuración al clonar, se puede commitear la cadena en `appsettings.Development.json`, pero eso expone las credenciales de Aiven en el repositorio (público). No recomendado.
+> Nunca commitear credenciales ni la clave de firma. Si la cadena quedó expuesta en el historial, rotarla en el proveedor.
 
 ### Restaurar y compilar
 
 ```bash
+dotnet tool restore
 dotnet restore Reporteros.sln
 dotnet build Reporteros.sln
+```
+
+`dotnet tool restore` instala `dotnet-ef` desde `.config/dotnet-tools.json`, necesario para `dotnet ef database update`.
+
+### Verificación automática
+
+```bash
+dotnet format Reporteros.sln --verify-no-changes
+dotnet build Reporteros.sln --configuration Release
 ```
 
 ### Ejecutar

@@ -58,18 +58,18 @@ namespace Reporteros.Api.Services
             return Mapear(articulo);
         }
 
-        public async Task<ArticuloReadDTO> CrearBorradorAsync(ArticuloCreateDTO dto, CancellationToken cancellationToken = default)
+        public async Task<ArticuloReadDTO> CrearBorradorAsync(ArticuloCreateDTO dto, long autorUsuarioId, CancellationToken cancellationToken = default)
         {
-            var autor = await _contexto.Usuarios.FindAsync(new object[] { dto.AutorUsuarioId }, cancellationToken);
+            var autor = await _contexto.Usuarios.FindAsync(new object[] { autorUsuarioId }, cancellationToken);
             if (autor is null)
-                throw new KeyNotFoundException($"Usuario {dto.AutorUsuarioId} no existe.");
+                throw new KeyNotFoundException($"Usuario {autorUsuarioId} no existe.");
 
             if (await _contexto.Articulos.AnyAsync(a => a.Slug == dto.Slug, cancellationToken))
                 throw new InvalidOperationException($"Ya existe un articulo con slug '{dto.Slug}'.");
 
             var articulo = new Articulo
             {
-                AutorUsuarioId = dto.AutorUsuarioId,
+                AutorUsuarioId = autorUsuarioId,
                 Slug = dto.Slug,
                 Titulo = dto.Titulo,
                 Resumen = dto.Resumen,

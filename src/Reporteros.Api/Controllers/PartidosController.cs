@@ -59,11 +59,15 @@ namespace Reporteros.Api.Controllers
 
         [Authorize(Roles = "admin,editor,revisor")]
         [HttpPut("{id:long}/resultado")]
-        public async Task<ActionResult<PartidoReadDTO>> PublicarResultado(long id, [FromQuery] long editorId, [FromBody] PartidoResultadoDTO dto, CancellationToken cancellationToken)
+        public async Task<ActionResult<PartidoReadDTO>> PublicarResultado(long id, [FromBody] PartidoResultadoDTO dto, CancellationToken cancellationToken)
         {
+            var editorId = UsuarioActual.ObtenerId(User);
+            if (editorId is null)
+                return Unauthorized(new { error = "Sesión no válida." });
+
             try
             {
-                var resultado = await _servicio.PublicarResultadoAsync(id, editorId, dto, cancellationToken);
+                var resultado = await _servicio.PublicarResultadoAsync(id, editorId.Value, dto, cancellationToken);
                 return Ok(resultado);
             }
             catch (KeyNotFoundException ex)

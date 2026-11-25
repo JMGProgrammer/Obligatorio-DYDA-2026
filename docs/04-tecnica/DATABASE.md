@@ -60,6 +60,8 @@ Usar `utf8mb4` y collation acordada; `BIGINT` o `CHAR(36)` para IDs según prefe
 ## 6. ORM / migraciones
 EF Core + proveedor MySQL es sugerencia; comprobar compatibilidad concreta con la versión de .NET/EF. Aplicar migraciones versionadas de forma reproducible, sin editar tablas manualmente en producción. Semilla con equipos y competencias **ficticios claramente identificados** para demo.
 
+Las migraciones versionadas son `Inicial`, `SeedDatosPrueba`, `AddPasswordHash` y `SeedDatosPruebaAmpliado`. Esta última inserta 213 filas nuevas sin tocar las existentes: 3 juegos, 3 fuentes, 2 usuarios, 6 competiciones, 10 temporadas, 22 equipos, 68 inscripciones, 42 partidos, 14 eventos, 5 revisiones, 12 noticias, 12 relaciones artículo-deporte y 9 registros de auditoría. El total sembrado es de 254 filas en 14 entidades. Aplicar con `dotnet ef database update` desde `src/Reporteros.Api`.
+
 ## 7. Operaciones transaccionales
 Publicar resultado: verificar versión + modificar partido + insertar `result_revisions` + `audit_logs` dentro de transacción. Si falla cualquiera, revertir todo. No permitir que Blazor llame a `DbContext`.
 

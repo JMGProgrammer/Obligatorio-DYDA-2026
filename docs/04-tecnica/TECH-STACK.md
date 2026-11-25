@@ -36,7 +36,7 @@ Microsoft denomina **Blazor Web App** al modelo moderno de interfaz por componen
 | JSON | DTO separados de entidades EF | Recomendado |
 | Renderizado | Interactive Server | Aprobado por el equipo |
 | Inyección de dependencias | Contenedor integrado de ASP.NET Core | Recomendado |
-| Autenticación | Identity + esquema de acceso documentado para web/móvil | Pendiente |
+| Autenticación | JWT Bearer emitido por la API, sesión web en sessionStorage protegido | Implementado |
 | Logs | `ILogger<T>` y correlación de solicitudes | Recomendado |
 | Versionado API | Prefijo `/api/v1` | Propuesto |
 | Datos externos | Carga manual validada inicialmente | MVP |

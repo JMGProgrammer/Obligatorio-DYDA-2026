@@ -1,6 +1,6 @@
 @page "/admin/partidos/resultado"
 
-@rendermode InteractiveServer
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
@@ -17,9 +17,13 @@
 </header>
 
 <div class="ed-field-inline mb-3">
-    <label>Temporada Id</label>
-    <input type="number" class="form-control" style="max-width: 120px;" @bind="temporadaId" />
-    <button type="button" class="ed-btn-quiet" @onclick="CargarPartidos">Cargar encuentros</button>
+    <label>Temporada</label>
+    <select class="form-control" style="max-width: 320px;" @bind="temporadaId" @bind:after="CargarPartidos">
+        @foreach (var temp in temporadas)
+        {
+            <option value="@temp.Id">@temp.CompeticionNombre · @temp.Etiqueta</option>
+        }
+    </select>
 </div>
 
 @if (partidos is not null)
@@ -71,12 +75,6 @@
                 <InputNumber @bind-Value="modelo.Version" class="form-control" />
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="ed-field">
-                <label>Editor Id</label>
-                <InputNumber @bind-Value="editorId" class="form-control" />
-            </div>
-        </div>
     </div>
     <div class="ed-field">
         <label>Motivo de publicación o rectificación</label>
@@ -93,17 +91,30 @@
 </div>
 
 @code {
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         if (!Tokens.EstaAutenticado)
         {
             Nav.NavigateTo("/login");
+            return;
+        }
+
+        try
+        {
+            temporadas = await Api.GetTemporadasAsync();
+            if (temporadas.Count > 0)
+                temporadaId = temporadas.First().Id;
+            await CargarPartidos();
+        }
+        catch (Exception ex)
+        {
+            error = ErroresApi.Describir(ex);
         }
     }
 
     private long temporadaId = 1;
+    private List<TemporadaReadDTO> temporadas = new();
     private long partidoId;
-    private long editorId = 1;
     private List<PartidoReadDTO>? partidos;
     private PartidoReadDTO? partidoSeleccionado;
     private string? error;
@@ -124,7 +135,7 @@
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErroresApi.Describir(ex);
         }
     }
 
@@ -140,25 +151,20 @@
         }
     }
 
-    protected override void OnParametersSet()
-    {
-        // keep selection in sync when partidoId changes via binding
-    }
-
     private async Task Guardar()
     {
         error = null;
         mensaje = null;
         try
         {
-            var actualizado = await Api.PublicarResultadoAsync(partidoId, editorId, modelo);
+            var actualizado = await Api.PublicarResultadoAsync(partidoId, modelo);
             mensaje = $"Resultado publicado: {actualizado.EquipoLocalNombre} {actualizado.PuntosLocal}-{actualizado.PuntosVisitante} {actualizado.EquipoVisitanteNombre} (v{actualizado.Version})";
             partidoSeleccionado = actualizado;
             modelo.Version = actualizado.Version;
         }
         catch (Exception ex)
         {
-            error = ex.Message;
+            error = ErroresApi.Describir(ex);
         }
     }
 }
