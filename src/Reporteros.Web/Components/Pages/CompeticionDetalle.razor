@@ -1,0 +1,225 @@
+@page "/competiciones/{id:long}"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject ReporterosApiClient Api
+
+<PageTitle>@(competicion?.Nombre ?? "Competición") — REPORTEROS</PageTitle>
+
+<div class="ed-container py-4">
+    <nav class="ed-breadcrumb" aria-label="Migas de pan">
+        <a href="/competiciones" class="ed-btn-surface ed-btn-sm">← Competiciones</a>
+    </nav>
+
+    @if (cargando)
+    {
+        <div class="ed-loading-bar">Cargando ficha de la competición...</div>
+    }
+    else if (error is not null)
+    {
+        <div class="ed-alert-error">
+            <span>Error: @error</span>
+            <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
+        </div>
+    }
+    else if (competicion is null)
+    {
+        <div class="ed-empty-block">
+            <p class="ed-empty-heading">Competición no encontrada.</p>
+            <p class="ed-empty-copy"><a href="/competiciones" class="ed-btn-surface ed-btn-sm">Volver al directorio</a></p>
+        </div>
+    }
+    else
+    {
+        <section class="ed-hero-card">
+            <div class="ed-hero-card-main">
+                <img src="@AssetResolver.ResolveCompetitionLogo(competicion.Nombre)"
+                     alt="@competicion.Nombre"
+                     class="ed-hero-emblem" />
+                <div>
+                    <div class="ed-kicker-row">
+                        <img src="@AssetResolver.ResolveDisciplineIcon(competicion.DeporteNombre)"
+                             alt=""
+                             class="ed-disc-mini-icon" />
+                        <span class="ed-kicker">@competicion.DeporteNombre.ToUpperInvariant()</span>
+                        <span class="ed-kicker-sep">/</span>
+                        <span class="ed-timestamp">@competicion.Ambito · @competicion.Formato</span>
+                        @if (!string.IsNullOrWhiteSpace(competicion.JuegoNombre))
+                        {
+                            <span class="ed-kicker-sep">/</span>
+                            <span class="ed-timestamp">@competicion.JuegoNombre</span>
+                        }
+                    </div>
+                    <h1 class="ed-page-title mt-1">@competicion.Nombre</h1>
+                </div>
+            </div>
+
+            @if (temporadaSeleccionada is not null)
+            {
+                <div class="ed-hero-actions">
+                    <a href="/partidos?temporadaId=@temporadaSeleccionada.Id" class="ed-btn-surface">
+                        Fixture completo
+                    </a>
+                    <a href="/clasificacion?temporadaId=@temporadaSeleccionada.Id" class="ed-btn-accent">
+                        Tabla completa
+                    </a>
+                </div>
+            }
+        </section>
+
+        @if (temporadas.Count == 0)
+        {
+            <div class="ed-empty-block mt-4">
+                <p class="ed-empty-heading">Esta competición todavía no tiene temporadas registradas.</p>
+            </div>
+        }
+        else
+        {
+            <div class="ed-toolbar mt-4">
+                <div class="ed-inline-filters" role="group" aria-label="Temporadas de @competicion.Nombre">
+                    <span class="ed-filter-caption">Temporada:</span>
+                    @foreach (var t in temporadas)
+                    {
+                        <button type="button"
+                                class="ed-filter-btn @(temporadaId == t.Id ? "is-active" : "")"
+                                @onclick="() => SeleccionarTemporadaAsync(t.Id)">
+                            @t.Etiqueta @(string.Equals(t.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? "· Finalizada" : "· En curso")
+                        </button>
+                    }
+                </div>
+            </div>
+
+            @if (cargandoTemporada)
+            {
+                <div class="ed-loading-bar mt-3">Cargando datos de la temporada...</div>
+            }
+            else
+            {
+                @if (standings is { Count: > 0 } && temporadaSeleccionada is not null)
+                {
+                    var lider = standings[0];
+                    var esFinalizada = string.Equals(temporadaSeleccionada.Estado, "finalizada", StringComparison.OrdinalIgnoreCase);
+
+                    <div class="ed-champion-banner mt-4">
+                        <div class="ed-champion-left">
+                            <span class="ed-trophy-badge" aria-hidden="true">🏆</span>
+                            <img src="@AssetResolver.ResolveTeamLogo(lider.EquipoNombre, competicion.DeporteNombre)"
+                                 alt="@lider.EquipoNombre"
+                                 class="ed-team-crest ed-team-crest-lg" />
+                            <div>
+                                <span class="ed-kicker">@(esFinalizada ? "CAMPEÓN DE TEMPORADA" : "LÍDER ACTUAL") · @temporadaSeleccionada.Etiqueta</span>
+                                <h2 class="ed-champion-name">
+                                    <a href="/equipos/@lider.EquipoId">@lider.EquipoNombre</a>
+                                </h2>
+                            </div>
+                        </div>
+                        <div class="ed-champion-stats">
+                            <span class="ed-stat-pill"><strong>@lider.Pts</strong> pts</span>
+                            <span class="ed-stat-pill"><strong>@lider.PG</strong> PG</span>
+                            <span class="ed-stat-pill">DIF <strong>@(lider.DG > 0 ? $"+{lider.DG}" : lider.DG.ToString())</strong></span>
+                            <a href="/equipos/@lider.EquipoId" class="ed-btn-surface ed-btn-sm">Ver club →</a>
+                        </div>
+                    </div>
+                }
+
+                <div class="ed-frontpage-sports mt-4">
+                    <div class="ed-sports-main">
+                        <div class="ed-section-head ed-section-head-major">
+                            <h2 class="ed-section-title">FIXTURE Y RESULTADOS</h2>
+                            @if (partidos is not null)
+                            {
+                                <span class="ed-section-count">@partidos.Count encuentros</span>
+                            }
+                        </div>
+                        <MatchGroup Matches="partidos" />
+                    </div>
+
+                    <aside class="ed-sports-sidebar">
+                        <div class="ed-sidebar-block">
+                            <div class="ed-section-head">
+                                <h2 class="ed-section-title">POSICIONES</h2>
+                                @if (temporadaSeleccionada is not null)
+                                {
+                                    <a href="/clasificacion?temporadaId=@temporadaSeleccionada.Id" class="ed-section-link">Ampliar →</a>
+                                }
+                            </div>
+                            <StandingsWidget Standings="standings" Compact="true" SportName="@competicion.DeporteNombre" />
+                        </div>
+                    </aside>
+                </div>
+            }
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public long id { get; set; }
+
+    private CompeticionReadDTO? competicion;
+    private List<TemporadaReadDTO> temporadas = new();
+    private long temporadaId;
+    private TemporadaReadDTO? temporadaSeleccionada => temporadas.FirstOrDefault(t => t.Id == temporadaId);
+    private List<PartidoReadDTO>? partidos;
+    private List<StandingsReadDTO>? standings;
+    private bool cargando = true;
+    private bool cargandoTemporada;
+    private string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            competicion = await Api.GetCompeticionPorIdAsync(id);
+            if (competicion is not null)
+            {
+                temporadas = await Api.GetTemporadasPorCompeticionAsync(id);
+                if (temporadas.Count > 0)
+                {
+                    var enCurso = temporadas.FirstOrDefault(t => string.Equals(t.Estado, "en_curso", StringComparison.OrdinalIgnoreCase));
+                    temporadaId = (enCurso ?? temporadas.First()).Id;
+                    await CargarTemporadaAsync();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            error = ErroresApi.Describir(ex);
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private async Task SeleccionarTemporadaAsync(long nuevaId)
+    {
+        temporadaId = nuevaId;
+        await CargarTemporadaAsync();
+    }
+
+    private async Task CargarTemporadaAsync()
+    {
+        cargandoTemporada = true;
+        try
+        {
+            var partidosTask = Api.GetPartidosPorTemporadaAsync(temporadaId);
+            var standingsTask = Api.GetStandingsAsync(temporadaId);
+            await Task.WhenAll(partidosTask, standingsTask);
+            partidos = await partidosTask;
+            standings = await standingsTask;
+        }
+        catch (Exception ex)
+        {
+            error = ErroresApi.Describir(ex);
+        }
+        finally
+        {
+            cargandoTemporada = false;
+        }
+    }
+}

@@ -7,7 +7,7 @@
 > **REPORTEROS — Centro de información deportiva uruguaya**  
 > Equipo: Juan Meny · Mateo Rilla · Facundo Villalba  
 > **Stack confirmado por el equipo:** ASP.NET Core Web API (C#) · MySQL · Blazor Web App (.NET) · Expo + React Native (Expo Go) vía HTTP/JSON.
-> Estado: iteración **W3 cerrada**. API, persistencia, autenticación JWT y web Blazor funcionando, con seed ampliado para demo; pendientes W4 (cliente móvil) y W5 (tests, documentación final y demo).
+> Estado: iteración **W3 cerrada** y **W4 parcial**. API, persistencia, autenticación JWT y web Blazor funcionando, con seed ampliado, kit visual y vertical de equipos (directorio, perfil con palmarés y ficha de competición). Pendientes: cliente móvil Expo, pruebas Blazor en vivo y cierre de W5 (documentación final y demo).
 
 ## Objetivo
 REPORTEROS reúne la información del deporte uruguayo: **fútbol, básquetbol y esports**, con especial atención al ecosistema de AUDV cuando existan datos y permisos verificables. El nombre une **reporteros** y **teros** (ave nacional). Es una plataforma editorial e informativa, no una herramienta de inscripción de torneos.

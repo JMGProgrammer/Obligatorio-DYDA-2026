@@ -12,18 +12,15 @@
 `Reporteros.Web` no referencia `Reporteros.Api`, no contiene `DbContext` ni cadenas de conexión a MySQL. Todas las lecturas/escrituras de información deportiva van a `Reporteros.Api` mediante clientes `HttpClient` tipados. La base URL se obtiene de `Api:BaseUrl`; nunca se codifica dentro de componentes.
 
 ## Componentes/rutas
-| Ruta | Página `.razor` | Servicio API |
+| Ruta | Página `.razor` | Métodos de `ReporterosApiClient` |
 |---|---|---|
-| `/` | Home | `GetHighlightsAsync`, `GetMatchesAsync` |
-| `/futbol` | SportLanding | `GetCompetitionsAsync` |
-| `/basquetbol` | SportLanding | `GetCompetitionsAsync` |
-| `/esports` | EsportsLanding | `GetCompetitionsAsync` |
-| `/partidos` | Matches | `GetMatchesAsync` |
-| `/partidos/{id}` | MatchDetail | `GetMatchAsync` |
-| `/competiciones/{id}` | CompetitionDetail | `GetCompetitionAsync`, `GetStandingsAsync` |
-| `/noticias` | News | `GetArticlesAsync` |
-| `/noticias/{slug}` | ArticleDetail | `GetArticleAsync` |
-| `/admin/*` | Backoffice | Endpoints protegidos de administración |
+| `/` | Home | `GetDeportesAsync`, `GetPartidosPorFechaAsync`, `GetTemporadasAsync`, `GetStandingsAsync`, `GetArticulosAsync` |
+| `/partidos` · `/partidos/{id}` | Partidos · PartidoDetalle | `GetPartidosPorTemporadaAsync`, `GetPartidoPorIdAsync`, `PublicarResultadoAsync` |
+| `/clasificacion` | Clasificacion | `GetTemporadasAsync`, `GetCompeticionesAsync`, `GetStandingsAsync` |
+| `/competiciones` · `/competiciones/{id}` | Competiciones · CompeticionDetalle | `GetCompeticionesAsync`, `GetCompeticionPorIdAsync`, `GetTemporadasPorCompeticionAsync`, `GetPartidosPorTemporadaAsync`, `GetStandingsAsync` |
+| `/equipos` · `/equipos/{id}` | Equipos · EquipoDetalle | `GetEquiposAsync`, `GetEquipoPerfilAsync` |
+| `/noticias` · `/noticias/{slug}` | Noticias · NoticiaDetalle | `GetArticulosAsync`, `GetArticuloPorSlugAsync` |
+| Formularios administrativos | Incrustados en Competiciones, Partidos y Noticias | `CrearCompeticionAsync`, `CrearPartidoAsync`, `CrearArticuloAsync`, `PublicarArticuloAsync` |
 
 ## Ejemplo orientativo de cliente tipado
 ```csharp
@@ -47,7 +44,7 @@ Cada página maneja `loading`, `empty`, `error` y `success`; red local cortada p
 Interactive Server ejecuta los componentes en el servidor y mantiene conexión interactiva con el navegador. Cuidar manejo de sesiones/circuitos y las credenciales en llamadas HTTP desde el servidor. No poner tokens sensibles en localStorage por defecto. Definir un esquema de sesión web con credenciales de API verificables, no asumir que compartir cookie entre API y Web funciona sin configuración explícita.
 
 ## Reutilización UI
-Componentes: `ScoreCard`, `SportFilter`, `CompetitionCard`, `StandingsTable`, `NewsCard`, `SourceBadge`, `ErrorState`, `LoadingSkeleton`, `AdminForm`. No codificar resultados ni reglas del campeonato dentro de componentes.
+Componentes implementados: `ScoreStrip`, `LeadStory`, `HeadlineList`, `MatchGroup`, `StandingsWidget`, más el resolvedor estático `AssetResolver` para escudos, competiciones, disciplinas y portadas. No codificar resultados ni reglas del campeonato dentro de componentes.
 
 ## CSS y branding
 Dark sports tech con azul noche, celeste, blanco y estados semánticos; variables en BRANDING.md. Objetivos: accesibilidad AA, 360px en móvil, foco visible, etiquetas y contrastes.

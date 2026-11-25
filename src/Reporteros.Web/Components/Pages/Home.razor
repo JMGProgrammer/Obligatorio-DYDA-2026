@@ -82,7 +82,7 @@ else
                         <h2 class="ed-section-title">CLASIFICACIÓN</h2>
                         <a href="/clasificacion" class="ed-section-link">Tabla completa →</a>
                     </div>
-                    <StandingsWidget Standings="standingsPortada" Compact="true" MaxRows="6" />
+                    <StandingsWidget Standings="standingsPortada" Compact="true" MaxRows="6" SportName="@deporteActivo" />
                 </div>
 
                 <div class="ed-sidebar-block">
@@ -100,7 +100,7 @@ else
                             @foreach (var c in competicionesFiltradas)
                             {
                                 <li class="ed-comp-index-item">
-                                    <a href="/partidos" class="ed-comp-index-link">
+                                    <a href="/competiciones/@c.Id" class="ed-comp-index-link">
                                         <span class="ed-comp-index-name">@c.Nombre</span>
                                         <span class="ed-comp-index-meta">
                                             @c.DeporteNombre · @c.Formato @(string.IsNullOrWhiteSpace(c.JuegoNombre) ? "" : $"· {c.JuegoNombre}")

@@ -8,19 +8,17 @@
 ## 1. Árbol de navegación público
 ```text
 /
-├── futbol/
-├── basquetbol/
-├── esports/
-│   └── juegos/:slug/ (opcional)
+├── partidos/
+│   └── {id}/
+├── clasificacion/
 ├── competiciones/
-│   └── :slug/temporadas/:season/
-├── encuentros/
-│   └── :id/
-├── equipos/:slug/
-├── noticias/
-│   └── :slug/
-├── buscar/ (P1)
-└── acerca-de/fuentes-y-metodologia/
+│   └── {id}/
+├── equipos/
+│   └── {id}/
+└── noticias/
+    └── {slug}/
+
+Rutas implementadas con ID numérico. Las rutas por slug y las secciones `futbol/`, `basquetbol/`, `esports/` siguen en el diseño (los filtros por disciplina se resuelven dentro de `/` y `/partidos`).
 ```
 
 ## 2. Árbol privado
@@ -66,4 +64,4 @@ Ocultar navegación administrativa a visitantes como UX, pero validar cada petic
 
 
 ## Mapa entre URL Blazor y recurso API
-`/partidos` → `GET /api/v1/matches`; `/partidos/{id}` → `GET /api/v1/matches/{id}`; `/futbol`, `/basquetbol`, `/esports` → `GET /api/v1/competitions?sport=...`; `/noticias` → `GET /api/v1/articles`; `/admin/partidos` → rutas `/api/v1/admin/matches`. El navegador nunca genera queries SQL.
+`/partidos` → `GET /api/v1/partidos/por-temporada/{id}`; `/partidos/{id}` → `GET /api/v1/partidos/{id}`; `/clasificacion` → `GET /api/v1/temporadas/{id}/clasificacion`; `/competiciones/{id}` → `GET /api/v1/competiciones/{id}`; `/equipos/{id}` → `GET /api/v1/equipos/{id}/perfil`; `/noticias` → `GET /api/v1/articulos`. Los formularios administrativos usan los endpoints protegidos de `/api/v1`. El navegador nunca genera queries SQL.

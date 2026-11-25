@@ -49,6 +49,16 @@ public sealed class ReporterosApiClient(HttpClient httpClient, TokenStorage toke
     public Task<List<CompeticionReadDTO>> GetCompeticionesAsync(CancellationToken cancellationToken = default)
         => LeerListaAsync<CompeticionReadDTO>("api/v1/competiciones", cancellationToken);
 
+    public async Task<CompeticionReadDTO?> GetCompeticionPorIdAsync(long id, CancellationToken cancellationToken = default)
+    {
+        using var solicitud = CrearSolicitud(HttpMethod.Get, $"api/v1/competiciones/{id}");
+        using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+        if (respuesta.StatusCode == HttpStatusCode.NotFound)
+            return null;
+        respuesta.EnsureSuccessStatusCode();
+        return await respuesta.Content.ReadFromJsonAsync<CompeticionReadDTO>(cancellationToken);
+    }
+
     public Task<List<TemporadaReadDTO>> GetTemporadasAsync(CancellationToken cancellationToken = default)
         => LeerListaAsync<TemporadaReadDTO>("api/v1/temporadas", cancellationToken);
 
@@ -57,6 +67,16 @@ public sealed class ReporterosApiClient(HttpClient httpClient, TokenStorage toke
 
     public Task<List<EquipoReadDTO>> GetEquiposAsync(CancellationToken cancellationToken = default)
         => LeerListaAsync<EquipoReadDTO>("api/v1/equipos", cancellationToken);
+
+    public async Task<EquipoPerfilDTO?> GetEquipoPerfilAsync(long id, CancellationToken cancellationToken = default)
+    {
+        using var solicitud = CrearSolicitud(HttpMethod.Get, $"api/v1/equipos/{id}/perfil");
+        using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+        if (respuesta.StatusCode == HttpStatusCode.NotFound)
+            return null;
+        respuesta.EnsureSuccessStatusCode();
+        return await respuesta.Content.ReadFromJsonAsync<EquipoPerfilDTO>(cancellationToken);
+    }
 
     public Task<List<StandingsReadDTO>> GetStandingsAsync(long temporadaId, CancellationToken cancellationToken = default)
         => LeerListaAsync<StandingsReadDTO>($"api/v1/temporadas/{temporadaId}/clasificacion", cancellationToken);

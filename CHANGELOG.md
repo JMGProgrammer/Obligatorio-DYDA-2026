@@ -1,7 +1,7 @@
 # CHANGELOG — Registro de cambios del proyecto
 
 > **REPORTEROS · Proyecto obligatorio · Equipo:** Juan Meny, Mateo Rilla y Facundo Villalba.  
-> **Estado:** Iteración **W3 cerrada** (API-first A0–A4 + Web W1–W3 completados). **Confirmado:** ASP.NET Core Web API y Blazor Web App sobre .NET 10; MySQL local (Aiven descartado); auth JWT; verticales de deportes, competiciones, partidos, clasificaciones y noticias. **Pendiente:** W4 (evidencia cliente HTTP independiente / móvil Expo + React Native) y W5 (tests integrales, documentación final y demo).
+> **Estado:** Iteración **W3 cerrada** (API-first A0–A4 + Web W1–W3 completados) y **W4 parcial** (evidencia HTTP de API ampliada; cliente móvil y pruebas Blazor en vivo pendientes). **Confirmado:** ASP.NET Core Web API y Blazor Web App sobre .NET 10; MySQL local (Aiven descartado); auth JWT; verticales de deportes, competiciones, partidos, clasificaciones, noticias y equipos. **Pendiente:** Implementación del cliente móvil Expo + React Native y cierre de W5 (tests manuales contra MySQL, documentación final y demo).
 
 ## Convenciones
 - Formato inspirado en Keep a Changelog; versionado por hitos **H0–H5** de [ROADMAP](docs/06-gestion/ROADMAP.md) en lugar de versiones de software: no hay liberaciones todavía.
@@ -14,6 +14,10 @@
 - Seed ampliado con 213 filas nuevas mediante la migración `SeedDatosPruebaAmpliado`: 30 equipos, 13 temporadas, 76 inscripciones, 54 partidos, 14 eventos, 5 revisiones, 15 noticias y auditoría. No modifica ni borra los registros ya sembrados.
 - El dataset cubre los tres deportes, todos los estados de partido y noticia, correcciones con antes/después, caso BO3 2-1 y caso inválido 3-1.
 - Endpoint `GET /api/v1/temporadas` y filtros de temporada dinámicos en portada, partidos, clasificación y publicación de resultados; se eliminaron los IDs `1..4` hardcodeados.
+- Kit visual completo (marca, escudos de 30 equipos, identidades de 9 competiciones, portadas de noticias, fondos y placeholders), con metadatos de licencias y sincronización en `wwwroot/assets/`.
+- Endpoint `GET /api/v1/equipos/{id}/perfil` con temporadas, historial de partidos y palmarés calculado a partir de la clasificación oficial.
+- Directorio `/equipos`, ficha `/equipos/{id}` y ficha `/competiciones/{id}`, con enlaces cruzados desde portada, partidos, clasificación y noticias.
+- `AssetResolver` para escudos, competiciones, disciplinas y portadas, con placeholders por disciplina.
 
 ### Corregido — 2026-11-25
 - Se retiró del repositorio `appsettings.Development.json` de la API, que contenía credenciales reales de Aiven, y se agregó una plantilla sin secretos. **La credencial expuesta debe rotarse en el proveedor.**
@@ -22,8 +26,10 @@
 - La Web adjunta el Bearer por solicitud desde el circuito Blazor, persiste la sesión en `sessionStorage` protegido, respeta la expiración y muestra errores HTTP traducidos.
 - Se normalizaron fin de línea y BOM, se fijó `eol=lf` en `.gitattributes` y se ordenaron los usings: `dotnet format --verify-no-changes` vuelve a pasar.
 - Se actualizó el contrato HTTP documentado, el README y los ADR para reflejar el estado real de API, auth y persistencia.
+- La clasificación tiene desempate determinista y los títulos solo se otorgan al líder con puntos positivos en temporadas finalizadas.
+- Las etiquetas de estado de partido cubren también `publicado`, `provisional`, `en_juego`, `suspendido` y `cancelado`; la ficha de equipo usa la misma definición de partido válido que la clasificación.
 
-Pendientes: W4 (cliente HTTP independiente / móvil Expo) y W5 (tests, documentación final y demo).
+Pendientes: cliente HTTP independiente móvil Expo, pruebas Blazor en vivo (`TC-API-01` y `TC-API-02`), checklist manual de CRUD contra MySQL y cierre de W5 (documentación final y demo).
 
 ## W3 — Noticias, fichas y clasificaciones · 2026-11-16
 ### Añadido

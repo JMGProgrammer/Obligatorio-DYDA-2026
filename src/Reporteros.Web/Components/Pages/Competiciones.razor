@@ -1,4 +1,5 @@
 @page "/competiciones"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
 
 <PageTitle>Competiciones — REPORTEROS</PageTitle>
@@ -9,8 +10,36 @@
             <span class="ed-kicker">COBERTURA</span>
             <h1 class="ed-page-title">Competiciones y Torneos</h1>
         </div>
-        <a href="/partidos" class="ed-btn-quiet">Consultar agenda de partidos →</a>
+        <div class="ed-toolbar-right">
+            <input type="search"
+                   class="ed-search-input"
+                   placeholder="Buscar torneo o juego..."
+                   @bind="busqueda"
+                   @bind:event="oninput" />
+            <a href="/partidos" class="ed-btn-surface">Agenda de partidos →</a>
+        </div>
     </header>
+
+    @if (!cargando && error is null && competiciones is { Count: > 0 })
+    {
+        <div class="ed-toolbar mb-4">
+            <div class="ed-inline-filters" role="group" aria-label="Filtrar por disciplina">
+                <button type="button"
+                        class="ed-filter-btn @(deporteFiltro is null ? "is-active" : "")"
+                        @onclick="() => deporteFiltro = null">
+                    Todas (@competiciones.Count)
+                </button>
+                @foreach (var dep in competiciones.Select(c => c.DeporteNombre).Distinct())
+                {
+                    <button type="button"
+                            class="ed-filter-btn @(string.Equals(deporteFiltro, dep, StringComparison.OrdinalIgnoreCase) ? "is-active" : "")"
+                            @onclick="() => deporteFiltro = dep">
+                        @dep
+                    </button>
+                }
+            </div>
+        </div>
+    }
 
     @if (cargando)
     {
@@ -18,45 +47,66 @@
     }
     else if (error is not null)
     {
-        <div class="ed-alert-error">Error: @error</div>
+        <div class="ed-alert-error">
+            <span>Error: @error</span>
+            <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
+        </div>
     }
-    else if (competiciones is null || competiciones.Count == 0)
+    else if (CompeticionesFiltradas.Count == 0)
     {
         <div class="ed-empty-block">
-            <p class="ed-empty-heading">No hay competiciones registradas.</p>
+            <p class="ed-empty-heading">No hay competiciones que coincidan con el filtro.</p>
+            <button type="button" class="ed-btn-surface ed-btn-sm mt-2" @onclick="LimpiarFiltros">Ver todas</button>
         </div>
     }
     else
     {
         <div class="ed-directory">
-            @foreach (var grupo in competiciones.GroupBy(c => c.DeporteNombre))
+            @foreach (var grupo in CompeticionesFiltradas.GroupBy(c => c.DeporteNombre))
             {
                 <section class="ed-directory-section" aria-label="@grupo.Key">
                     <div class="ed-section-head ed-section-head-major">
-                        <h2 class="ed-section-title">@grupo.Key.ToUpperInvariant()</h2>
+                        <div class="ed-section-title-with-icon">
+                            <img src="@AssetResolver.ResolveDisciplineIcon(grupo.Key)" alt="" class="ed-disc-mini-icon" />
+                            <h2 class="ed-section-title">@grupo.Key.ToUpperInvariant()</h2>
+                        </div>
                         <span class="ed-section-count">@grupo.Count() @(grupo.Count() == 1 ? "torneo" : "torneos")</span>
                     </div>
 
                     <div class="ed-directory-list">
                         @foreach (var c in grupo)
                         {
+                            var tempActiva = ObtenerTemporadaPreferida(c.Id);
+                            var query = tempActiva is not null ? $"?temporadaId={tempActiva.Id}" : $"?competicionId={c.Id}";
+
                             <div class="ed-directory-row">
-                                <div class="ed-directory-main">
-                                    <h3 class="ed-directory-name">@c.Nombre</h3>
-                                    <div class="ed-directory-meta">
-                                        <span>Ámbito: <strong>@c.Ambito</strong></span>
-                                        <span>·</span>
-                                        <span>Formato: <strong>@c.Formato</strong></span>
-                                        @if (!string.IsNullOrWhiteSpace(c.JuegoNombre))
-                                        {
+                                <a href="/competiciones/@c.Id" class="ed-directory-main ed-directory-link">
+                                    <img src="@AssetResolver.ResolveCompetitionLogo(c.Nombre)"
+                                         alt="@c.Nombre"
+                                         class="ed-comp-crest" />
+                                    <div>
+                                        <h3 class="ed-directory-name">@c.Nombre</h3>
+                                        <div class="ed-directory-meta">
+                                            <span>Ámbito: <strong>@c.Ambito</strong></span>
                                             <span>·</span>
-                                            <span>Juego: <strong>@c.JuegoNombre</strong></span>
-                                        }
+                                            <span>Formato: <strong>@c.Formato</strong></span>
+                                            @if (!string.IsNullOrWhiteSpace(c.JuegoNombre))
+                                            {
+                                                <span>·</span>
+                                                <span>Juego: <strong>@c.JuegoNombre</strong></span>
+                                            }
+                                            @if (tempActiva is not null)
+                                            {
+                                                <span>·</span>
+                                                <span>Temporada: <strong>@tempActiva.Etiqueta</strong></span>
+                                            }
+                                        </div>
                                     </div>
-                                </div>
+                                </a>
                                 <div class="ed-directory-actions">
-                                    <a href="/partidos" class="ed-section-link">Resultados →</a>
-                                    <a href="/clasificacion" class="ed-section-link">Tabla →</a>
+                                    <a href="/competiciones/@c.Id" class="ed-btn-accent ed-btn-sm">Ver torneo</a>
+                                    <a href="/partidos@query" class="ed-btn-surface ed-btn-sm">Resultados</a>
+                                    <a href="/clasificacion@query" class="ed-btn-surface ed-btn-sm">Tabla</a>
                                 </div>
                             </div>
                         }
@@ -69,14 +119,38 @@
 
 @code {
     private List<CompeticionReadDTO>? competiciones;
+    private List<TemporadaReadDTO> temporadas = new();
+    private string? deporteFiltro;
+    private string busqueda = string.Empty;
     private bool cargando = true;
     private string? error;
 
+    private List<CompeticionReadDTO> CompeticionesFiltradas =>
+        competiciones is null
+            ? new()
+            : competiciones
+                .Where(c => deporteFiltro is null || string.Equals(c.DeporteNombre, deporteFiltro, StringComparison.OrdinalIgnoreCase))
+                .Where(c => string.IsNullOrWhiteSpace(busqueda) ||
+                            c.Nombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                            (!string.IsNullOrWhiteSpace(c.JuegoNombre) && c.JuegoNombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
     protected override async Task OnInitializedAsync()
     {
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        cargando = true;
+        error = null;
         try
         {
-            competiciones = await Api.GetCompeticionesAsync();
+            var compsTask = Api.GetCompeticionesAsync();
+            var tempsTask = Api.GetTemporadasAsync();
+            await Task.WhenAll(compsTask, tempsTask);
+            competiciones = await compsTask;
+            temporadas = await tempsTask;
         }
         catch (Exception ex)
         {
@@ -86,5 +160,18 @@
         {
             cargando = false;
         }
+    }
+
+    private TemporadaReadDTO? ObtenerTemporadaPreferida(long competicionId)
+    {
+        var deComp = temporadas.Where(t => t.CompeticionId == competicionId).ToList();
+        return deComp.FirstOrDefault(t => string.Equals(t.Estado, "en_curso", StringComparison.OrdinalIgnoreCase))
+            ?? deComp.OrderByDescending(t => t.Inicio).FirstOrDefault();
+    }
+
+    private void LimpiarFiltros()
+    {
+        deporteFiltro = null;
+        busqueda = string.Empty;
     }
 }

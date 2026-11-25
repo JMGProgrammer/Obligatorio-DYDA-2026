@@ -25,6 +25,32 @@ La Web Blazor y el móvil futuro deben recibir **la misma estructura JSON**, sin
 ```
 Datos enteramente **ficticios**; no son resultados oficiales.
 
+### EquipoPerfilDTO (implementado en `/api/v1/equipos/{id}/perfil`)
+
+```json
+{
+  "id": 1,
+  "nombre": "Peñarol",
+  "slug": "penarol",
+  "region": "Montevideo",
+  "urlLogo": null,
+  "titulos": [
+    {
+      "competicionId": 1,
+      "competicionNombre": "Campeonato Uruguayo",
+      "temporadaId": 1,
+      "temporadaEtiqueta": "2026",
+      "deporteNombre": "Fútbol",
+      "puntos": 45
+    }
+  ],
+  "temporadas": [],
+  "partidos": []
+}
+```
+
+`titulos` incluye solo campeones de temporadas `finalizada` que lideran la clasificación con puntos positivos; el desempate de la tabla es puntos, diferencia de goles, goles a favor e ID de equipo. `temporadas` y `partidos` están ordenados por fecha descendente. Un ID inexistente devuelve `404`.
+
 ### PagedResponse<T>
 ```json
 {"items": [], "page": 1, "pageSize": 20, "totalItems": 0}

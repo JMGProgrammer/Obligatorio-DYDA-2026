@@ -1,0 +1,174 @@
+@page "/equipos/{id:long}"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject ReporterosApiClient Api
+
+<PageTitle>@(perfil?.Nombre ?? "Perfil de equipo") — REPORTEROS</PageTitle>
+
+<div class="ed-container py-4">
+    <nav class="ed-breadcrumb" aria-label="Migas de pan">
+        <a href="/equipos" class="ed-btn-surface ed-btn-sm">← Directorio de equipos</a>
+    </nav>
+
+    @if (cargando)
+    {
+        <div class="ed-loading-bar">Cargando perfil y palmarés del equipo...</div>
+    }
+    else if (error is not null)
+    {
+        <div class="ed-alert-error">
+            <span>Error: @error</span>
+            <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
+        </div>
+    }
+    else if (perfil is null)
+    {
+        <div class="ed-empty-block">
+            <p class="ed-empty-heading">Equipo no encontrado.</p>
+            <p class="ed-empty-copy"><a href="/equipos" class="ed-btn-surface ed-btn-sm">Volver al directorio</a></p>
+        </div>
+    }
+    else
+    {
+        var finalizados = perfil.Partidos
+            .Where(p => p.PuntosLocal.HasValue && p.PuntosVisitante.HasValue
+                        && p.Estado is "finalizado" or "publicado")
+            .ToList();
+        var victorias = finalizados.Count(p =>
+            (p.EquipoLocalId == perfil.Id && p.PuntosLocal > p.PuntosVisitante) ||
+            (p.EquipoVisitanteId == perfil.Id && p.PuntosVisitante > p.PuntosLocal));
+
+        <section class="ed-hero-card">
+            <div class="ed-hero-card-main">
+                <img src="@AssetResolver.ResolveTeamLogo(perfil.Slug)"
+                     alt="@perfil.Nombre"
+                     class="ed-hero-emblem" />
+                <div>
+                    <div class="ed-kicker-row">
+                        <span class="ed-kicker">PERFIL DE CLUB</span>
+                        <span class="ed-kicker-sep">/</span>
+                        <span class="ed-timestamp">@(string.IsNullOrWhiteSpace(perfil.Region) ? "Uruguay" : perfil.Region)</span>
+                    </div>
+                    <h1 class="ed-page-title mt-1">@perfil.Nombre</h1>
+                </div>
+            </div>
+
+            <div class="ed-hero-stats">
+                <div class="ed-kpi-box">
+                    <span class="ed-kpi-value">@perfil.Titulos.Count</span>
+                    <span class="ed-kpi-label">Títulos</span>
+                </div>
+                <div class="ed-kpi-box">
+                    <span class="ed-kpi-value">@perfil.Temporadas.Count</span>
+                    <span class="ed-kpi-label">Temporadas</span>
+                </div>
+                <div class="ed-kpi-box">
+                    <span class="ed-kpi-value">@victorias / @finalizados.Count</span>
+                    <span class="ed-kpi-label">Victorias</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vitrina de Trofeos / Palmarés -->
+        <section class="mt-4" aria-label="Vitrina de trofeos y palmarés">
+            <div class="ed-section-head ed-section-head-major">
+                <h2 class="ed-section-title">PALMARÉS Y TROFEOS</h2>
+                <span class="ed-section-count">@perfil.Titulos.Count @(perfil.Titulos.Count == 1 ? "título oficial" : "títulos oficiales")</span>
+            </div>
+
+            @if (perfil.Titulos.Count == 0)
+            {
+                <div class="ed-empty-block">
+                    <p class="ed-empty-heading">Sin campeonatos finalizados en el historial actual.</p>
+                    <p class="ed-empty-copy">Los trofeos se otorgan automáticamente al finalizar cada temporada oficial.</p>
+                </div>
+            }
+            else
+            {
+                <div class="ed-trophy-grid">
+                    @foreach (var titulo in perfil.Titulos)
+                    {
+                        <a href="/competiciones/@titulo.CompeticionId" class="ed-trophy-card">
+                            <span class="ed-trophy-icon" aria-hidden="true">🏆</span>
+                            <div class="ed-trophy-body">
+                                <span class="ed-kicker">@titulo.DeporteNombre · @titulo.TemporadaEtiqueta</span>
+                                <h3 class="ed-trophy-title">@titulo.CompeticionNombre</h3>
+                                <span class="ed-trophy-meta">Campeón · @titulo.Puntos puntos</span>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </section>
+
+        <!-- Competiciones y Partidos -->
+        <div class="ed-frontpage-sports mt-4">
+            <div class="ed-sports-main">
+                <div class="ed-section-head ed-section-head-major">
+                    <h2 class="ed-section-title">HISTORIAL DE ENCUENTROS</h2>
+                    <span class="ed-section-count">@perfil.Partidos.Count partidos</span>
+                </div>
+                <MatchGroup Matches="perfil.Partidos" />
+            </div>
+
+            <aside class="ed-sports-sidebar">
+                <div class="ed-sidebar-block">
+                    <div class="ed-section-head">
+                        <h2 class="ed-section-title">TORNEOS DISPUTADOS</h2>
+                    </div>
+
+                    @if (perfil.Temporadas.Count == 0)
+                    {
+                        <p class="ed-muted-note">Sin inscripciones registradas.</p>
+                    }
+                    else
+                    {
+                        <ul class="ed-comp-index">
+                            @foreach (var temp in perfil.Temporadas)
+                            {
+                                <li class="ed-comp-index-item">
+                                    <a href="/competiciones/@temp.CompeticionId" class="ed-comp-index-link">
+                                        <span class="ed-comp-index-name">@temp.CompeticionNombre</span>
+                                        <span class="ed-comp-index-meta">
+                                            Temporada @temp.Etiqueta · @(string.Equals(temp.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? "Finalizada" : "En curso")
+                                        </span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </aside>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public long id { get; set; }
+
+    private EquipoPerfilDTO? perfil;
+    private bool cargando = true;
+    private string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            perfil = await Api.GetEquipoPerfilAsync(id);
+        }
+        catch (Exception ex)
+        {
+            error = ErroresApi.Describir(ex);
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

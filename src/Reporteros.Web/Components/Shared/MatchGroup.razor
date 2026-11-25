@@ -10,16 +10,19 @@
 else
 {
     <div class="ed-match-groups">
-        @foreach (var grupo in Matches.GroupBy(m => (m.CompeticionNombre, m.DeporteNombre)))
+        @foreach (var grupo in Matches.GroupBy(m => (m.CompeticionNombre, m.DeporteNombre, m.TemporadaId)))
         {
             <section class="ed-competition-block" aria-label="@grupo.Key.CompeticionNombre">
                 <header class="ed-comp-header @SportAccentClass(grupo.Key.DeporteNombre)">
                     <div class="ed-comp-header-main">
+                        <img src="@AssetResolver.ResolveCompetitionLogo(grupo.Key.CompeticionNombre)"
+                             alt=""
+                             class="ed-comp-mini-icon" />
                         <span class="ed-comp-sport">@grupo.Key.DeporteNombre</span>
                         <span class="ed-comp-divider">/</span>
                         <h3 class="ed-comp-name">@grupo.Key.CompeticionNombre</h3>
                     </div>
-                    <a href="/clasificacion" class="ed-comp-table-link">Posiciones →</a>
+                    <a href="/clasificacion?temporadaId=@grupo.Key.TemporadaId" class="ed-btn-surface ed-btn-xs">Posiciones →</a>
                 </header>
 
                 <div class="ed-match-list" role="list">
@@ -36,7 +39,10 @@ else
 
                             <div class="ed-match-cell-teams">
                                 <span class="ed-team-side is-home @(localGana ? "is-winner" : "")">
-                                    @p.EquipoLocalNombre
+                                    <span class="ed-team-name-text">@p.EquipoLocalNombre</span>
+                                    <img src="@AssetResolver.ResolveTeamLogo(p.EquipoLocalNombre, p.DeporteNombre)"
+                                         alt=""
+                                         class="ed-team-crest" />
                                 </span>
 
                                 <span class="ed-score-box @(p.PuntosLocal.HasValue ? "is-played" : "is-upcoming")">
@@ -53,7 +59,10 @@ else
                                 </span>
 
                                 <span class="ed-team-side is-away @(visitaGana ? "is-winner" : "")">
-                                    @p.EquipoVisitanteNombre
+                                    <img src="@AssetResolver.ResolveTeamLogo(p.EquipoVisitanteNombre, p.DeporteNombre)"
+                                         alt=""
+                                         class="ed-team-crest" />
+                                    <span class="ed-team-name-text">@p.EquipoVisitanteNombre</span>
                                 </span>
                             </div>
 
@@ -81,15 +90,20 @@ else
 
     private static string StateLabel(PartidoReadDTO p) => p.Estado?.ToLowerInvariant() switch
     {
-        "aprobado" or "finalizado" => "FINAL",
+        "aprobado" or "finalizado" or "publicado" => "FINAL",
         "corregido" => "RECTIF.",
+        "provisional" or "en_juego" => "EN JUEGO",
+        "suspendido" => "SUSP.",
+        "cancelado" => "CANCEL.",
         _ => p.ProgramadoEn.ToString("HH:mm")
     };
 
     private static string StateClass(string? estado) => estado?.ToLowerInvariant() switch
     {
-        "aprobado" or "finalizado" => "st-final",
+        "aprobado" or "finalizado" or "publicado" => "st-final",
         "corregido" => "st-corr",
+        "provisional" or "en_juego" => "st-live",
+        "suspendido" or "cancelado" => "st-void",
         _ => "st-prog"
     };
 

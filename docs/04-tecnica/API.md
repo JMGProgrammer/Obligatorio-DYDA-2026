@@ -19,7 +19,7 @@ Fuente de verdad: `/openapi/v1.json` en entorno de desarrollo. En esta tabla no 
 | GET | `/api/v1/temporadas` | Público | Catálogo completo de temporadas (con competición) |
 | GET | `/api/v1/temporadas/por-competicion/{id}` | Público | Temporadas de una competición |
 | GET | `/api/v1/temporadas/{id}/clasificacion` | Público | Tabla de posiciones |
-| GET | `/api/v1/equipos` | Público | Catálogo de equipos |
+| GET | `/api/v1/equipos` · `/{id}/perfil` | Público | Catálogo de equipos y perfil con temporadas, partidos y palmarés |
 | GET | `/api/v1/partidos?fecha=YYYY-MM-DD&deporteId=...` | Público | Agenda y resultados filtrados |
 | GET | `/api/v1/partidos/{id}` · `/por-temporada/{id}` | Público | Ficha y fixture por temporada |
 | GET | `/api/v1/articulos` · `/{slug}` | Público | Noticias publicadas |

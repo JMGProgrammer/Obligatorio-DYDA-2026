@@ -92,6 +92,7 @@ namespace Reporteros.Api.Services
                 .OrderByDescending(s => s.Pts)
                 .ThenByDescending(s => s.DG)
                 .ThenByDescending(s => s.GF)
+                .ThenBy(s => s.EquipoId)
                 .ToList();
         }
     }

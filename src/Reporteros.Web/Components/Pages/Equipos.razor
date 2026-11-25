@@ -1,0 +1,97 @@
+@page "/equipos"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject ReporterosApiClient Api
+
+<PageTitle>Equipos y Clubes — REPORTEROS</PageTitle>
+
+<div class="ed-container py-4">
+    <header class="ed-page-header">
+        <div>
+            <span class="ed-kicker">DIRECTORIO OFICIAL</span>
+            <h1 class="ed-page-title">Equipos y Clubes</h1>
+        </div>
+        <div class="ed-toolbar-right">
+            <input type="search"
+                   class="ed-search-input"
+                   placeholder="Buscar club o región..."
+                   @bind="busqueda"
+                   @bind:event="oninput" />
+        </div>
+    </header>
+
+    @if (cargando)
+    {
+        <div class="ed-loading-bar">Cargando directorio de equipos...</div>
+    }
+    else if (error is not null)
+    {
+        <div class="ed-alert-error">
+            <span>Error: @error</span>
+            <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
+        </div>
+    }
+    else if (EquiposFiltrados.Count == 0)
+    {
+        <div class="ed-empty-block">
+            <p class="ed-empty-heading">No se encontraron equipos para "@busqueda".</p>
+            <button type="button" class="ed-btn-surface ed-btn-sm mt-2" @onclick="() => busqueda = string.Empty">Limpiar búsqueda</button>
+        </div>
+    }
+    else
+    {
+        <div class="ed-team-grid">
+            @foreach (var eq in EquiposFiltrados)
+            {
+                <a href="/equipos/@eq.Id" class="ed-team-card">
+                    <img src="@AssetResolver.ResolveTeamLogo(eq.Slug)"
+                         alt="@eq.Nombre"
+                         class="ed-team-card-crest" />
+                    <div class="ed-team-card-body">
+                        <h2 class="ed-team-card-name">@eq.Nombre</h2>
+                        <span class="ed-team-card-region">@(string.IsNullOrWhiteSpace(eq.Region) ? "Uruguay" : eq.Region)</span>
+                    </div>
+                    <span class="ed-btn-surface ed-btn-sm">Perfil y trofeos →</span>
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<EquipoReadDTO>? equipos;
+    private string busqueda = string.Empty;
+    private bool cargando = true;
+    private string? error;
+
+    private List<EquipoReadDTO> EquiposFiltrados =>
+        equipos is null
+            ? new()
+            : equipos
+                .Where(e => string.IsNullOrWhiteSpace(busqueda) ||
+                            e.Nombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                            (!string.IsNullOrWhiteSpace(e.Region) && e.Region.Contains(busqueda, StringComparison.OrdinalIgnoreCase)))
+                .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        cargando = true;
+        error = null;
+        try
+        {
+            equipos = await Api.GetEquiposAsync();
+        }
+        catch (Exception ex)
+        {
+            error = ErroresApi.Describir(ex);
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

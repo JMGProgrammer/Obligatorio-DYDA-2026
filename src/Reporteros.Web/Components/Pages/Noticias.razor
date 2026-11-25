@@ -1,4 +1,5 @@
 @page "/noticias"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
 
 <PageTitle>Crónicas — REPORTEROS</PageTitle>
@@ -8,6 +9,13 @@
         <div>
             <span class="ed-kicker">REDACCIÓN</span>
             <h1 class="ed-page-title">Crónicas y Cobertura</h1>
+        </div>
+        <div class="ed-toolbar-right">
+            <input type="search"
+                   class="ed-search-input"
+                   placeholder="Buscar crónica o autor..."
+                   @bind="busqueda"
+                   @bind:event="oninput" />
         </div>
     </header>
 
@@ -19,17 +27,24 @@
     {
         <div class="ed-alert-error">Error: @error</div>
     }
-    else if (articulos is null || articulos.Count == 0)
+    else if (ArticulosFiltrados.Count == 0)
     {
         <div class="ed-empty-block">
-            <p class="ed-empty-heading">No hay crónicas publicadas.</p>
-            <p class="ed-empty-copy">Las notas se publican tras pasar revisión en la mesa editorial.</p>
+            <p class="ed-empty-heading">No hay crónicas que coincidan con la búsqueda.</p>
+            @if (!string.IsNullOrWhiteSpace(busqueda))
+            {
+                <button type="button" class="ed-btn-surface ed-btn-sm mt-2" @onclick="() => busqueda = string.Empty">Ver todas</button>
+            }
+            else
+            {
+                <p class="ed-empty-copy">Las notas se publican tras pasar revisión en la mesa editorial.</p>
+            }
         </div>
     }
     else
     {
-        var principal = articulos.First();
-        var resto = articulos.Skip(1).ToList();
+        var principal = ArticulosFiltrados.First();
+        var resto = ArticulosFiltrados.Skip(1).ToList();
 
         <section class="ed-news-lead-wrap">
             <LeadStory Article="principal" />
@@ -40,17 +55,25 @@
             <section class="ed-news-archive" aria-label="Más crónicas">
                 <div class="ed-section-head ed-section-head-major">
                     <h2 class="ed-section-title">MÁS CRÓNICAS</h2>
+                    <span class="ed-section-count">@resto.Count notas</span>
                 </div>
 
                 <div class="ed-archive-stream">
                     @foreach (var a in resto)
                     {
-                        <article class="ed-archive-item">
-                            <div class="ed-archive-date">
-                                <time>@(a.PublicadoEn?.ToString("dd/MM/yyyy") ?? "—")</time>
-                                <span>@a.AutorNombre</span>
-                            </div>
+                        <article class="ed-archive-item ed-archive-item-with-thumb">
+                            <a href="/noticias/@a.Slug" class="ed-archive-thumb-link" aria-hidden="true" tabindex="-1">
+                                <img src="@AssetResolver.ResolveArticleCover(a.Slug, a.Titulo, a.Resumen)"
+                                     alt=""
+                                     class="ed-archive-thumb"
+                                     loading="lazy" />
+                            </a>
                             <div class="ed-archive-body">
+                                <div class="ed-kicker-row mb-1">
+                                    <time class="ed-timestamp">@(a.PublicadoEn?.ToString("dd/MM/yyyy") ?? "—")</time>
+                                    <span class="ed-kicker-sep">·</span>
+                                    <span class="ed-kicker-muted">@a.AutorNombre</span>
+                                </div>
                                 <h3 class="ed-archive-headline">
                                     <a href="/noticias/@a.Slug">@a.Titulo</a>
                                 </h3>
@@ -66,8 +89,19 @@
 
 @code {
     private List<ArticuloReadDTO>? articulos;
+    private string busqueda = string.Empty;
     private bool cargando = true;
     private string? error;
+
+    private List<ArticuloReadDTO> ArticulosFiltrados =>
+        articulos is null
+            ? new()
+            : articulos
+                .Where(a => string.IsNullOrWhiteSpace(busqueda) ||
+                            a.Titulo.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                            a.Resumen.Contains(busqueda, StringComparison.OrdinalIgnoreCase) ||
+                            a.AutorNombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase))
+                .ToList();
 
     protected override async Task OnInitializedAsync()
     {

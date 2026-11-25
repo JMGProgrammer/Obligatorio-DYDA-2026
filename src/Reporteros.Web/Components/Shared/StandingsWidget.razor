@@ -37,7 +37,14 @@ else
                 {
                     <tr class="@(pos == 1 ? "is-leader" : pos <= 2 ? "is-qualified" : "")">
                         <td class="col-rank">@pos</td>
-                        <td class="col-team">@s.EquipoNombre</td>
+                        <td class="col-team">
+                            <a href="/equipos/@s.EquipoId" class="ed-standings-team-link">
+                                <img src="@AssetResolver.ResolveTeamLogo(s.EquipoNombre, SportName)"
+                                     alt=""
+                                     class="ed-team-crest" />
+                                <span>@s.EquipoNombre</span>
+                            </a>
+                        </td>
                         <td class="col-stat">@s.PJ</td>
                         @if (!Compact)
                         {
@@ -63,4 +70,5 @@ else
     [Parameter] public IReadOnlyList<StandingsReadDTO>? Standings { get; set; }
     [Parameter] public bool Compact { get; set; }
     [Parameter] public int? MaxRows { get; set; }
+    [Parameter] public string? SportName { get; set; }
 }

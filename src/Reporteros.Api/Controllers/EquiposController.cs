@@ -23,6 +23,15 @@ namespace Reporteros.Api.Controllers
             return Ok(resultado);
         }
 
+        [HttpGet("{id:long}/perfil")]
+        public async Task<ActionResult<EquipoPerfilDTO>> ObtenerPerfil(long id, CancellationToken cancellationToken)
+        {
+            var perfil = await _servicio.ObtenerPerfilAsync(id, cancellationToken);
+            if (perfil is null)
+                return NotFound();
+            return Ok(perfil);
+        }
+
         [Authorize(Roles = "admin,editor")]
         [HttpPost]
         public async Task<ActionResult<EquipoReadDTO>> Crear([FromBody] EquipoCreateDTO dto, CancellationToken cancellationToken)

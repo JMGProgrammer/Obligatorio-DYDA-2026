@@ -11,19 +11,54 @@
             <h1 class="ed-page-title">Resultados y Agenda</h1>
         </div>
 
-        <div class="ed-inline-filters" role="group" aria-label="Seleccionar temporada">
-            <span class="ed-filter-caption">Temporada:</span>
-            @foreach (var temp in temporadas)
+        <div class="ed-toolbar-right">
+            @if (temporadas.Count > 0)
             {
-                <button type="button"
-                        class="ed-filter-btn @(temporadaId == temp.Id ? "is-active" : "")"
-                        title="@temp.CompeticionNombre"
-                        @onclick="() => CambiarTemporadaAsync(temp.Id)">
-                    @temp.Etiqueta
-                </button>
+                <select class="ed-select"
+                        aria-label="Seleccionar competición y temporada"
+                        value="@temporadaId"
+                        @onchange="OnTemporadaSelectChanged">
+                    @foreach (var temp in temporadas)
+                    {
+                        <option value="@temp.Id">
+                            @temp.CompeticionNombre · @temp.Etiqueta (@(string.Equals(temp.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? "Finalizada" : "En curso"))
+                        </option>
+                    }
+                </select>
+            }
+            @if (temporadaActual is not null)
+            {
+                <a href="/clasificacion?temporadaId=@temporadaId" class="ed-btn-surface">Ver posiciones →</a>
+                <a href="/competiciones/@temporadaActual.CompeticionId" class="ed-btn-surface">Ficha del torneo</a>
             }
         </div>
     </header>
+
+    @if (!cargando && error is null && partidos is { Count: > 0 })
+    {
+        <div class="ed-toolbar mb-3">
+            <div class="ed-inline-filters" role="group" aria-label="Filtrar por estado">
+                <button type="button" class="ed-filter-btn @(estadoFiltro is null ? "is-active" : "")" @onclick="() => estadoFiltro = null">
+                    Todos (@partidos.Count)
+                </button>
+                <button type="button" class="ed-filter-btn @(estadoFiltro == "finalizados" ? "is-active" : "")" @onclick='() => estadoFiltro = "finalizados"'>
+                    Finalizados
+                </button>
+                <button type="button" class="ed-filter-btn @(estadoFiltro == "programados" ? "is-active" : "")" @onclick='() => estadoFiltro = "programados"'>
+                    Programados
+                </button>
+                <button type="button" class="ed-filter-btn @(estadoFiltro == "en_juego" ? "is-active" : "")" @onclick='() => estadoFiltro = "en_juego"'>
+                    En juego
+                </button>
+            </div>
+
+            <input type="search"
+                   class="ed-search-input"
+                   placeholder="Buscar equipo..."
+                   @bind="busquedaEquipo"
+                   @bind:event="oninput" />
+        </div>
+    }
 
     @if (cargando)
     {
@@ -38,16 +73,52 @@
     }
     else
     {
-        <MatchGroup Matches="partidos" />
+        <MatchGroup Matches="PartidosFiltrados" />
     }
 </div>
 
 @code {
+    [SupplyParameterFromQuery(Name = "temporadaId")]
+    public long? QueryTemporadaId { get; set; }
+
+    [SupplyParameterFromQuery(Name = "competicionId")]
+    public long? QueryCompeticionId { get; set; }
+
     private long temporadaId = 1;
     private List<TemporadaReadDTO> temporadas = new();
+    private TemporadaReadDTO? temporadaActual => temporadas.FirstOrDefault(t => t.Id == temporadaId);
     private List<PartidoReadDTO>? partidos;
+    private string? estadoFiltro;
+    private string busquedaEquipo = string.Empty;
     private bool cargando = true;
     private string? error;
+
+    private List<PartidoReadDTO>? PartidosFiltrados
+    {
+        get
+        {
+            if (partidos is null)
+                return null;
+
+            IEnumerable<PartidoReadDTO> q = partidos;
+
+            if (estadoFiltro == "finalizados")
+                q = q.Where(p => p.Estado is "finalizado" or "publicado" or "aprobado" or "corregido");
+            else if (estadoFiltro == "programados")
+                q = q.Where(p => p.Estado is "programado");
+            else if (estadoFiltro == "en_juego")
+                q = q.Where(p => p.Estado is "en_juego" or "provisional");
+
+            if (!string.IsNullOrWhiteSpace(busquedaEquipo))
+            {
+                q = q.Where(p =>
+                    p.EquipoLocalNombre.Contains(busquedaEquipo, StringComparison.OrdinalIgnoreCase) ||
+                    p.EquipoVisitanteNombre.Contains(busquedaEquipo, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return q.ToList();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -55,7 +126,22 @@
         {
             temporadas = await Api.GetTemporadasAsync();
             if (temporadas.Count > 0)
-                temporadaId = temporadas.First().Id;
+            {
+                if (QueryTemporadaId.HasValue && temporadas.Any(t => t.Id == QueryTemporadaId.Value))
+                {
+                    temporadaId = QueryTemporadaId.Value;
+                }
+                else if (QueryCompeticionId.HasValue)
+                {
+                    var match = temporadas.FirstOrDefault(t => t.CompeticionId == QueryCompeticionId.Value && string.Equals(t.Estado, "en_curso", StringComparison.OrdinalIgnoreCase))
+                        ?? temporadas.FirstOrDefault(t => t.CompeticionId == QueryCompeticionId.Value);
+                    temporadaId = match?.Id ?? temporadas.First().Id;
+                }
+                else
+                {
+                    temporadaId = temporadas.First().Id;
+                }
+            }
         }
         catch (Exception ex)
         {
@@ -64,10 +150,13 @@
         await Cargar();
     }
 
-    private async Task CambiarTemporadaAsync(long nuevaTemporada)
+    private async Task OnTemporadaSelectChanged(ChangeEventArgs e)
     {
-        temporadaId = nuevaTemporada;
-        await Cargar();
+        if (long.TryParse(e.Value?.ToString(), out var nuevaTemporada))
+        {
+            temporadaId = nuevaTemporada;
+            await Cargar();
+        }
     }
 
     private async Task Cargar()

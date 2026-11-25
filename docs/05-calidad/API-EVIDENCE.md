@@ -19,7 +19,7 @@ Según `ROADMAP.md`, la API se considera estable cuando:
 |---|---|---|
 | Migraciones aplicadas | ✅ | `Inicial`, `SeedDatosPrueba`, `AddPasswordHash`, `SeedDatosPruebaAmpliado` aplicadas en la DB local. |
 | Seed reproducible | ✅ | 254 filas en 14 entidades; `dotnet ef database update` desde cero recrea el dataset. |
-| Tests de integración y dominio | ✅ | `Reporteros.Domain.Tests` (7/7) y `Reporteros.Api.IntegrationTests` (7/7) verdes en `Release` con SQLite in-memory. |
+| Tests de integración y dominio | ✅ | `Reporteros.Domain.Tests` (7/7) y `Reporteros.Api.IntegrationTests` (8/8) verdes en `Release` con SQLite in-memory. |
 | Cliente HTTP independiente | ✅ | `ApiEndpointsTests` (`WebApplicationFactory`) y verificación `TC-API-04` cubren DTOs públicos, auth, 403, 409 y 400. |
 | Verificación integral DB | ⏳ | Transacciones y concurrencia verificadas en tests; falta checklist manual de CRUD completo de las 14 entidades contra MySQL local. |
 
@@ -89,6 +89,12 @@ dotnet watch --project src/Reporteros.Api
 # Listado de temporadas
 curl -s http://localhost:5279/api/v1/temporadas | jq .
 
+# Ficha de competición
+curl -s http://localhost:5279/api/v1/competiciones/1 | jq .
+
+# Perfil de equipo con temporadas, partidos y palmarés
+curl -s http://localhost:5279/api/v1/equipos/1/perfil | jq .
+
 # Partidos por temporada
 curl -s http://localhost:5279/api/v1/partidos/por-temporada/1 | jq .
 
@@ -113,3 +119,5 @@ Cuando se ejecute cada caso, agregar aquí la fecha, el resultado y una captura 
 |---|---|---|---|
 | 2026-11-25 | TC-API-04 | `GET /api/v1/equipos` → 30 equipos; `GET /api/v1/partidos/por-temporada/1` → 14 partidos | Respuesta HTTP verificada contra la API local. |
 | 2026-11-25 | TC-API-03, 04, 05, 06, 07 | `dotnet test Reporteros.sln --configuration Release` → 14/14 tests verdes | `StandingsServiceTests` (4), `PartidoServiceTests` (3), `HealthEndpointTests` (1), `ApiEndpointsTests` (6). |
+| 2026-11-25 | TC-API-04 | `GET /api/v1/equipos/1/perfil` y `/api/v1/competiciones/1` → 200 con DTOs; IDs inexistentes → 404; equipo sin historial → colecciones vacías | `ApiEndpointsTests` ampliado con contrato de perfil y ficha de competición. |
+| 2026-11-25 | Gate Web | `dotnet format Reporteros.sln --verify-no-changes` y `dotnet build Reporteros.sln -c Release` → sin cambios/0 errores; `dotnet test Reporteros.sln -c Release` → 15/15 verdes (7 dominio + 8 integración). | Verificación local ejecutada tras cerrar la vertical de equipos. |

@@ -5,7 +5,7 @@
 
 <div class="ed-container py-4">
     <nav class="ed-breadcrumb" aria-label="Migas de pan">
-        <a href="/partidos">← Resultados y Agenda</a>
+        <a href="/partidos@(partido is not null ? $"?temporadaId={partido.TemporadaId}" : "")" class="ed-btn-surface ed-btn-sm">← Resultados y Agenda</a>
     </nav>
 
     @if (cargando)
@@ -32,10 +32,13 @@
             </header>
 
             <div class="ed-sheet-scoreboard">
-                <div class="ed-sheet-competitor is-home @(localGana ? "is-winner" : "")">
+                <a href="/equipos/@partido.EquipoLocalId" class="ed-sheet-competitor is-home @(localGana ? "is-winner" : "")">
+                    <img src="@AssetResolver.ResolveTeamLogo(partido.EquipoLocalNombre, partido.DeporteNombre)"
+                         alt="@partido.EquipoLocalNombre"
+                         class="ed-sheet-crest" />
                     <span class="ed-sheet-condition">LOCAL</span>
                     <h1 class="ed-sheet-team">@partido.EquipoLocalNombre</h1>
-                </div>
+                </a>
 
                 <div class="ed-sheet-center">
                     @if (partido.PuntosLocal.HasValue)
@@ -55,10 +58,13 @@
                     <div class="ed-sheet-datetime">@partido.ProgramadoEn.ToString("dd/MM/yyyy · HH:mm") (UY)</div>
                 </div>
 
-                <div class="ed-sheet-competitor is-away @(visitaGana ? "is-winner" : "")">
+                <a href="/equipos/@partido.EquipoVisitanteId" class="ed-sheet-competitor is-away @(visitaGana ? "is-winner" : "")">
+                    <img src="@AssetResolver.ResolveTeamLogo(partido.EquipoVisitanteNombre, partido.DeporteNombre)"
+                         alt="@partido.EquipoVisitanteNombre"
+                         class="ed-sheet-crest" />
                     <span class="ed-sheet-condition">VISITANTE</span>
                     <h1 class="ed-sheet-team">@partido.EquipoVisitanteNombre</h1>
-                </div>
+                </a>
             </div>
 
             <dl class="ed-sheet-facts">
@@ -85,8 +91,8 @@
         </section>
 
         <div class="ed-sheet-actions">
-            <a href="/clasificacion" class="ed-btn">Consultar tabla de posiciones</a>
-            <a href="/partidos" class="ed-btn-quiet">Ver otros encuentros de la jornada</a>
+            <a href="/clasificacion?temporadaId=@partido.TemporadaId" class="ed-btn">Consultar tabla de posiciones</a>
+            <a href="/partidos?temporadaId=@partido.TemporadaId" class="ed-btn-surface">Ver otros encuentros de la jornada</a>
         </div>
     }
     else

@@ -132,7 +132,7 @@ El paquete completo debería contener aproximadamente **110–120 archivos**, co
 1. [x] Definir equipos ficticios o confirmar qué equipos reales pueden utilizarse.
 2. [x] Crear los logos y completar sus metadatos (`assets/teams/` + `assets/metadata/licenses.csv`).
 3. [x] Ampliar el seed a aproximadamente 30 equipos (30 equipos sembrados).
-4. [ ] Incorporar soporte de imágenes en artículos (`UrlImagen`, `TextoAlternativoImagen`, `CreditoImagen`).
+4. [ ] Incorporar `UrlImagen`, `TextoAlternativoImagen` y `CreditoImagen` en el contrato de artículos; `AssetResolver` ya resuelve portadas por slug/título, pero esos campos siguen pendientes.
 5. [x] Obtener o producir las imágenes editoriales base (`assets/news/`, portadas SVG por artículo).
 6. [x] Crear las identidades de competiciones (`assets/competitions/` + `assets/disciplines/`).
 7. [x] Completar el kit visual de REPORTEROS (`assets/brand/`, `assets/placeholders/`, `assets/backgrounds/`, sincronizados en `src/Reporteros.Web/wwwroot/assets/`).

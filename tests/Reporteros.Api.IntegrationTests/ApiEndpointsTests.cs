@@ -37,6 +37,10 @@ public class ApiEndpointsTests : IClassFixture<ReporterosWebApplicationFactory>
         var partidos = await _client.GetFromJsonAsync<List<PartidoReadDTO>>("/api/v1/partidos/por-temporada/1");
         var standings = await _client.GetFromJsonAsync<List<StandingsReadDTO>>("/api/v1/temporadas/1/clasificacion");
         var articulos = await _client.GetFromJsonAsync<List<ArticuloReadDTO>>("/api/v1/articulos");
+        var competicion = await _client.GetFromJsonAsync<CompeticionReadDTO>("/api/v1/competiciones/1");
+        var competicionInexistente = await _client.GetAsync("/api/v1/competiciones/99999");
+        var perfilEquipo = await _client.GetFromJsonAsync<EquipoPerfilDTO>("/api/v1/equipos/1/perfil");
+        var perfilInexistente = await _client.GetAsync("/api/v1/equipos/99999/perfil");
 
         Assert.NotNull(deportes);
         Assert.NotEmpty(deportes);
@@ -46,6 +50,45 @@ public class ApiEndpointsTests : IClassFixture<ReporterosWebApplicationFactory>
         Assert.NotEmpty(partidos);
         Assert.NotNull(standings);
         Assert.NotNull(articulos);
+        Assert.NotNull(competicion);
+        Assert.Equal(1, competicion.Id);
+        Assert.Equal(HttpStatusCode.NotFound, competicionInexistente.StatusCode);
+        Assert.NotNull(perfilEquipo);
+        Assert.Equal(1, perfilEquipo.Id);
+        Assert.NotEmpty(perfilEquipo.Temporadas);
+        Assert.NotEmpty(perfilEquipo.Partidos);
+        Assert.NotNull(perfilEquipo.Titulos);
+        Assert.All(perfilEquipo.Titulos, titulo => Assert.True(titulo.Puntos > 0));
+        Assert.Equal(HttpStatusCode.NotFound, perfilInexistente.StatusCode);
+    }
+
+    [Fact]
+    public async Task EquipoPerfil_SinHistorial_ReturnsEmptyCollections()
+    {
+        var token = await LoginAndGetTokenAsync("test-editor@reporteros.uy", "Test1234!");
+        var slug = $"sin-historial-{Guid.NewGuid():N}";
+        using var crear = new HttpRequestMessage(HttpMethod.Post, "/api/v1/equipos")
+        {
+            Content = JsonContent.Create(new EquipoCreateDTO
+            {
+                Nombre = "Equipo sin historial",
+                Slug = slug,
+                Region = "Montevideo"
+            })
+        };
+        crear.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+
+        var creadoResponse = await _client.SendAsync(crear);
+        creadoResponse.EnsureSuccessStatusCode();
+        var creado = await creadoResponse.Content.ReadFromJsonAsync<EquipoReadDTO>();
+        Assert.NotNull(creado);
+
+        var perfil = await _client.GetFromJsonAsync<EquipoPerfilDTO>($"/api/v1/equipos/{creado.Id}/perfil");
+        Assert.NotNull(perfil);
+        Assert.Equal(creado.Id, perfil.Id);
+        Assert.Empty(perfil.Titulos);
+        Assert.Empty(perfil.Temporadas);
+        Assert.Empty(perfil.Partidos);
     }
 
     [Fact]
