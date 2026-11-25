@@ -32,3 +32,6 @@ jobs:
 
       - name: Build
         run: dotnet build Reporteros.sln --no-restore --configuration Release --nologo
+
+      - name: Test
+        run: dotnet test Reporteros.sln --no-build --configuration Release --nologo
