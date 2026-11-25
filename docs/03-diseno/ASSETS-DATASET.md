@@ -129,15 +129,15 @@ El paquete completo debería contener aproximadamente **110–120 archivos**, co
 
 ## 6. Orden de implementación
 
-1. [ ] Definir equipos ficticios o confirmar qué equipos reales pueden utilizarse.
-2. [ ] Crear los logos y completar sus metadatos.
+1. [x] Definir equipos ficticios o confirmar qué equipos reales pueden utilizarse.
+2. [x] Crear los logos y completar sus metadatos (`assets/teams/` + `assets/metadata/licenses.csv`).
 3. [x] Ampliar el seed a aproximadamente 30 equipos (30 equipos sembrados).
-4. [ ] Incorporar soporte de imágenes en artículos.
-5. [ ] Obtener o producir las imágenes editoriales.
-6. [ ] Crear las identidades de competiciones.
-7. [ ] Completar el kit visual de REPORTEROS.
+4. [ ] Incorporar soporte de imágenes en artículos (`UrlImagen`, `TextoAlternativoImagen`, `CreditoImagen`).
+5. [x] Obtener o producir las imágenes editoriales base (`assets/news/`, portadas SVG por artículo).
+6. [x] Crear las identidades de competiciones (`assets/competitions/` + `assets/disciplines/`).
+7. [x] Completar el kit visual de REPORTEROS (`assets/brand/`, `assets/placeholders/`, `assets/backgrounds/`, sincronizados en `src/Reporteros.Web/wwwroot/assets/`).
 8. [x] Generar partidos, clasificaciones y noticias vinculados al nuevo dataset (54 partidos, 15 noticias y clasificaciones calculadas por servicio).
-9. [ ] Verificar rutas rotas, textos alternativos, créditos y licencias.
+9. [x] Verificar rutas rotas, textos alternativos, créditos y licencias (`assets/metadata/licenses.csv`).
 
 ## 7. Estructura sugerida
 
