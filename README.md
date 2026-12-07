@@ -59,6 +59,7 @@ flowchart LR
 - [DATA-SOURCES.md](docs/04-tecnica/DATA-SOURCES.md)
 - [DATABASE.md](docs/04-tecnica/DATABASE.md)
 - [DEPLOYMENT.md](docs/04-tecnica/DEPLOYMENT.md)
+- [LOCAL-SETUP.md](docs/04-tecnica/LOCAL-SETUP.md)
 - [MOBILE-INTEGRATION.md](docs/04-tecnica/MOBILE-INTEGRATION.md)
 - [PROJECT-STRUCTURE.md](docs/04-tecnica/PROJECT-STRUCTURE.md)
 - [SECURITY.md](docs/04-tecnica/SECURITY.md)
@@ -88,6 +89,8 @@ Reporteros.sln
 La solución `.NET` contiene únicamente `Reporteros.Api` y `Reporteros.Web`. El cliente móvil no forma parte de `Reporteros.sln`; comparte exclusivamente el contrato HTTP/JSON.
 
 ## Desarrollo local
+
+> Guía detallada con checkpoints, errores típicos y reglas del repo: [docs/04-tecnica/LOCAL-SETUP.md](docs/04-tecnica/LOCAL-SETUP.md) (pensada para que la siga un agente de IA sin improvisar).
 
 ### Requisitos
 
