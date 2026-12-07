@@ -13,6 +13,9 @@
 ### Verificado - 2026-12-07
 - W4 cuenta con evidencia HTTP de los siete casos. La prueba de reversión de auditoría usa Kestrel y una base SQLite temporal. La revisión de Blazor en vivo queda en W5.
 
+### Cambiado - 2026-12-07
+- Se documentó la simulación como extra de demostración fuera del MVP requerido. El flujo editorial manual sigue siendo el recorrido evaluable.
+
 ### Añadido - 2026-12-07
 - Simulación en vivo del calendario: `EstadoSimulacion` (singleton), `SimulationHostedService` con tick configurable (`Simulacion` en `appsettings.json`: intervalo, velocidad, suspensión y publicación automática), generador de fixtures round-robin y generador de noticias. Endpoint `GET/PUT /api/v1/simulacion/estado|config`, `POST /api/v1/simulacion/avanzar` y `POST /api/v1/simulacion/generar-fixture/{temporadaId}`, con panel `/admin/simulacion` y tests de dominio e integración.
 - Escudos y assets de equipos 2026, con sus filas de seed (13 clubes nuevos que completan los 16 de Primera y los 12 de LUB, más 14 inscripciones) y metadatos de licencias.

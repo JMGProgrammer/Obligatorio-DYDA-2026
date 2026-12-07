@@ -71,3 +71,7 @@ Tecnología cerrada como Expo + React Native consumiendo la misma API HTTP/JSON;
 - **Contexto:** se descarta ASP.NET Core Identity y el envío de IDs de usuario desde formularios o query params, que permitía suplantación en auditoría.
 - **Consecuencias:** `Jwt:Key` es obligatoria fuera de Development; los DTO de creación ya no incluyen `AutorUsuarioId` ni aceptan `editorId`; el handler compartido de `HttpClientFactory` se reemplaza por headers por solicitud.
 - **Revisión:** si se agrega cliente móvil en navegador, evaluar CORS y renovación de token antes de reutilizar la sesión web.
+
+## ADR-023 — Simulación como extra de demostración
+
+El 7 de diciembre de 2026 se documentó la simulación implementada como extra fuera del MVP requerido. El panel permite demostrar el avance de un calendario sintético. La entrega prioriza el flujo editorial, la auditoría y las pruebas de W5.

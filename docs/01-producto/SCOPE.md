@@ -31,6 +31,8 @@ Actualización automática desde proveedores; marcadores realmente en vivo; favo
 ## 5. Explícitamente fuera del MVP
 Gestión de inscripciones/transferencias de equipos; designación de árbitros; sanciones automáticas; apuestas y probabilidades; streaming de partidos; scraping no autorizado; pagos; chat; predicciones por IA; creación pública de torneos; verificación automática de resultados oficiales.
 
+La **simulación de competiciones** se entrega como extra de demostración fuera del MVP requerido. El panel administrativo controla un reloj simulado y permite generar calendarios, marcadores, eventos y noticias con datos sintéticos. El recorrido evaluable del MVP usa la carga y la corrección editorial de resultados.
+
 ## 6. Estrategia de recorte
 Si los tiempos se reducen: mantener un solo formato clasificatorio completamente implementado, restringir estadísticas a las derivadas del resultado, cargar manualmente y conservar las tres categorías mediante ejemplos coherentes; posponer histórico extenso y automatización. Nunca recortar control de acceso, validación o trazabilidad de resultados.
 

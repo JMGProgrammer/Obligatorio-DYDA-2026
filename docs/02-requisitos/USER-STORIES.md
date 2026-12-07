@@ -66,7 +66,12 @@ Como lector quiero hallar un equipo, torneo o noticia.
 Como admin quiero detectar registros sin fuente y cambios relevantes.
 - Puedo filtrar registros pendientes de revisión e inspeccionar auditoría sin modificarla.
 
+## Simulación como extra de demostración
+
+La simulación de competiciones está disponible como extra de demostración. Las historias del MVP se aceptan con datos de prueba y flujos editoriales manuales. El reloj simulado y la generación automática de partidos y noticias quedan fuera de sus criterios de aceptación. [Alcance del MVP](../01-producto/SCOPE.md#5-explícitamente-fuera-del-mvp).
+
 ## Escenarios extremos
+
 Mismo equipo en local y visitante; marcador negativo; sesión vencida antes de publicar; dos editores cambiando el mismo resultado; partido suspendido; competición sin tabla; noticia con imagen sin autorización; serie esports sin detalle de mapas. Registrar qué comportamiento se espera antes de programar.
 
 
