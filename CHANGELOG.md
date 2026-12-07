@@ -12,7 +12,8 @@
 
 ### Añadido - 2026-12-07
 - Simulación en vivo del calendario: `EstadoSimulacion` (singleton), `SimulationHostedService` con tick configurable (`Simulacion` en `appsettings.json`: intervalo, velocidad, suspensión y publicación automática), generador de fixtures round-robin y generador de noticias. Endpoint `GET/PUT /api/v1/simulacion/estado|config`, `POST /api/v1/simulacion/avanzar` y `POST /api/v1/simulacion/generar-fixture/{temporadaId}`, con panel `/admin/simulacion` y tests de dominio e integración.
-- Escudos y assets de equipos 2026 (16 clubes de Primera y 12 de LUB) con sus filas de seed y metadatos de licencias.
+- Escudos y assets de equipos 2026, con sus filas de seed (13 clubes nuevos que completan los 16 de Primera y los 12 de LUB, más 14 inscripciones) y metadatos de licencias.
+- Migración `AddSimulacionYEquipos2026`, que crea `EstadosSimulacion` e inserta ese seed; sin ella `dotnet ef database update` dejaba la API sin tabla de simulación.
 
 ### Añadido - 2026-12-02
 - Esqueletos de carga en todas las páginas con estado `cargando` (portada, resultados, clasificación, competiciones, equipos, noticias, fichas de partido/competición/equipo/noticia y paneles admin): componentes `SkeletonRows` y `SkeletonDetail` con shimmer animado, `prefers-reduced-motion` y `role="status"` para accesibilidad. Se reemplazaron las barras de texto "Cargando...".
