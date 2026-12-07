@@ -2,6 +2,7 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject Reporteros.Web.Services.TokenStorage Tokens
 @inject Reporteros.Web.Services.SesionStorage Sesion
+@inject Reporteros.Web.Services.ApiClients.ReporterosApiClient Api
 @inject NavigationManager Nav
 
 <header class="ed-header">
@@ -24,7 +25,7 @@
         </div>
 
         <div class="ed-header-right">
-            <span class="ed-header-date d-none d-lg-inline">@DateTime.Now.ToString("dd/MM/yyyy") · UY</span>
+            <span class="ed-header-date d-none d-lg-inline"><i class="bi bi-clock me-1" aria-hidden="true"></i>@FechaHeaderTexto · UY</span>
             @if (Tokens.EstaAutenticado)
             {
                 <span class="ed-editor-badge">@Tokens.Nombre (@Tokens.Rol)</span>
@@ -47,12 +48,18 @@
                 <NavLink class="ed-subbar-link" href="admin/competiciones/crear">Nueva competición</NavLink>
                 <NavLink class="ed-subbar-link" href="admin/articulos/crear">Redactar crónica</NavLink>
                 <NavLink class="ed-subbar-link" href="admin/articulos/publicar">Publicar borrador</NavLink>
+                @if (Tokens.Rol == "admin")
+                {
+                    <NavLink class="ed-subbar-link" href="admin/simulacion">Simulación</NavLink>
+                }
             </div>
         </div>
     }
 </header>
 
 @code {
+    private DateTime? fechaSimuladaUy;
+
     protected override async Task OnInitializedAsync()
     {
         Tokens.OnChange += StateHasChanged;
@@ -67,8 +74,17 @@
             {
                 // Sin almacenamiento disponible, la sesión queda solo en memoria.
             }
+
+            var estado = await Api.GetEstadoSimulacionAsync();
+            if (estado is not null)
+                fechaSimuladaUy = estado.FechaSimuladaActual.AddHours(-3);
         }
     }
+
+    private string FechaHeaderTexto =>
+        fechaSimuladaUy.HasValue
+            ? fechaSimuladaUy.Value.ToString("dd/MM/yyyy HH:mm")
+            : DateTime.Now.ToString("dd/MM/yyyy");
 
     public void Dispose()
     {

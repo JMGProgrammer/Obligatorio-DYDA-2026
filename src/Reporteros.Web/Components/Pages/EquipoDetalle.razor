@@ -1,6 +1,8 @@
 @page "/equipos/{id:long}"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
+@inject Reporteros.Web.Services.TokenStorage Tokens
+@inject Reporteros.Web.Services.SesionStorage Sesion
 
 <PageTitle>@(perfil?.Nombre ?? "Perfil de equipo") — REPORTEROS</PageTitle>
 
@@ -11,7 +13,7 @@
 
     @if (cargando)
     {
-        <div class="ed-loading-bar">Cargando perfil y palmarés del equipo...</div>
+        <SkeletonDetail />
     }
     else if (error is not null)
     {
@@ -88,7 +90,7 @@
                     @foreach (var titulo in perfil.Titulos)
                     {
                         <a href="/competiciones/@titulo.CompeticionId" class="ed-trophy-card">
-                            <span class="ed-trophy-icon" aria-hidden="true">🏆</span>
+                            <span class="ed-trophy-icon" aria-hidden="true"><i class="bi bi-trophy-fill"></i></span>
                             <div class="ed-trophy-body">
                                 <span class="ed-kicker">@titulo.DeporteNombre · @titulo.TemporadaEtiqueta</span>
                                 <h3 class="ed-trophy-title">@titulo.CompeticionNombre</h3>
@@ -116,20 +118,26 @@
                         <h2 class="ed-section-title">TORNEOS DISPUTADOS</h2>
                     </div>
 
-                    @if (perfil.Temporadas.Count == 0)
+                    @{
+                        var esAdmin = Tokens.EstaAutenticado && Tokens.Rol == "admin";
+                        var temporadasVisibles = esAdmin
+                            ? perfil.Temporadas
+                            : perfil.Temporadas.Where(t => !string.Equals(t.Estado, "finalizada", StringComparison.OrdinalIgnoreCase)).ToList();
+                    }
+                    @if (temporadasVisibles.Count == 0)
                     {
                         <p class="ed-muted-note">Sin inscripciones registradas.</p>
                     }
                     else
                     {
                         <ul class="ed-comp-index">
-                            @foreach (var temp in perfil.Temporadas)
+                            @foreach (var temp in temporadasVisibles)
                             {
                                 <li class="ed-comp-index-item">
                                     <a href="/competiciones/@temp.CompeticionId" class="ed-comp-index-link">
                                         <span class="ed-comp-index-name">@temp.CompeticionNombre</span>
                                         <span class="ed-comp-index-meta">
-                                            Temporada @temp.Etiqueta · @(string.Equals(temp.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? "Finalizada" : "En curso")
+                                            Temporada @temp.Etiqueta@(esAdmin && string.Equals(temp.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? " · Finalizada" : "")
                                         </span>
                                     </a>
                                 </li>
@@ -160,6 +168,16 @@
         error = null;
         try
         {
+            try
+            {
+                // Espera la sesión restaurada para que el rol de admin se evalúe correctamente.
+                await Sesion.RestaurarAsync();
+            }
+            catch (JSException)
+            {
+                // Sin sessionStorage disponible, la sesión queda solo en memoria.
+            }
+
             perfil = await Api.GetEquipoPerfilAsync(id);
         }
         catch (Exception ex)

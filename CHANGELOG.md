@@ -10,7 +10,19 @@
 
 ## [No liberado]
 
-### Añadido — 2026-11-25
+### Añadido - 2026-12-07
+- Simulación en vivo del calendario: `EstadoSimulacion` (singleton), `SimulationHostedService` con tick configurable (`Simulacion` en `appsettings.json`: intervalo, velocidad, suspensión y publicación automática), generador de fixtures round-robin y generador de noticias. Endpoint `GET/PUT /api/v1/simulacion/estado|config`, `POST /api/v1/simulacion/avanzar` y `POST /api/v1/simulacion/generar-fixture/{temporadaId}`, con panel `/admin/simulacion` y tests de dominio e integración.
+- Escudos y assets de equipos 2026 (16 clubes de Primera y 12 de LUB) con sus filas de seed y metadatos de licencias.
+
+### Añadido - 2026-12-02
+- Esqueletos de carga en todas las páginas con estado `cargando` (portada, resultados, clasificación, competiciones, equipos, noticias, fichas de partido/competición/equipo/noticia y paneles admin): componentes `SkeletonRows` y `SkeletonDetail` con shimmer animado, `prefers-reduced-motion` y `role="status"` para accesibilidad. Se reemplazaron las barras de texto "Cargando...".
+
+### Cambiado - 2026-12-02
+- Las temporadas finalizadas quedaron ocultas para los usuarios no admin en portada, resultados, clasificación, ficha de competición y ficha de equipo; la etiqueta "(Finalizada)" se muestra solo para administradores.
+- Escala visual ampliada: base de 17px y escudos/íconos más grandes en filas, tablas, directorios y fichas, con reglas responsive para pantallas chicas.
+- `SesionStorage.RestaurarAsync` quedó idempotente por circuito y todas las páginas (públicas y admin) esperan la sesión antes de evaluar el rol: un admin que recarga ya no ve la vista filtrada ni rebota a /login.
+
+### Añadido - 2026-11-25
 - Seed ampliado con 213 filas nuevas mediante la migración `SeedDatosPruebaAmpliado`: 30 equipos, 13 temporadas, 76 inscripciones, 54 partidos, 14 eventos, 5 revisiones, 15 noticias y auditoría. No modifica ni borra los registros ya sembrados.
 - El dataset cubre los tres deportes, todos los estados de partido y noticia, correcciones con antes/después, caso BO3 2-1 y caso inválido 3-1.
 - Endpoint `GET /api/v1/temporadas` y filtros de temporada dinámicos en portada, partidos, clasificación y publicación de resultados; se eliminaron los IDs `1..4` hardcodeados.

@@ -4,6 +4,7 @@
 
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
+@inject Reporteros.Web.Services.SesionStorage Sesion
 @inject NavigationManager Nav
 
 <PageTitle>Publicar resultado — REPORTEROS</PageTitle>
@@ -93,6 +94,10 @@
 @code {
     protected override async Task OnInitializedAsync()
     {
+        // Espera la sesión restaurada para evaluar el rol antes de continuar.
+        try { await Sesion.RestaurarAsync(); }
+        catch (JSException) { }
+
         if (!Tokens.EstaAutenticado)
         {
             Nav.NavigateTo("/login");

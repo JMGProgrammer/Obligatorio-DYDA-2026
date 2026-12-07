@@ -16,6 +16,9 @@
 appsettings.*.json
 !appsettings.*.json.example
 
+# Material de trabajo en crudo (los assets ya versionados viven en assets/ y wwwroot/assets/)
+assets/NEW/
+
 # Test and coverage output
 TestResults/
 coverage/

@@ -43,7 +43,7 @@
 
     @if (cargando)
     {
-        <div class="ed-loading-bar">Cargando directorio de competiciones...</div>
+        <SkeletonRows Rows="6" />
     }
     else if (error is not null)
     {

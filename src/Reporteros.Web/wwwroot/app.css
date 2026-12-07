@@ -54,7 +54,7 @@ html, body {
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 16px;
+    font-size: 17px;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
@@ -735,7 +735,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     display: grid;
     grid-template-columns: 92px 1fr 140px;
     align-items: center;
-    padding: 0.68rem 1rem;
+    padding: 0.85rem 1rem;
     border-bottom: 1px solid var(--rule-subtle);
     transition: background-color 0.1s ease;
 }
@@ -1524,6 +1524,22 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
         grid-template-columns: 68px 1fr;
         gap: 0.5rem;
     }
+    .ed-team-crest {
+        width: 24px;
+        height: 24px;
+    }
+    .ed-comp-crest {
+        width: 44px;
+        height: 44px;
+    }
+    .ed-team-card-crest {
+        width: 72px;
+        height: 72px;
+    }
+    .ed-sheet-crest {
+        width: 56px;
+        height: 56px;
+    }
     .ed-match-cell-meta {
         display: none;
     }
@@ -1682,39 +1698,39 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .ed-disc-mini-icon,
 .ed-comp-mini-icon {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
     object-fit: contain;
     flex-shrink: 0;
 }
 
 .ed-comp-crest {
-    width: 42px;
-    height: 42px;
-    border-radius: 8px;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
     object-fit: contain;
     flex-shrink: 0;
 }
 
 .ed-team-crest {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
     object-fit: contain;
     flex-shrink: 0;
 }
 
 .ed-team-crest-lg {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
 }
 
 .ed-sheet-crest {
-    width: 56px;
-    height: 56px;
-    border-radius: 12px;
+    width: 72px;
+    height: 72px;
+    border-radius: 14px;
     object-fit: contain;
     margin-bottom: 0.5rem;
 }
@@ -1780,9 +1796,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-hero-emblem {
-    width: 72px;
-    height: 72px;
-    border-radius: 14px;
+    width: 92px;
+    height: 92px;
+    border-radius: 16px;
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -1893,9 +1909,9 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-team-card-crest {
-    width: 64px;
-    height: 64px;
-    border-radius: 12px;
+    width: 88px;
+    height: 88px;
+    border-radius: 14px;
     object-fit: contain;
 }
 
@@ -2005,3 +2021,172 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
         max-width: none;
     }
 }
+
+/* === PANEL DE SIMULACIÓN === */
+.ed-sim-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: var(--sp-3);
+}
+
+.ed-sim-metric {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-md);
+    padding: var(--sp-3) var(--sp-4);
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.ed-sim-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-muted);
+}
+
+.ed-sim-value {
+    font-family: 'Sora', sans-serif;
+    font-size: 1rem;
+    color: var(--ink-primary);
+}
+
+.ed-sim-sub {
+    font-size: 0.78rem;
+    color: var(--ink-secondary);
+}
+
+.ed-sim-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sp-4);
+}
+
+.ed-sim-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--ink-secondary);
+    cursor: pointer;
+}
+
+/* === ESQUELETOS DE CARGA === */
+.ed-skeleton {
+    background-color: var(--bg-surface);
+    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0) 100%);
+    background-size: 200% 100%;
+    background-repeat: no-repeat;
+    border-radius: var(--radius-sm);
+    animation: ed-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes ed-skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ed-skeleton { animation: none; }
+}
+
+.ed-skel-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+}
+
+.ed-skel-line { width: 100%; height: 0.75rem; }
+.ed-skel-line-lg { width: 100%; height: 1.5rem; }
+.ed-skel-w-75 { width: 75%; }
+.ed-skel-w-50 { width: 50%; }
+.ed-skel-w-25 { width: 25%; }
+.ed-skel-kicker { height: 0.65rem; }
+
+.ed-skel-crest {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    flex-shrink: 0;
+}
+
+.ed-skel-crest-lg {
+    width: 88px;
+    height: 88px;
+    border-radius: 14px;
+    flex-shrink: 0;
+}
+
+.ed-skel-pill {
+    width: 120px;
+    height: 2rem;
+    flex-shrink: 0;
+}
+
+.ed-skel-btn {
+    width: 170px;
+    height: 2.2rem;
+}
+
+.ed-skel-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem 0;
+}
+
+.ed-skel-row {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.85rem 1rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--rule-subtle);
+}
+
+.ed-skel-row .ed-skel-group { flex: 1; }
+
+.ed-skel-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-top: 0.5rem;
+}
+
+.ed-skel-hero {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--rule-strong);
+}
+
+.ed-skel-hero-main { flex: 1; }
+
+.ed-skel-article { gap: 0.9rem; }
+.ed-skel-article .ed-skel-line { height: 1rem; }
+
+.ed-skel-media {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+}
+
+.ed-skel-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background-color: var(--bg-strip);
+    border-bottom: 1px solid var(--rule-strong);
+}
+
+.ed-skel-headlines {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.ed-skel-headlines .ed-skel-group { gap: 0.7rem; }

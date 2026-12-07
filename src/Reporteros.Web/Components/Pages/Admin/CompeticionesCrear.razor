@@ -4,6 +4,7 @@
 
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
+@inject Reporteros.Web.Services.SesionStorage Sesion
 @inject NavigationManager Nav
 
 <PageTitle>Nueva competición — REPORTEROS</PageTitle>
@@ -17,7 +18,13 @@
 
 @if (cargando)
 {
-    <div class="ed-loading-bar">Cargando catálogo...</div>
+    <div class="ed-skel-group ed-skel-article" role="status" aria-label="Cargando catálogo" style="padding: 1rem 0; max-width: 34rem;">
+        <div class="ed-skeleton ed-skel-line ed-skel-w-25" aria-hidden="true"></div>
+        <div class="ed-skeleton ed-skel-line" aria-hidden="true"></div>
+        <div class="ed-skeleton ed-skel-line ed-skel-w-50" aria-hidden="true"></div>
+        <div class="ed-skeleton ed-skel-line" aria-hidden="true"></div>
+        <div class="ed-skeleton ed-skel-pill" aria-hidden="true"></div>
+    </div>
 }
 else
 {
@@ -79,6 +86,10 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        // Espera la sesión restaurada para evaluar el rol antes de continuar.
+        try { await Sesion.RestaurarAsync(); }
+        catch (JSException) { }
+
         if (!Tokens.EstaAutenticado) { Nav.NavigateTo("/login"); return; }
         try
         {

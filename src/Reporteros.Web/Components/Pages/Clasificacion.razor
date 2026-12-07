@@ -1,6 +1,8 @@
 @page "/clasificacion"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
+@inject Reporteros.Web.Services.TokenStorage Tokens
+@inject Reporteros.Web.Services.SesionStorage Sesion
 
 <PageTitle>Posiciones — REPORTEROS</PageTitle>
 
@@ -21,7 +23,7 @@
                     @foreach (var temp in temporadas)
                     {
                         <option value="@temp.Id">
-                            @temp.CompeticionNombre · @temp.Etiqueta (@(string.Equals(temp.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? "Finalizada" : "En curso"))
+                            @temp.CompeticionNombre · @temp.Etiqueta@(EsAdmin && string.Equals(temp.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? " (Finalizada)" : "")
                         </option>
                     }
                 </select>
@@ -36,7 +38,7 @@
 
     @if (cargando)
     {
-        <div class="ed-loading-bar">Calculando posiciones...</div>
+        <SkeletonRows Rows="8" />
     }
     else if (error is not null)
     {
@@ -70,11 +72,26 @@
     private bool cargando = true;
     private string? error;
 
+    private bool EsAdmin => Tokens.EstaAutenticado && Tokens.Rol == "admin";
+
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            temporadas = await Api.GetTemporadasAsync();
+            try
+            {
+                // Espera la sesión restaurada para que el rol de admin se evalúe correctamente.
+                await Sesion.RestaurarAsync();
+            }
+            catch (JSException)
+            {
+                // Sin sessionStorage disponible, la sesión queda solo en memoria.
+            }
+
+            var todas = await Api.GetTemporadasAsync();
+            temporadas = EsAdmin
+                ? todas
+                : todas.Where(t => !string.Equals(t.Estado, "finalizada", StringComparison.OrdinalIgnoreCase)).ToList();
             competiciones = await Api.GetCompeticionesAsync();
             if (temporadas.Count > 0)
             {

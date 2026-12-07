@@ -30,7 +30,20 @@ public sealed class SesionStorage(ProtectedSessionStorage session, TokenStorage 
         });
     }
 
-    public async Task RestaurarAsync()
+    private Task? restauracion;
+
+    /// <summary>
+    /// Idempotente por circuito: la primera llamada lee sessionStorage y las
+    /// siguientes esperan la misma tarea. Las páginas pueden await'arla antes
+    /// de evaluar el rol sin repetir la ronda a JS.
+    /// </summary>
+    public Task RestaurarAsync()
+    {
+        restauracion ??= RestaurarInternaAsync();
+        return restauracion;
+    }
+
+    private async Task RestaurarInternaAsync()
     {
         var resultado = await session.GetAsync<DatosSesion>(Clave);
         if (!resultado.Success || resultado.Value is null)

@@ -1,6 +1,8 @@
 @page "/competiciones/{id:long}"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
+@inject Reporteros.Web.Services.TokenStorage Tokens
+@inject Reporteros.Web.Services.SesionStorage Sesion
 
 <PageTitle>@(competicion?.Nombre ?? "Competición") — REPORTEROS</PageTitle>
 
@@ -11,7 +13,7 @@
 
     @if (cargando)
     {
-        <div class="ed-loading-bar">Cargando ficha de la competición...</div>
+        <SkeletonDetail />
     }
     else if (error is not null)
     {
@@ -81,7 +83,7 @@
                         <button type="button"
                                 class="ed-filter-btn @(temporadaId == t.Id ? "is-active" : "")"
                                 @onclick="() => SeleccionarTemporadaAsync(t.Id)">
-                            @t.Etiqueta @(string.Equals(t.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? "· Finalizada" : "· En curso")
+                            @t.Etiqueta@(EsAdmin && string.Equals(t.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? " · Finalizada" : "")
                         </button>
                     }
                 </div>
@@ -89,7 +91,7 @@
 
             @if (cargandoTemporada)
             {
-                <div class="ed-loading-bar mt-3">Cargando datos de la temporada...</div>
+                <div class="mt-3"><SkeletonRows Rows="6" /></div>
             }
             else
             {
@@ -100,7 +102,7 @@
 
                     <div class="ed-champion-banner mt-4">
                         <div class="ed-champion-left">
-                            <span class="ed-trophy-badge" aria-hidden="true">🏆</span>
+                            <span class="ed-trophy-badge" aria-hidden="true"><i class="bi bi-trophy-fill"></i></span>
                             <img src="@AssetResolver.ResolveTeamLogo(lider.EquipoNombre, competicion.DeporteNombre)"
                                  alt="@lider.EquipoNombre"
                                  class="ed-team-crest ed-team-crest-lg" />
@@ -163,6 +165,8 @@
     private bool cargandoTemporada;
     private string? error;
 
+    private bool EsAdmin => Tokens.EstaAutenticado && Tokens.Rol == "admin";
+
     protected override async Task OnParametersSetAsync()
     {
         await CargarAsync();
@@ -174,10 +178,23 @@
         error = null;
         try
         {
+            try
+            {
+                // Espera la sesión restaurada para que el rol de admin se evalúe correctamente.
+                await Sesion.RestaurarAsync();
+            }
+            catch (JSException)
+            {
+                // Sin sessionStorage disponible, la sesión queda solo en memoria.
+            }
+
             competicion = await Api.GetCompeticionPorIdAsync(id);
             if (competicion is not null)
             {
-                temporadas = await Api.GetTemporadasPorCompeticionAsync(id);
+                var todas = await Api.GetTemporadasPorCompeticionAsync(id);
+                temporadas = EsAdmin
+                    ? todas
+                    : todas.Where(t => !string.Equals(t.Estado, "finalizada", StringComparison.OrdinalIgnoreCase)).ToList();
                 if (temporadas.Count > 0)
                 {
                     var enCurso = temporadas.FirstOrDefault(t => string.Equals(t.Estado, "en_curso", StringComparison.OrdinalIgnoreCase));

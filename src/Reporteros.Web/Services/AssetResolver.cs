@@ -8,51 +8,109 @@ namespace Reporteros.Web.Services;
 /// </summary>
 public static class AssetResolver
 {
-    private static readonly Dictionary<string, string> TeamFolders = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, string> TeamLogos = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["penarol"] = "football",
-        ["nacional"] = "football",
-        ["defensor-sporting"] = "football",
-        ["liverpool"] = "football",
-        ["cerro-largo"] = "football",
-        ["plaza-colonia"] = "football",
-        ["boston-river"] = "football",
-        ["racing"] = "football",
-        ["wanderers"] = "football",
-        ["danubio"] = "football",
-        ["miramar-misiones"] = "football",
-        ["progreso"] = "football",
-        ["aguada"] = "basketball",
-        ["malvin"] = "basketball",
-        ["nacional-basquetbol"] = "basketball",
-        ["penarol-basquetbol"] = "basketball",
-        ["olimpia"] = "basketball",
-        ["sayago"] = "basketball",
-        ["trouville"] = "basketball",
-        ["welcome"] = "basketball",
-        ["team-alpha"] = "esports",
-        ["team-beta"] = "esports",
-        ["teros-gaming"] = "esports",
-        ["rojos-esports"] = "esports",
-        ["cielo-azul"] = "esports",
-        ["sur-team"] = "esports",
-        ["montevideo-kings"] = "esports",
-        ["charrua-gg"] = "esports",
-        ["punta-gaming"] = "esports",
-        ["ribeira-crew"] = "esports"
+        // Fútbol (1era - Campeonato Uruguayo)
+        ["albion"] = "assets/teams/football/albion.png",
+        ["boston-river"] = "assets/teams/football/boston-river.png",
+        ["central-espanol"] = "assets/teams/football/central-espanol-fc.png",
+        ["central-espanol-fc"] = "assets/teams/football/central-espanol-fc.png",
+        ["cerro"] = "assets/teams/football/cerro.png",
+        ["cerro-largo"] = "assets/teams/football/cerro-largo.png",
+        ["danubio"] = "assets/teams/football/danubio.png",
+        ["defensor-sporting"] = "assets/teams/football/defensor-sporting.webp",
+        ["dep-maldonado"] = "assets/teams/football/dep-maldonado.png",
+        ["deportivo-maldonado"] = "assets/teams/football/dep-maldonado.png",
+        ["juventud"] = "assets/teams/football/juventud-lp.png",
+        ["juventud-de-las-piedras"] = "assets/teams/football/juventud-lp.png",
+        ["juventud-lp"] = "assets/teams/football/juventud-lp.png",
+        ["liverpool"] = "assets/teams/football/liverpool.webp",
+        ["miramar-misiones"] = "assets/teams/football/miramar-misiones.svg",
+        ["montevideo-city-torque"] = "assets/teams/football/torque.png",
+        ["nacional"] = "assets/teams/football/nacional.png",
+        ["penarol"] = "assets/teams/football/penarol.png",
+        ["plaza-colonia"] = "assets/teams/football/plaza-colonia.png",
+        ["progreso"] = "assets/teams/football/progreso.png",
+        ["racing"] = "assets/teams/football/racing.png",
+        ["torque"] = "assets/teams/football/torque.png",
+        ["wanderers"] = "assets/teams/football/wanderers.webp",
+
+        // Básquetbol (LUB, LDA, DTA)
+        ["25-de-agosto"] = "assets/teams/basketball/25-de-agosto.png",
+        ["aguada"] = "assets/teams/basketball/aguada.png",
+        ["albatros"] = "assets/teams/basketball/albatros.ico",
+        ["ateneo"] = "assets/teams/basketball/ateneo.jpg",
+        ["atenas"] = "assets/teams/basketball/ca-atenas.png",
+        ["auriblanco"] = "assets/teams/basketball/auriblanco.png",
+        ["bigua"] = "assets/teams/basketball/bigua.png",
+        ["bohemios"] = "assets/teams/basketball/bohemios.png",
+        ["ca-atenas"] = "assets/teams/basketball/ca-atenas.png",
+        ["cader"] = "assets/teams/basketball/cader.webp",
+        ["capitol"] = "assets/teams/basketball/capitol.png",
+        ["capurro"] = "assets/teams/basketball/capurro.png",
+        ["colon"] = "assets/teams/basketball/colon-fc.png",
+        ["colon-fc"] = "assets/teams/basketball/colon-fc.png",
+        ["cordon"] = "assets/teams/basketball/cordon.png",
+        ["defensores-de-maronas"] = "assets/teams/basketball/defensores-de-maronas.png",
+        ["goes"] = "assets/teams/basketball/goes.png",
+        ["hebraica-macabi"] = "assets/teams/basketball/hebraica-macabi.png",
+        ["hebraica-macani"] = "assets/teams/basketball/hebraica-macabi.png",
+        ["hebraica-y-macabi"] = "assets/teams/basketball/hebraica-macabi.png",
+        ["lagomar"] = "assets/teams/basketball/lagomar.png",
+        ["larranaga"] = "assets/teams/basketball/larranaga.png",
+        ["larre-borges"] = "assets/teams/basketball/larreborges.png",
+        ["larreborges"] = "assets/teams/basketball/larreborges.png",
+        ["layva"] = "assets/teams/basketball/layva.png",
+        ["malvin"] = "assets/teams/basketball/malvin.png",
+        ["marne"] = "assets/teams/basketball/marne.png",
+        ["montevideo-bbc"] = "assets/teams/basketball/montevideo-bbc.png",
+        ["nacional-basquetbol"] = "assets/teams/basketball/nacional-basquetbol.png",
+        ["olimpia"] = "assets/teams/basketball/olimpia.png",
+        ["olivol-mundial"] = "assets/teams/basketball/olivol-mundial.png",
+        ["penarol-basquetbol"] = "assets/teams/basketball/penarol-basquetbol.png",
+        ["reducto"] = "assets/teams/basketball/reducto.png",
+        ["san-telmo"] = "assets/teams/basketball/san-telmo.png",
+        ["sayago"] = "assets/teams/basketball/sayago.png",
+        ["stockolmo"] = "assets/teams/basketball/stockolmo.png",
+        ["taabre"] = "assets/teams/basketball/tabare.png",
+        ["tabare"] = "assets/teams/basketball/tabare.png",
+        ["trouville"] = "assets/teams/basketball/trouville.png",
+        ["union-atletica"] = "assets/teams/basketball/union-atletica.png",
+        ["urunday"] = "assets/teams/basketball/urunday.webp",
+        ["urunday-universitario"] = "assets/teams/basketball/urunday.webp",
+        ["urupan"] = "assets/teams/basketball/urupan.png",
+        ["verdirrojo"] = "assets/teams/basketball/verdirrojo.png",
+        ["welcome"] = "assets/teams/basketball/welcome.png",
+        ["yale"] = "assets/teams/basketball/yale.png",
+
+        // Esports
+        ["team-alpha"] = "assets/teams/esports/team-alpha.svg",
+        ["team-beta"] = "assets/teams/esports/team-beta.svg",
+        ["teros-gaming"] = "assets/teams/esports/teros-gaming.svg",
+        ["rojos-esports"] = "assets/teams/esports/rojos-esports.svg",
+        ["cielo-azul"] = "assets/teams/esports/cielo-azul.svg",
+        ["sur-team"] = "assets/teams/esports/sur-team.svg",
+        ["montevideo-kings"] = "assets/teams/esports/montevideo-kings.svg",
+        ["charrua-gg"] = "assets/teams/esports/charrua-gg.svg",
+        ["punta-gaming"] = "assets/teams/esports/punta-gaming.svg",
+        ["ribeira-crew"] = "assets/teams/esports/ribeira-crew.svg"
     };
 
-    private static readonly Dictionary<string, string> CompetitionSlugs = new(StringComparer.OrdinalIgnoreCase)
+    private static readonly Dictionary<string, string> CompetitionLogos = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["campeonato-uruguayo"] = "campeonato-uruguayo",
-        ["liga-uruguaya-de-basquetbol"] = "liga-uruguaya-basquetbol",
-        ["liga-uruguaya-de-lol"] = "liga-uruguaya-lol",
-        ["copa-auf-uruguay"] = "copa-auf-uruguay",
-        ["supercopa-uruguaya"] = "supercopa-uruguaya",
-        ["copa-uruguaya-de-basquetbol"] = "copa-uruguaya-basquetbol",
-        ["liga-uruguaya-de-cs2"] = "liga-uruguaya-cs2",
-        ["copa-ea-sports-fc"] = "copa-ea-sports-fc",
-        ["liga-uruguaya-de-valorant"] = "liga-uruguaya-valorant"
+        ["campeonato-uruguayo"] = "assets/competitions/campeonato-uruguayo.png",
+        ["liga-uruguaya-de-basquetbol"] = "assets/competitions/liga-uruguaya-basquetbol.png",
+        ["liga-de-ascenso"] = "assets/competitions/liga-de-ascenso.png",
+        ["lda"] = "assets/competitions/liga-de-ascenso.png",
+        ["divisional-tercera-de-ascenso"] = "assets/competitions/dta.png",
+        ["dta"] = "assets/competitions/dta.png",
+        ["liga-uruguaya-de-lol"] = "assets/competitions/liga-uruguaya-lol.svg",
+        ["copa-auf-uruguay"] = "assets/competitions/copa-auf-uruguay.svg",
+        ["supercopa-uruguaya"] = "assets/competitions/supercopa-uruguaya.svg",
+        ["copa-uruguaya-de-basquetbol"] = "assets/competitions/copa-uruguaya-basquetbol.svg",
+        ["liga-uruguaya-de-cs2"] = "assets/competitions/liga-uruguaya-cs2.svg",
+        ["copa-ea-sports-fc"] = "assets/competitions/copa-ea-sports-fc.svg",
+        ["liga-uruguaya-de-valorant"] = "assets/competitions/liga-uruguaya-valorant.svg"
     };
 
     private static readonly Dictionary<string, string> NewsPaths = new(StringComparer.OrdinalIgnoreCase)
@@ -62,10 +120,10 @@ public static class AssetResolver
         ["clasico-segundo-semestre"] = "assets/news/football/clasico-segundo-semestre.svg",
         ["copa-auf-sorpresa"] = "assets/news/football/copa-auf-sorpresa.svg",
         ["supercopa-definicion"] = "assets/news/football/supercopa-definicion.svg",
-        ["lub-arranca-temporada"] = "assets/news/basketball/lub-arranca-temporada.svg",
-        ["basquet-2025-balance"] = "assets/news/basketball/basquet-2025-balance.svg",
-        ["nota-basquet-borrador"] = "assets/news/basketball/nota-basquet-borrador.svg",
-        ["cierre-temporada-2025"] = "assets/news/basketball/cierre-temporada-2025.svg",
+        ["lub-arranca-temporada"] = "assets/news/basketball/noticia-nacional-aguada.avif",
+        ["basquet-2025-balance"] = "assets/news/basketball/noticia-nacional-malvin.jpeg",
+        ["nota-basquet-borrador"] = "assets/news/basketball/noticia-sele-uruguaya-basket.jpg",
+        ["cierre-temporada-2025"] = "assets/news/basketball/noticia-olimpia.webp",
         ["teros-campeones-lol"] = "assets/news/esports/teros-campeones-lol.svg",
         ["cs2-liga-uruguaya"] = "assets/news/esports/cs2-liga-uruguaya.svg",
         ["ea-fc-final-nacional"] = "assets/news/esports/ea-fc-final-nacional.svg",
@@ -106,10 +164,23 @@ public static class AssetResolver
     public static string ResolveTeamLogo(string? teamNameOrSlug, string? sportName = null)
     {
         var slug = Slugify(teamNameOrSlug);
-        if (TeamFolders.TryGetValue(slug, out var folder))
-            return $"assets/teams/{folder}/{slug}.svg";
-
         var sportSlug = Slugify(sportName);
+
+        if (sportSlug.Contains("basquet"))
+        {
+            if (slug == "defensor-sporting")
+                return "assets/teams/basketball/defensor-sporting.webp";
+            if (slug == "juventud" || slug == "juventud-lp" || slug == "juventud-de-las-piedras")
+                return "assets/teams/basketball/juventud-lp.png";
+            if (slug == "nacional")
+                return "assets/teams/basketball/nacional-basquetbol.png";
+            if (slug == "penarol")
+                return "assets/teams/basketball/penarol-basquetbol.png";
+        }
+
+        if (TeamLogos.TryGetValue(slug, out var logoPath))
+            return logoPath;
+
         if (sportSlug.Contains("basquet"))
             return "assets/placeholders/team-basquetbol-placeholder.svg";
         if (sportSlug.Contains("esport"))
@@ -123,8 +194,8 @@ public static class AssetResolver
     public static string ResolveCompetitionLogo(string? competitionName)
     {
         var slug = Slugify(competitionName);
-        if (CompetitionSlugs.TryGetValue(slug, out var fileSlug))
-            return $"assets/competitions/{fileSlug}.svg";
+        if (CompetitionLogos.TryGetValue(slug, out var logoPath))
+            return logoPath;
 
         return "assets/placeholders/competition-placeholder.svg";
     }
@@ -145,8 +216,26 @@ public static class AssetResolver
             return exact;
 
         var combined = Slugify($"{titulo} {resumen} {slug}");
-        if (combined.Contains("basquet") || combined.Contains("lub"))
-            return "assets/news/basketball/lub-arranca-temporada.svg";
+        if (combined.Contains("albatros"))
+            return "assets/news/basketball/noticia-ascenso-albatros.webp";
+        if (combined.Contains("penarol") && combined.Contains("aguada"))
+            return "assets/news/basketball/noticia-penarol-aguada.webp";
+        if (combined.Contains("nacional") && combined.Contains("aguada"))
+            return "assets/news/basketball/noticia-nacional-aguada.avif";
+        if (combined.Contains("nacional") && combined.Contains("malvin"))
+            return "assets/news/basketball/noticia-nacional-malvin.jpeg";
+        if (combined.Contains("olimpia"))
+            return "assets/news/basketball/noticia-olimpia.webp";
+        if (combined.Contains("basquet") || combined.Contains("lub") || combined.Contains("lda") || combined.Contains("dta"))
+        {
+            if (combined.Contains("penarol"))
+                return "assets/news/basketball/noticia-penarol-basket.webp";
+            if (combined.Contains("nacional"))
+                return "assets/news/basketball/noticia-nacional-basket.webp";
+            if (combined.Contains("seleccion") || combined.Contains("sele-uruguaya"))
+                return "assets/news/basketball/noticia-sele-uruguaya-basket.jpg";
+            return "assets/news/basketball/noticia-nacional-aguada.avif";
+        }
         if (combined.Contains("esport") || combined.Contains("valorant") || combined.Contains("cs2") || combined.Contains("lol") || combined.Contains("ea-sports"))
             return "assets/news/esports/teros-campeones-lol.svg";
         if (combined.Contains("clasico") || combined.Contains("copa") || combined.Contains("supercopa") || combined.Contains("futbol"))

@@ -21,7 +21,7 @@
 
     @if (cargando)
     {
-        <div class="ed-loading-bar">Cargando directorio de equipos...</div>
+        <SkeletonRows Rows="8" />
     }
     else if (error is not null)
     {

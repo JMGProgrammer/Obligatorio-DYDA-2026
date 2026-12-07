@@ -1,13 +1,65 @@
 @page "/"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
+@inject Reporteros.Web.Services.TokenStorage Tokens
+@inject Reporteros.Web.Services.SesionStorage Sesion
 
 <PageTitle>REPORTEROS — Periodismo y resultados del deporte uruguayo</PageTitle>
 
 @if (cargando)
 {
-    <div class="ed-container py-4">
-        <div class="ed-loading-bar">Cargando edición...</div>
+    <div class="ed-skeleton-page" role="status" aria-label="Cargando edición">
+        <div class="ed-skel-strip" aria-hidden="true">
+            <div class="ed-skel-group">
+                <div class="ed-skeleton ed-skel-line ed-skel-w-50 ed-skel-kicker"></div>
+                <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
+            </div>
+            <div class="ed-skel-group">
+                <div class="ed-skeleton ed-skel-line ed-skel-w-50 ed-skel-kicker"></div>
+                <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
+            </div>
+            <div class="ed-skel-group">
+                <div class="ed-skeleton ed-skel-line ed-skel-w-50 ed-skel-kicker"></div>
+                <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
+            </div>
+        </div>
+
+        <div class="ed-container">
+            <div class="ed-frontpage-top">
+                <div class="ed-frontpage-lead">
+                    <div class="ed-skel-group" aria-hidden="true">
+                        <div class="ed-skeleton ed-skel-media"></div>
+                        <div class="ed-skeleton ed-skel-line-lg ed-skel-w-75"></div>
+                        <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
+                        <div class="ed-skeleton ed-skel-line ed-skel-w-50"></div>
+                    </div>
+                </div>
+                <aside class="ed-skel-headlines" aria-hidden="true">
+                    <div class="ed-skeleton ed-skel-line ed-skel-w-50"></div>
+                    <div class="ed-skel-group">
+                        <div class="ed-skeleton ed-skel-line"></div>
+                        <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
+                    </div>
+                    <div class="ed-skel-group">
+                        <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
+                        <div class="ed-skeleton ed-skel-line ed-skel-w-50"></div>
+                    </div>
+                    <div class="ed-skel-group">
+                        <div class="ed-skeleton ed-skel-line"></div>
+                        <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
+                    </div>
+                </aside>
+            </div>
+
+            <div class="ed-frontpage-sports">
+                <div class="ed-sports-main">
+                    <SkeletonRows Rows="5" />
+                </div>
+                <aside class="ed-sports-sidebar">
+                    <SkeletonRows Rows="6" />
+                </aside>
+            </div>
+        </div>
     </div>
 }
 else if (error is not null)
@@ -158,10 +210,23 @@ else
         error = null;
         try
         {
+            try
+            {
+                // Espera la sesión restaurada para que el rol de admin se evalúe correctamente.
+                await Sesion.RestaurarAsync();
+            }
+            catch (JSException)
+            {
+                // Sin sessionStorage disponible, la sesión queda solo en memoria.
+            }
+
             deportes = await Api.GetDeportesAsync();
             competiciones = await Api.GetCompeticionesAsync();
             articulos = await Api.GetArticulosAsync();
-            temporadas = await Api.GetTemporadasAsync();
+            var todasTemporadas = await Api.GetTemporadasAsync();
+            temporadas = Tokens.EstaAutenticado && Tokens.Rol == "admin"
+                ? todasTemporadas
+                : todasTemporadas.Where(t => !string.Equals(t.Estado, "finalizada", StringComparison.OrdinalIgnoreCase)).ToList();
             if (temporadas.Count > 0)
                 standingsPortada = await Api.GetStandingsAsync(temporadas.First().Id);
 

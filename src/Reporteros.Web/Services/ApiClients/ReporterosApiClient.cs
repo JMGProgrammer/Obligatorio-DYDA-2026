@@ -129,6 +129,28 @@ public sealed class ReporterosApiClient(HttpClient httpClient, TokenStorage toke
     public Task<ArticuloReadDTO> PublicarArticuloAsync(long id, CancellationToken cancellationToken = default)
         => EscribirAsync<ArticuloReadDTO>(HttpMethod.Post, $"api/v1/admin/articulos/{id}/publish", null, cancellationToken);
 
+    public async Task<EstadoSimulacionReadDTO?> GetEstadoSimulacionAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            using var solicitud = CrearSolicitud(HttpMethod.Get, "api/v1/simulacion/estado");
+            using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+            if (!respuesta.IsSuccessStatusCode)
+                return null;
+            return await respuesta.Content.ReadFromJsonAsync<EstadoSimulacionReadDTO>(cancellationToken);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    public Task<EstadoSimulacionReadDTO> ActualizarSimulacionAsync(SimulacionConfigUpdateDTO input, CancellationToken cancellationToken = default)
+        => EscribirAsync<EstadoSimulacionReadDTO>(HttpMethod.Put, "api/v1/simulacion/config", input, cancellationToken);
+
+    public Task<SimulacionTickResultDTO> AvanzarSimulacionAsync(SimulacionAvanceDTO input, CancellationToken cancellationToken = default)
+        => EscribirAsync<SimulacionTickResultDTO>(HttpMethod.Post, "api/v1/simulacion/avanzar", input, cancellationToken);
+
     private HttpRequestMessage CrearSolicitud(HttpMethod metodo, string url, object? cuerpo = null)
     {
         var solicitud = new HttpRequestMessage(metodo, url);
