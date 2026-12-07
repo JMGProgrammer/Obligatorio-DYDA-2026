@@ -79,3 +79,5 @@ Todos los P0 implementados o excepciones aprobadas por docentes; 100% de pruebas
 | TC-API-05 | Corrección versión antigua | 409 sin pérdida de datos |
 | TC-API-06 | Fallo al guardar auditoría | Se revierte la transacción de resultado |
 | TC-API-07 | API entrega error validación | ProblemDetails consistente |
+
+La [evidencia HTTP fechada de W4](API-EVIDENCE.md#w4--cliente-http-independiente--2026-12-07) reúne los siete casos. La comprobación visual de Blazor y el checklist contra MySQL siguen en W5. La reversión de TC-API-06 se reproduce con un trigger temporal en SQLite descartable.

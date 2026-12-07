@@ -1,7 +1,7 @@
 # CHANGELOG — Registro de cambios del proyecto
 
 > **REPORTEROS · Proyecto obligatorio · Equipo:** Juan Meny, Mateo Rilla y Facundo Villalba.  
-> **Estado:** Iteración **W3 cerrada** (API-first A0–A4 + Web W1–W3 completados) y **W4 parcial** (evidencia HTTP de API ampliada; cliente móvil y pruebas Blazor en vivo pendientes). **Confirmado:** ASP.NET Core Web API y Blazor Web App sobre .NET 10; MySQL local (Aiven descartado); auth JWT; verticales de deportes, competiciones, partidos, clasificaciones, noticias y equipos. **Pendiente:** Implementación del cliente móvil Expo + React Native y cierre de W5 (tests manuales contra MySQL, documentación final y demo).
+> **Estado:** W3 y la evidencia HTTP de W4 verificadas. **Confirmado:** ASP.NET Core Web API y Blazor Web App sobre .NET 10, MySQL local, auth JWT y verticales de deportes, competiciones, partidos, clasificaciones, noticias y equipos. **Pendiente:** W5 (pruebas Blazor en vivo, checklist manual de MySQL, documentación final y demo) y cliente Expo + React Native.
 
 ## Convenciones
 - Formato inspirado en Keep a Changelog; versionado por hitos **H0–H5** de [ROADMAP](docs/06-gestion/ROADMAP.md) en lugar de versiones de software: no hay liberaciones todavía.
@@ -9,6 +9,9 @@
 - Categorías: **Añadido**, **Cambiado**, **Corregido**, **Eliminado**. La fecha de la entrada es la del cierre real (commit o gate), nunca estimada.
 
 ## [No liberado]
+
+### Verificado - 2026-12-07
+- W4 cuenta con evidencia HTTP de los siete casos. La prueba de reversión de auditoría usa Kestrel y una base SQLite temporal. La revisión de Blazor en vivo queda en W5.
 
 ### Añadido - 2026-12-07
 - Simulación en vivo del calendario: `EstadoSimulacion` (singleton), `SimulationHostedService` con tick configurable (`Simulacion` en `appsettings.json`: intervalo, velocidad, suspensión y publicación automática), generador de fixtures round-robin y generador de noticias. Endpoint `GET/PUT /api/v1/simulacion/estado|config`, `POST /api/v1/simulacion/avanzar` y `POST /api/v1/simulacion/generar-fixture/{temporadaId}`, con panel `/admin/simulacion` y tests de dominio e integración.
@@ -42,7 +45,7 @@
 - La clasificación tiene desempate determinista y los títulos solo se otorgan al líder con puntos positivos en temporadas finalizadas.
 - Las etiquetas de estado de partido cubren también `publicado`, `provisional`, `en_juego`, `suspendido` y `cancelado`; la ficha de equipo usa la misma definición de partido válido que la clasificación.
 
-Pendientes: cliente HTTP independiente móvil Expo, pruebas Blazor en vivo (`TC-API-01` y `TC-API-02`), checklist manual de CRUD contra MySQL y cierre de W5 (documentación final y demo).
+Pendientes: pruebas Blazor en vivo (`TC-API-01` y `TC-API-02`), checklist manual de CRUD contra MySQL, documentación final, demo y cliente Expo.
 
 ## W3 — Noticias, fichas y clasificaciones · 2026-11-16
 ### Añadido
