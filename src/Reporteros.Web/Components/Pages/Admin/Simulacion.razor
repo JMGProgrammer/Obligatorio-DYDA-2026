@@ -1,0 +1,171 @@
+@page "/admin/simulacion"
+
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+
+@inject ReporterosApiClient Api
+@inject Reporteros.Web.Services.TokenStorage Tokens
+@inject Reporteros.Web.Services.SesionStorage Sesion
+@inject NavigationManager Nav
+
+<PageTitle>Control de Simulación — REPORTEROS</PageTitle>
+
+<div class="ed-container py-4">
+<div class="ed-form-sheet">
+<header class="ed-form-header">
+    <span class="ed-kicker">MESA EDITORIAL · MOTOR DE SIMULACIÓN</span>
+    <h1 class="ed-form-title">Simulación de Campeonatos y Noticias</h1>
+    <p class="ed-form-sub">Controla el reloj oficial simulado, la velocidad de avance y la generación automática de fixtures y crónicas.</p>
+</header>
+
+@if (estado is null)
+{
+    <SkeletonRows Rows="4" />
+}
+else
+{
+    <div class="ed-sim-grid mb-4">
+        <div class="ed-sim-metric">
+            <span class="ed-sim-label"><i class="bi bi-clock me-1" aria-hidden="true"></i>Fecha simulada (UY)</span>
+            <strong class="ed-sim-value">@estado.FechaSimuladaActual.AddHours(-3).ToString("dd/MM/yyyy HH:mm")</strong>
+        </div>
+        <div class="ed-sim-metric">
+            <span class="ed-sim-label">
+                <i class="bi @(estado.Activa ? "bi-play-fill" : "bi-pause-fill") me-1" aria-hidden="true"></i>Estado y velocidad
+            </span>
+            <strong class="ed-sim-value">@(estado.Activa ? "Activa" : "Pausada") · @(estado.VelocidadMultiplicador)x</strong>
+        </div>
+        <div class="ed-sim-metric">
+            <span class="ed-sim-label"><i class="bi bi-calendar2-week me-1" aria-hidden="true"></i>Actividad del torneo</span>
+            <strong class="ed-sim-value">@estado.PartidosEnJuego en juego · @estado.PartidosProgramados programados</strong>
+            <span class="ed-sim-sub">Finalizados: @estado.TotalPartidosSimulados · Crónicas: @estado.TotalNoticiasGeneradas</span>
+        </div>
+    </div>
+
+    <div class="ed-field">
+        <label>Velocidad del reloj</label>
+        <InputSelect @bind-Value="velocidadSeleccionada" class="form-select">
+            <option value="1">1x — Tiempo real</option>
+            <option value="60">60x — 1 minuto real = 1 hora simulada</option>
+            <option value="360">360x — 10 segundos reales = 1 hora simulada</option>
+            <option value="1440">1440x — 1 minuto real = 1 día simulado</option>
+        </InputSelect>
+    </div>
+
+    <div class="ed-field ed-sim-checks">
+        <label class="ed-sim-check">
+            <InputCheckbox @bind-Value="activa" />
+            <span>Simulación activa</span>
+        </label>
+        <label class="ed-sim-check">
+            <InputCheckbox @bind-Value="autoFixtures" />
+            <span>Auto-generar fixtures</span>
+        </label>
+        <label class="ed-sim-check">
+            <InputCheckbox @bind-Value="autoNoticias" />
+            <span>Auto-publicar noticias</span>
+        </label>
+    </div>
+
+    <div class="ed-form-actions d-flex flex-wrap gap-2">
+        <button class="ed-btn" @onclick="GuardarConfig" disabled="@ocupado">
+            <i class="bi bi-check2 me-1" aria-hidden="true"></i>Guardar configuración
+        </button>
+        <button class="ed-btn-quiet" @onclick="@(() => Avanzar(1, 0))" disabled="@ocupado">
+            <i class="bi bi-fast-forward me-1" aria-hidden="true"></i>+1 hora
+        </button>
+        <button class="ed-btn-quiet" @onclick="@(() => Avanzar(6, 0))" disabled="@ocupado">+6 horas</button>
+        <button class="ed-btn-quiet" @onclick="@(() => Avanzar(0, 1))" disabled="@ocupado">+1 día</button>
+        <button class="ed-btn-quiet" @onclick="@(() => Avanzar(0, 7))" disabled="@ocupado">+7 días</button>
+    </div>
+}
+
+@if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
+@if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
+</div>
+</div>
+
+@code {
+    private EstadoSimulacionReadDTO? estado;
+    private int velocidadSeleccionada = 1;
+    private bool activa = true;
+    private bool autoFixtures = true;
+    private bool autoNoticias = true;
+    private bool ocupado;
+    private string? mensaje;
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Espera la sesión restaurada para evaluar el rol antes de continuar.
+        try { await Sesion.RestaurarAsync(); }
+        catch (JSException) { }
+
+        if (!Tokens.EstaAutenticado || Tokens.Rol != "admin")
+        {
+            Nav.NavigateTo("/login");
+            return;
+        }
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        estado = await Api.GetEstadoSimulacionAsync();
+        if (estado is not null)
+        {
+            velocidadSeleccionada = estado.VelocidadMultiplicador;
+            activa = estado.Activa;
+            autoFixtures = estado.AutoGenerarFixtures;
+            autoNoticias = estado.AutoPublicarNoticias;
+        }
+    }
+
+    private async Task GuardarConfig()
+    {
+        ocupado = true;
+        error = null;
+        mensaje = null;
+        try
+        {
+            estado = await Api.ActualizarSimulacionAsync(new SimulacionConfigUpdateDTO
+            {
+                Activa = activa,
+                VelocidadMultiplicador = velocidadSeleccionada,
+                AutoGenerarFixtures = autoFixtures,
+                AutoPublicarNoticias = autoNoticias
+            });
+            mensaje = "Configuración actualizada.";
+        }
+        catch (Exception ex)
+        {
+            error = ErroresApi.Describir(ex);
+        }
+        finally
+        {
+            ocupado = false;
+        }
+    }
+
+    private async Task Avanzar(int horas, int dias)
+    {
+        ocupado = true;
+        error = null;
+        mensaje = null;
+        try
+        {
+            var res = await Api.AvanzarSimulacionAsync(new SimulacionAvanceDTO { Horas = horas, Dias = dias });
+            await CargarAsync();
+            mensaje = $"Avance completado ({res.FechaSimuladaActual.AddHours(-3):dd/MM/yyyy HH:mm} UY): " +
+                      $"+{res.PartidosIniciados} iniciados, +{res.PartidosFinalizados} finalizados, " +
+                      $"+{res.FixturesGenerados} fixtures, +{res.NoticiasGeneradas} noticias.";
+        }
+        catch (Exception ex)
+        {
+            error = ErroresApi.Describir(ex);
+        }
+        finally
+        {
+            ocupado = false;
+        }
+    }
+}

@@ -24,6 +24,7 @@ namespace Reporteros.Api.Data
         public DbSet<ArticuloDeporte> ArticulosDeporte { get; set; }
         public DbSet<Usuario> Usuarios { get; set; }
         public DbSet<RegistroAuditoria> RegistrosAuditoria { get; set; }
+        public DbSet<EstadoSimulacion> EstadosSimulacion { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -246,6 +247,13 @@ namespace Reporteros.Api.Data
             modelBuilder.Entity<Articulo>().HasData(SeedDataAmpliado.Articulos);
             modelBuilder.Entity<ArticuloDeporte>().HasData(SeedDataAmpliado.ArticulosDeporte);
             modelBuilder.Entity<RegistroAuditoria>().HasData(SeedDataAmpliado.RegistrosAuditoria);
+
+            // EstadoSimulacion (singleton id = 1)
+            modelBuilder.Entity<EstadoSimulacion>().HasKey(x => x.Id);
+
+            // Equipos 2026 (16 clubes de Primera y 12 clubes de LUB)
+            modelBuilder.Entity<Equipo>().HasData(SeedDataEquipos2026.Equipos);
+            modelBuilder.Entity<EquipoTemporada>().HasData(SeedDataEquipos2026.EquiposTemporada);
         }
     }
 }

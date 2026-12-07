@@ -19,6 +19,7 @@ public class ReporterosWebApplicationFactory : WebApplicationFactory<Program>, I
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:DefaultConnection", "Server=localhost;Database=reporteros_test;User=root;Password=;SslMode=None;");
         builder.UseSetting("Jwt:Key", "ReporterosIntegrationTestSigningKey_AtLeast32Chars!");
+        builder.UseSetting("Simulacion:HabilitarBackgroundService", "false");
 
         builder.ConfigureServices(services =>
         {
@@ -54,6 +55,7 @@ public class ReporterosWebApplicationFactory : WebApplicationFactory<Program>, I
         var hasher = new PasswordHasher<Usuario>();
         var usuarios = new[]
         {
+            ("test-admin@reporteros.uy", "Admin Test", "admin", "Test1234!"),
             ("test-editor@reporteros.uy", "Editor Test", "editor", "Test1234!"),
             ("test-visitante@reporteros.uy", "Visitante Test", "visitante", "Test1234!")
         };

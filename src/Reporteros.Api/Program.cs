@@ -5,6 +5,7 @@ using Microsoft.IdentityModel.Tokens;
 using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
 using Reporteros.Api.Data;
 using Reporteros.Api.Interfaces;
+using Reporteros.Api.Options;
 using Reporteros.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -56,6 +57,13 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IArticuloService, ArticuloService>();
 builder.Services.AddScoped<IDeporteService, DeporteService>();
 builder.Services.AddScoped<IStandingsService, StandingsService>();
+
+builder.Services.Configure<SimulacionOptions>(
+    builder.Configuration.GetSection(SimulacionOptions.SectionName));
+builder.Services.AddScoped<IFixtureGeneratorService, FixtureGeneratorService>();
+builder.Services.AddScoped<INewsGeneratorService, NewsGeneratorService>();
+builder.Services.AddScoped<ISimulationTickService, SimulationTickService>();
+builder.Services.AddHostedService<SimulationHostedService>();
 
 var app = builder.Build();
 
