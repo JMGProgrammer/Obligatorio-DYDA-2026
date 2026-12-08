@@ -9,5 +9,6 @@ namespace Reporteros.Web.DTOs
         public string Estado { get; set; } = "programado";
         public int? MejorDe { get; set; }
         public long? FuenteId { get; set; }
+        public int? Version { get; set; }
     }
 }

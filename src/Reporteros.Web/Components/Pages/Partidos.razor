@@ -1,66 +1,31 @@
 @page "/partidos"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
-@inject Reporteros.Web.Services.TokenStorage Tokens
-@inject Reporteros.Web.Services.SesionStorage Sesion
+@inject TokenStorage Tokens
+@inject SesionStorage Sesion
 
 <PageTitle>Resultados y Agenda — REPORTEROS</PageTitle>
 
-<div class="ed-container py-4">
-    <header class="ed-page-header">
-        <div>
-            <span class="ed-kicker">CENTRO DE RESULTADOS</span>
-            <h1 class="ed-page-title">Resultados y Agenda</h1>
-        </div>
-
-        <div class="ed-toolbar-right">
-            @if (temporadas.Count > 0)
-            {
-                <select class="ed-select"
-                        aria-label="Seleccionar competición y temporada"
-                        value="@temporadaId"
-                        @onchange="OnTemporadaSelectChanged">
+<div class="ed-container rp-page">
+    <header class="rp-page-heading">
+        <div><h1>Resultados y agenda</h1><p>Encuentros por competición y temporada</p></div>
+        @if (temporadas.Count > 0)
+        {
+            <div class="rp-season-actions">
+                <select class="ed-select" aria-label="Seleccionar competición y temporada" @bind="temporadaId" @bind:after="CargarPartidosAsync">
                     @foreach (var temp in temporadas)
                     {
-                        <option value="@temp.Id">
-                            @temp.CompeticionNombre · @temp.Etiqueta@(EsAdmin && string.Equals(temp.Estado, "finalizada", StringComparison.OrdinalIgnoreCase) ? " (Finalizada)" : "")
-                        </option>
+                        <option value="@temp.Id">@temp.CompeticionNombre · @temp.Etiqueta@(EsAdmin && temp.Estado == "finalizada" ? " (Finalizada)" : null)</option>
                     }
                 </select>
-            }
-            @if (temporadaActual is not null)
-            {
-                <a href="/clasificacion?temporadaId=@temporadaId" class="ed-btn-surface">Ver posiciones →</a>
-                <a href="/competiciones/@temporadaActual.CompeticionId" class="ed-btn-surface">Ficha del torneo</a>
-            }
-        </div>
-    </header>
-
-    @if (!cargando && error is null && partidos is { Count: > 0 })
-    {
-        <div class="ed-toolbar mb-3">
-            <div class="ed-inline-filters" role="group" aria-label="Filtrar por estado">
-                <button type="button" class="ed-filter-btn @(estadoFiltro is null ? "is-active" : "")" @onclick="() => estadoFiltro = null">
-                    Todos (@partidos.Count)
-                </button>
-                <button type="button" class="ed-filter-btn @(estadoFiltro == "finalizados" ? "is-active" : "")" @onclick='() => estadoFiltro = "finalizados"'>
-                    Finalizados
-                </button>
-                <button type="button" class="ed-filter-btn @(estadoFiltro == "programados" ? "is-active" : "")" @onclick='() => estadoFiltro = "programados"'>
-                    Programados
-                </button>
-                <button type="button" class="ed-filter-btn @(estadoFiltro == "en_juego" ? "is-active" : "")" @onclick='() => estadoFiltro = "en_juego"'>
-                    En juego
-                </button>
+                @if (temporadas.FirstOrDefault(t => t.Id == temporadaId) is { } actual)
+                {
+                    <a href="/clasificacion?temporadaId=@temporadaId" class="ed-btn-surface">Posiciones</a>
+                    <a href="/competiciones/@actual.CompeticionId" class="ed-btn-surface">Ficha del torneo</a>
+                }
             </div>
-
-            <input type="search"
-                   class="ed-search-input"
-                   placeholder="Buscar equipo..."
-                   @bind="busquedaEquipo"
-                   @bind:event="oninput" />
-        </div>
-    }
+        }
+    </header>
 
     @if (cargando)
     {
@@ -68,121 +33,69 @@
     }
     else if (error is not null)
     {
-        <div class="ed-alert-error">
-            <span>Error al cargar los encuentros: @error</span>
-            <button type="button" class="ed-btn" @onclick="Cargar">Reintentar</button>
+        <div class="ed-alert-error" role="alert">
+            <span>No se pudieron cargar los encuentros. @error</span>
+            <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
         </div>
     }
     else
     {
-        <MatchGroup Matches="PartidosFiltrados" />
+        var destacado = partidos.FirstOrDefault(p => p.Id == seleccionadoId)
+            ?? (Vista == "agenda" ? partidos.Where(p => p.Estado == "programado").MinBy(p => p.ProgramadoEn) : null)
+            ?? partidos.FirstOrDefault(p => p.Estado == "en_juego")
+            ?? partidos.FirstOrDefault();
+        <div class="rp-board">
+            <section class="rp-panel rp-results" aria-label="Encuentros de la temporada">
+                <div class="rp-panel-heading"><h2>Encuentros</h2></div>
+                <MatchBrowser @key="(temporadaId, Vista)" Matches="partidos" SelectedId="destacado?.Id" OnSelect="SeleccionarAsync" InitialView="@Vista" ShowTeamSearch="true" />
+            </section>
+            <MatchCenter @ref="centro" Match="destacado" SelectedByUser="@(destacado is not null && destacado.Id == seleccionadoId)" />
+            <aside class="rp-rail" aria-label="Agenda y publicidad">
+                <UpcomingMatches Matches="@(partidos.Where(p => p.Estado == "programado").OrderBy(p => p.ProgramadoEn).Take(3).ToList())" />
+                <AdSlot />
+            </aside>
+        </div>
     }
 </div>
 
 @code {
-    [SupplyParameterFromQuery(Name = "temporadaId")]
-    public long? QueryTemporadaId { get; set; }
+    [SupplyParameterFromQuery(Name = "temporadaId")] public long? QueryTemporadaId { get; set; }
+    [SupplyParameterFromQuery(Name = "competicionId")] public long? QueryCompeticionId { get; set; }
+    [SupplyParameterFromQuery(Name = "vista")] public string? Vista { get; set; }
 
-    [SupplyParameterFromQuery(Name = "competicionId")]
-    public long? QueryCompeticionId { get; set; }
-
-    private long temporadaId = 1;
-    private List<TemporadaReadDTO> temporadas = new();
-    private TemporadaReadDTO? temporadaActual => temporadas.FirstOrDefault(t => t.Id == temporadaId);
-    private List<PartidoReadDTO>? partidos;
-    private string? estadoFiltro;
-    private string busquedaEquipo = string.Empty;
+    private long temporadaId;
+    private long? temporadaCargada;
+    private IReadOnlyList<TemporadaReadDTO> temporadas = [];
+    private IReadOnlyList<PartidoReadDTO> partidos = [];
+    private long? seleccionadoId;
+    private MatchCenter? centro;
     private bool cargando = true;
     private string? error;
-
-    private List<PartidoReadDTO>? PartidosFiltrados
-    {
-        get
-        {
-            if (partidos is null)
-                return null;
-
-            IEnumerable<PartidoReadDTO> q = partidos;
-
-            if (estadoFiltro == "finalizados")
-                q = q.Where(p => p.Estado is "finalizado" or "publicado" or "aprobado" or "corregido");
-            else if (estadoFiltro == "programados")
-                q = q.Where(p => p.Estado is "programado");
-            else if (estadoFiltro == "en_juego")
-                q = q.Where(p => p.Estado is "en_juego" or "provisional");
-
-            if (!string.IsNullOrWhiteSpace(busquedaEquipo))
-            {
-                q = q.Where(p =>
-                    p.EquipoLocalNombre.Contains(busquedaEquipo, StringComparison.OrdinalIgnoreCase) ||
-                    p.EquipoVisitanteNombre.Contains(busquedaEquipo, StringComparison.OrdinalIgnoreCase));
-            }
-
-            return q.ToList();
-        }
-    }
-
     private bool EsAdmin => Tokens.EstaAutenticado && Tokens.Rol == "admin";
 
-    protected override async Task OnInitializedAsync()
-    {
-        try
-        {
-            try
-            {
-                // Espera la sesión restaurada para que el rol de admin se evalúe correctamente.
-                await Sesion.RestaurarAsync();
-            }
-            catch (JSException)
-            {
-                // Sin sessionStorage disponible, la sesión queda solo en memoria.
-            }
+    protected override Task OnParametersSetAsync() => CargarAsync();
 
-            var todas = await Api.GetTemporadasAsync();
-            temporadas = EsAdmin
-                ? todas
-                : todas.Where(t => !string.Equals(t.Estado, "finalizada", StringComparison.OrdinalIgnoreCase)).ToList();
-            if (temporadas.Count > 0)
-            {
-                if (QueryTemporadaId.HasValue && temporadas.Any(t => t.Id == QueryTemporadaId.Value))
-                {
-                    temporadaId = QueryTemporadaId.Value;
-                }
-                else if (QueryCompeticionId.HasValue)
-                {
-                    var match = temporadas.FirstOrDefault(t => t.CompeticionId == QueryCompeticionId.Value && string.Equals(t.Estado, "en_curso", StringComparison.OrdinalIgnoreCase))
-                        ?? temporadas.FirstOrDefault(t => t.CompeticionId == QueryCompeticionId.Value);
-                    temporadaId = match?.Id ?? temporadas.First().Id;
-                }
-                else
-                {
-                    temporadaId = temporadas.First().Id;
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            error = ErroresApi.Describir(ex);
-        }
-        await Cargar();
-    }
-
-    private async Task OnTemporadaSelectChanged(ChangeEventArgs e)
-    {
-        if (long.TryParse(e.Value?.ToString(), out var nuevaTemporada))
-        {
-            temporadaId = nuevaTemporada;
-            await Cargar();
-        }
-    }
-
-    private async Task Cargar()
+    private async Task CargarAsync()
     {
         cargando = true;
         error = null;
         try
         {
-            partidos = await Api.GetPartidosPorTemporadaAsync(temporadaId);
+            if (temporadas.Count == 0)
+            {
+                try { await Sesion.RestaurarAsync(); } catch (JSException) { }
+                var todas = await Api.GetTemporadasAsync();
+                temporadas = EsAdmin ? todas : todas.Where(t => t.Estado != "finalizada").ToList();
+            }
+
+            var temporada = temporadas.FirstOrDefault(t => t.Id == QueryTemporadaId)
+                ?? temporadas.Where(t => t.CompeticionId == QueryCompeticionId).OrderByDescending(t => t.Estado == "en_curso").FirstOrDefault()
+                ?? temporadas.FirstOrDefault();
+            if (temporada is not null && (temporadaCargada is null || QueryTemporadaId is not null || QueryCompeticionId is not null))
+                temporadaId = temporada.Id;
+
+            if (temporadaId != temporadaCargada)
+                await CargarPartidosAsync();
         }
         catch (Exception ex)
         {
@@ -192,5 +105,39 @@
         {
             cargando = false;
         }
+    }
+
+    private async Task CargarPartidosAsync()
+    {
+        var id = temporadaId;
+        cargando = true;
+        error = null;
+        seleccionadoId = null;
+        try
+        {
+            var datos = id == 0 ? [] : await Api.GetPartidosPorTemporadaAsync(id);
+            if (temporadaId == id)
+            {
+                partidos = datos.OrderByDescending(p => p.ProgramadoEn).ToList();
+                temporadaCargada = id;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (temporadaId == id)
+                error = ErroresApi.Describir(ex);
+        }
+        finally
+        {
+            if (temporadaId == id)
+                cargando = false;
+        }
+    }
+
+    private async Task SeleccionarAsync(PartidoReadDTO partido)
+    {
+        seleccionadoId = partido.Id;
+        if (centro is not null)
+            await centro.FocusAsync();
     }
 }

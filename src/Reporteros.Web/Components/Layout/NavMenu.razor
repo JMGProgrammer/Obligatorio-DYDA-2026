@@ -1,5 +1,5 @@
 @implements IDisposable
-@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@rendermode InteractiveServer
 @inject Reporteros.Web.Services.TokenStorage Tokens
 @inject Reporteros.Web.Services.SesionStorage Sesion
 @inject Reporteros.Web.Services.ApiClients.ReporterosApiClient Api
@@ -7,25 +7,24 @@
 
 <header class="ed-header">
     <div class="ed-container ed-header-bar">
-        <div class="ed-header-left">
-            <a class="ed-brand" href="/">
-                <img src="assets/brand/logos/isotipo-tero.svg" alt="" class="ed-brand-mark" width="28" height="28" />
-                <span class="ed-wordmark">REPORTEROS</span>
-                <span class="ed-edition-label d-none d-md-inline">URUGUAY</span>
-            </a>
+        <a class="ed-brand" href="/" aria-label="Reporteros Uruguay, portada">
+            <img src="@Assets["assets/brand/logos/reporteros-negativo-web.png"]" alt="" class="rp-brand-logo" width="144" height="52" />
+        </a>
 
             <nav class="ed-primary-nav" aria-label="Navegación principal">
-                <NavLink class="ed-nav-link" href="" Match="NavLinkMatch.All">Portada</NavLink>
-                <NavLink class="ed-nav-link" href="partidos">Resultados</NavLink>
-                <NavLink class="ed-nav-link" href="clasificacion">Posiciones</NavLink>
-                <NavLink class="ed-nav-link" href="competiciones">Competiciones</NavLink>
-                <NavLink class="ed-nav-link" href="equipos">Equipos</NavLink>
-                <NavLink class="ed-nav-link" href="noticias">Crónicas</NavLink>
+                <NavLink class="ed-nav-link" href="" Match="NavLinkMatch.All"><i class="bi bi-house" aria-hidden="true"></i> Portada</NavLink>
+                <NavLink class="ed-nav-link" href="partidos"><i class="bi bi-list-ul" aria-hidden="true"></i> Resultados</NavLink>
+                <NavLink class="ed-nav-link" href="clasificacion"><i class="bi bi-bar-chart" aria-hidden="true"></i> Posiciones</NavLink>
+                <NavLink class="ed-nav-link" href="competiciones"><i class="bi bi-trophy" aria-hidden="true"></i> Competiciones</NavLink>
+                <NavLink class="ed-nav-link" href="equipos"><i class="bi bi-shield" aria-hidden="true"></i> Equipos</NavLink>
+                <NavLink class="ed-nav-link" href="noticias"><i class="bi bi-newspaper" aria-hidden="true"></i> Crónicas</NavLink>
             </nav>
-        </div>
 
         <div class="ed-header-right">
-            <span class="ed-header-date d-none d-lg-inline"><i class="bi bi-clock me-1" aria-hidden="true"></i>@FechaHeaderTexto · UY</span>
+            <form method="get" action="/buscar" role="search" class="rp-search-form">
+                <input type="search" name="q" aria-label="Buscar en Reporteros" placeholder="Buscar…" required maxlength="80" />
+                <button type="submit" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></button>
+            </form>
             @if (Tokens.EstaAutenticado)
             {
                 <span class="ed-editor-badge">@Tokens.Nombre (@Tokens.Rol)</span>
@@ -33,8 +32,27 @@
             }
             else
             {
+                <a href="/login" class="ed-login-link" aria-label="Acceso de usuarios" title="Acceso de usuarios"><i class="bi bi-person" aria-hidden="true"></i></a>
                 <a href="/login" class="ed-login-link">Redacción</a>
             }
+        </div>
+    </div>
+
+    <div class="rp-sport-bar">
+        <div class="ed-container rp-sport-inner">
+            <nav aria-label="Disciplinas" class="rp-sport-links">
+                @foreach (var deporte in deportes)
+                {
+                    var activo = DeporteActual == deporte.Slug;
+                    <a href="/?deporte=@deporte.Slug" class="rp-sport-link @(activo ? "is-active" : null)" aria-current="@(activo ? "page" : null)">
+                        <img src="@AssetResolver.ResolveDisciplineIcon(deporte.Nombre)" alt="" width="16" height="16" /> @deporte.Nombre
+                    </a>
+                }
+            </nav>
+            <nav aria-label="Accesos deportivos" class="rp-sport-links rp-sport-actions">
+                <a href="/?vista=favoritos" class="rp-sport-link @(VistaActual == "favoritos" ? "is-active" : null)" aria-current="@(VistaActual == "favoritos" ? "page" : null)"><i class="bi bi-star" aria-hidden="true"></i> Favoritos</a>
+                <a href="/?vista=agenda" class="rp-sport-link @(VistaActual == "agenda" ? "is-active" : null)" aria-current="@(VistaActual == "agenda" ? "page" : null)"><i class="bi bi-calendar3" aria-hidden="true"></i> Agenda <span class="rp-wide-only">deportiva</span></a>
+            </nav>
         </div>
     </div>
 
@@ -42,16 +60,20 @@
     {
         <div class="ed-subbar">
             <div class="ed-container ed-subbar-inner">
-                <span class="ed-subbar-title">MESA EDITORIAL</span>
-                <NavLink class="ed-subbar-link" href="admin/partidos/resultado">Publicar / Rectificar resultado</NavLink>
-                <NavLink class="ed-subbar-link" href="admin/partidos/crear">Programar encuentro</NavLink>
-                <NavLink class="ed-subbar-link" href="admin/competiciones/crear">Nueva competición</NavLink>
-                <NavLink class="ed-subbar-link" href="admin/articulos/crear">Redactar crónica</NavLink>
-                <NavLink class="ed-subbar-link" href="admin/articulos/publicar">Publicar borrador</NavLink>
+                <span class="ed-subbar-title">Redacción</span>
+                <NavLink class="ed-subbar-link" href="admin/partidos/resultado">@(Tokens.Rol == "editor" ? "Enviar resultado" : "Publicar / Rectificar resultado")</NavLink>
+                @if (Tokens.Rol is "admin" or "editor")
+                {
+                    <NavLink class="ed-subbar-link" href="admin/partidos/crear">Programar encuentro</NavLink>
+                }
+                <NavLink class="ed-subbar-link" href="admin/articulos/publicar">Mesa de crónicas</NavLink>
                 @if (Tokens.Rol == "admin")
                 {
+                    <NavLink class="ed-subbar-link" href="admin/catalogos">Catálogos</NavLink>
+                    <NavLink class="ed-subbar-link" href="admin/usuarios">Usuarios</NavLink>
                     <NavLink class="ed-subbar-link" href="admin/simulacion">Simulación</NavLink>
                 }
+                <span class="ed-header-date"><i class="bi bi-clock" aria-hidden="true"></i> @FechaHeaderTexto · UY</span>
             </div>
         </div>
     }
@@ -59,10 +81,17 @@
 
 @code {
     private DateTime? fechaSimuladaUy;
+    private IReadOnlyList<DeporteReadDTO> deportes = [];
+    private string? DeporteActual => QueryValue("deporte");
+    private string? VistaActual => QueryValue("vista");
+
+    private string? QueryValue(string nombre) => Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(new Uri(Nav.Uri).Query)
+        .TryGetValue(nombre, out var valor) ? valor.ToString() : null;
 
     protected override async Task OnInitializedAsync()
     {
         Tokens.OnChange += StateHasChanged;
+        Nav.LocationChanged += UbicacionCambiada;
         // sessionStorage solo existe durante renderizado interactivo.
         if (RendererInfo.IsInteractive)
         {
@@ -75,9 +104,27 @@
                 // Sin almacenamiento disponible, la sesión queda solo en memoria.
             }
 
-            var estado = await Api.GetEstadoSimulacionAsync();
-            if (estado is not null)
-                fechaSimuladaUy = estado.FechaSimuladaActual.AddHours(-3);
+            try
+            {
+                deportes = (await Api.GetDeportesAsync()).OrderBy(d => d.Slug switch
+                {
+                    "futbol" => 0,
+                    "basquetbol" => 1,
+                    "esports" => 2,
+                    _ => 3
+                }).ToList();
+            }
+            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            {
+                // La navegación general sigue disponible si la API no responde.
+            }
+
+            if (PuedeEditar)
+            {
+                var estado = await Api.GetEstadoSimulacionAsync();
+                if (estado is not null)
+                    fechaSimuladaUy = estado.FechaSimuladaActual.AddHours(-3);
+            }
         }
     }
 
@@ -89,7 +136,10 @@
     public void Dispose()
     {
         Tokens.OnChange -= StateHasChanged;
+        Nav.LocationChanged -= UbicacionCambiada;
     }
+
+    private void UbicacionCambiada(object? sender, LocationChangedEventArgs args) => _ = InvokeAsync(StateHasChanged);
 
     private bool PuedeEditar => Tokens.EstaAutenticado && Tokens.Rol is "admin" or "editor" or "revisor";
 

@@ -1,0 +1,59 @@
+@page "/admin/usuarios"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PaginaAdministrativa
+
+<PageTitle>Administrar usuarios — REPORTEROS</PageTitle>
+
+<div class="ed-container py-4">
+    @if (AccesoConcedido)
+    {
+        <section class="ed-form-sheet ed-form-sheet-wide">
+            <h1 class="ed-form-title">Usuarios</h1>
+            <EditorCatalogo @key="registros" TItem="UsuarioInfoDTO" TModelo="UsuarioActualizarDTO" Cargar="Api.GetUsuariosAsync" Identificador="u => u.Id"
+                            Etiqueta='u => $"{u.NombreMostrado} · {u.Correo}{(u.Activo ? string.Empty : " · Inactiva")}"'
+                            CrearModelo="u => new() { NombreMostrado = u.NombreMostrado, Rol = u.Rol, Activo = u.Activo }"
+                            Guardar="@(async (id, dto) => (await Api.ActualizarUsuarioAsync(id, dto)).Id)" PermiteAlta="false">
+                <Campos Context="u">
+                    <div class="ed-field"><label for="usuario-editar-nombre">Nombre</label><InputText id="usuario-editar-nombre" class="form-control" @bind-Value="u.NombreMostrado" /></div>
+                    <div class="ed-field"><label for="usuario-editar-rol">Rol</label><InputSelect id="usuario-editar-rol" class="form-control" @bind-Value="u.Rol"><option value="visitante">Visitante</option><option value="editor">Editor</option><option value="revisor">Revisor</option><option value="admin">Administrador</option></InputSelect></div>
+                    <label><InputCheckbox @bind-Value="u.Activo" /> Cuenta activa</label>
+                </Campos>
+            </EditorCatalogo>
+            <h2 class="ed-section-title mt-4">Crear usuario</h2>
+            <EditForm Model="nuevo" OnValidSubmit="CrearAsync" class="ed-form">
+                <DataAnnotationsValidator /><ValidationSummary />
+                <RegistroCampos Modelo="nuevo" />
+                <button type="submit" class="ed-btn" disabled="@ocupado">Crear usuario</button>
+            </EditForm>
+            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
+            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
+        </section>
+    }
+    else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@ErrorAcceso</p> }
+</div>
+
+@code {
+    private UsuarioRegistroDTO nuevo = new();
+    private int registros;
+    private bool ocupado;
+    private string? error;
+    private string? mensaje;
+
+    protected override Task OnInitializedAsync() => AutorizarAsync("admin");
+
+    private async Task CrearAsync()
+    {
+        if (ocupado) return;
+        ocupado = true;
+        error = mensaje = null;
+        try
+        {
+            await Api.CrearUsuarioAsync(nuevo);
+            mensaje = "Cuenta creada. Podés cambiar su rol desde el selector.";
+            nuevo = new();
+            registros++;
+        }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { ocupado = false; }
+    }
+}

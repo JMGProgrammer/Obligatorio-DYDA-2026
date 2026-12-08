@@ -1,0 +1,137 @@
+@inject IJSRuntime JS
+
+<div class="rp-match-browser">
+    <div class="rp-match-toolbar">
+        <div class="rp-date-controls" role="group" aria-label="Fecha de los encuentros">
+            <button type="button" @onclick="() => MoveDate(-1)" aria-label="Día anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+            <input type="date" aria-label="Fecha de los encuentros" @bind="fecha" @bind:after="ResetLimit" />
+            <button type="button" @onclick="() => MoveDate(1)" aria-label="Día siguiente"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" @onclick="ResetDate" aria-pressed="@(fecha is null ? "true" : "false")" class="rp-date-all">Todas las fechas</button>
+        </div>
+        <div class="rp-match-filters" role="group" aria-label="Filtrar encuentros">
+            @foreach (var filtro in Filtros)
+            {
+                <button type="button" class="rp-chip @(estado == filtro.Estado ? "is-active" : null)"
+                        aria-pressed="@(estado == filtro.Estado ? "true" : "false")" @onclick="() => SetFilter(filtro.Estado)">
+                    @if (filtro.Estado == "en_juego")
+                    {
+                        <span class="rp-live-dot" aria-hidden="true"></span>
+                    }
+                    @filtro.Nombre
+                </button>
+            }
+        </div>
+        @if (ShowTeamSearch)
+        {
+            <input type="search" class="ed-search-input rp-match-search" placeholder="Buscar equipo…" aria-label="Buscar equipo"
+                   @bind="busqueda" @bind:event="oninput" @bind:after="ResetLimit" />
+        }
+    </div>
+
+    @{ var visibles = FilteredMatches.ToList(); }
+    <MatchGroup Matches="visibles.Take(limite).ToList()" SelectedId="SelectedId" OnSelect="OnSelect" Favorites="favoritos" OnFavorite="ToggleFavorite" />
+    @if (visibles.Count > limite)
+    {
+        <button class="rp-show-more" type="button" @onclick="() => limite += 18">Mostrar más encuentros <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PartidoReadDTO> Matches { get; set; } = [];
+    [Parameter] public long? SelectedId { get; set; }
+    [Parameter] public EventCallback<PartidoReadDTO> OnSelect { get; set; }
+    [Parameter] public string? InitialView { get; set; }
+    [Parameter] public bool ShowTeamSearch { get; set; }
+
+    private const string StorageKey = "reporteros.favoritos.partidos";
+    private static readonly (string Estado, string Nombre)[] Filtros =
+        [("todos", "Todos"), ("en_juego", "En directo"), ("finalizados", "Finalizados"), ("programado", "Próximos"), ("favoritos", "Favoritos")];
+    private HashSet<long> favoritos = [];
+    private DateTime? fecha;
+    private string estado = "todos";
+    private string busqueda = string.Empty;
+    private int limite = 18;
+
+    protected override void OnInitialized() => estado = InitialView switch
+    {
+        "favoritos" => "favoritos",
+        "agenda" => "programado",
+        _ => "todos"
+    };
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        try
+        {
+            var json = await JS.InvokeAsync<string?>("localStorage.getItem", StorageKey);
+            if (json is not null)
+            {
+                favoritos = System.Text.Json.JsonSerializer.Deserialize<HashSet<long>>(json) ?? [];
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex) when (ex is JSException or System.Text.Json.JsonException)
+        {
+            // Los favoritos pueden usarse durante esta sesión si el almacenamiento no está disponible.
+        }
+    }
+
+    private IEnumerable<PartidoReadDTO> FilteredMatches
+    {
+        get
+        {
+            var filtro = estado switch
+            {
+                "favoritos" => Matches.Where(p => favoritos.Contains(p.Id)),
+                "finalizados" => Matches.Where(MatchDisplay.IsFinal),
+                "en_juego" => Matches.Where(p => p.Estado == "en_juego"),
+                "programado" => Matches.Where(p => p.Estado == "programado").OrderBy(p => p.ProgramadoEn),
+                _ => Matches.AsEnumerable()
+            };
+            if (fecha is { } dia)
+                filtro = filtro.Where(p => MatchDisplay.UruguayTime(p.ProgramadoEn).Date == dia.Date);
+            var nombre = busqueda.Trim();
+            return nombre.Length == 0 ? filtro : filtro.Where(p =>
+                p.EquipoLocalNombre.Contains(nombre, StringComparison.OrdinalIgnoreCase) ||
+                p.EquipoVisitanteNombre.Contains(nombre, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    private void MoveDate(int days)
+    {
+        fecha = (fecha ?? MatchDisplay.UruguayTime(DateTime.UtcNow).Date).AddDays(days);
+        ResetLimit();
+    }
+
+    private void ResetDate()
+    {
+        fecha = null;
+        ResetLimit();
+    }
+
+    private void SetFilter(string value)
+    {
+        estado = value;
+        ResetLimit();
+    }
+
+    private void ResetLimit() => limite = 18;
+
+    private async Task ToggleFavorite(long id)
+    {
+        if (!favoritos.Add(id))
+            favoritos.Remove(id);
+
+        try
+        {
+            await JS.InvokeVoidAsync("localStorage.setItem", StorageKey, System.Text.Json.JsonSerializer.Serialize(favoritos));
+        }
+        catch (JSException)
+        {
+            // El cambio sigue visible durante esta sesión.
+        }
+    }
+}

@@ -15,27 +15,31 @@ namespace Reporteros.Api.Services
             _contexto = contexto;
         }
 
-        private static PartidoReadDTO Mapear(Partido p) => new PartidoReadDTO
+        internal static PartidoReadDTO Mapear(Partido p, bool interno = false)
         {
-            Id = p.Id,
-            TemporadaId = p.TemporadaId,
-            CompeticionNombre = p.Temporada.Competicion.Nombre,
-            DeporteNombre = p.Temporada.Competicion.Deporte.Nombre,
-            EquipoLocalId = p.EquipoLocalId,
-            EquipoLocalNombre = p.EquipoLocal.Nombre,
-            EquipoVisitanteId = p.EquipoVisitanteId,
-            EquipoVisitanteNombre = p.EquipoVisitante.Nombre,
-            ProgramadoEn = p.ProgramadoEn,
-            Estado = p.Estado,
-            PuntosLocal = p.PuntosLocal,
-            PuntosVisitante = p.PuntosVisitante,
-            MejorDe = p.MejorDe,
-            FuenteId = p.FuenteId,
-            FuenteTitulo = p.Fuente?.Titulo,
-            Version = p.Version,
-            PublicadoEn = p.PublicadoEn,
-            ActualizadoEn = p.ActualizadoEn
-        };
+            var dudoso = !interno && ReglasPartido.Oficial(p.Estado) && !ReglasPartido.EsOficialValido(p, p.Temporada.Competicion.Deporte.Slug);
+            return new PartidoReadDTO
+            {
+                Id = p.Id,
+                TemporadaId = p.TemporadaId,
+                CompeticionNombre = p.Temporada.Competicion.Nombre,
+                DeporteNombre = p.Temporada.Competicion.Deporte.Nombre,
+                EquipoLocalId = p.EquipoLocalId,
+                EquipoLocalNombre = p.EquipoLocal.Nombre,
+                EquipoVisitanteId = p.EquipoVisitanteId,
+                EquipoVisitanteNombre = p.EquipoVisitante.Nombre,
+                ProgramadoEn = p.ProgramadoEn,
+                Estado = dudoso ? "provisional" : p.Estado,
+                PuntosLocal = dudoso ? null : p.PuntosLocal,
+                PuntosVisitante = dudoso ? null : p.PuntosVisitante,
+                MejorDe = p.MejorDe,
+                FuenteId = p.FuenteId,
+                FuenteTitulo = p.Fuente?.Titulo,
+                Version = p.Version,
+                PublicadoEn = dudoso ? null : p.PublicadoEn,
+                ActualizadoEn = p.ActualizadoEn
+            };
+        }
 
         private IQueryable<Partido> ConsultaBase() =>
             _contexto.Partidos
@@ -52,12 +56,14 @@ namespace Reporteros.Api.Services
                 .OrderBy(p => p.ProgramadoEn)
                 .ToListAsync(cancellationToken);
 
-            return partidos.Select(Mapear).ToList();
+            return partidos.Select(p => Mapear(p)).ToList();
         }
 
         public async Task<IReadOnlyList<PartidoReadDTO>> ObtenerPorFechaAsync(DateTime fecha, long? deporteId, CancellationToken cancellationToken = default)
         {
-            var inicio = fecha.Date;
+            if (fecha.Year < 1000 || fecha.Date == DateTime.MaxValue.Date || deporteId is <= 0)
+                throw new ArgumentException("La fecha o la disciplina indicada no es válida.");
+            var inicio = fecha.Date.AddHours(3);
             var fin = inicio.AddDays(1);
 
             var query = ConsultaBase().Where(p => p.ProgramadoEn >= inicio && p.ProgramadoEn < fin);
@@ -66,7 +72,7 @@ namespace Reporteros.Api.Services
                 query = query.Where(p => p.Temporada.Competicion.DeporteId == deporteId.Value);
 
             var partidos = await query.OrderBy(p => p.ProgramadoEn).ToListAsync(cancellationToken);
-            return partidos.Select(Mapear).ToList();
+            return partidos.Select(p => Mapear(p)).ToList();
         }
 
         public async Task<PartidoReadDTO?> ObtenerPorIdAsync(long id, CancellationToken cancellationToken = default)
@@ -79,41 +85,93 @@ namespace Reporteros.Api.Services
 
         public async Task<PartidoReadDTO> CrearAsync(PartidoCreateDTO dto, CancellationToken cancellationToken = default)
         {
+            return await GuardarProgramacionAsync(null, dto, cancellationToken);
+        }
+
+        public Task<PartidoReadDTO> ActualizarAsync(long id, PartidoCreateDTO dto, CancellationToken cancellationToken = default) =>
+            GuardarProgramacionAsync(id, dto, cancellationToken);
+
+        public async Task<IReadOnlyList<PartidoReadDTO>> ObtenerParaMesaAsync(long temporadaId, CancellationToken ct) =>
+            (await ConsultaBase().Where(p => p.TemporadaId == temporadaId).OrderBy(p => p.ProgramadoEn).ToListAsync(ct))
+            .Select(p => Mapear(p, interno: true)).ToList();
+
+        public async Task CancelarAsync(long id, int version, CancellationToken ct)
+        {
+            var partido = await _contexto.Partidos.FindAsync([id], ct) ?? throw new KeyNotFoundException("Encuentro inexistente.");
+            if (partido.Version != version || partido.Estado is not ("programado" or "suspendido"))
+                throw new ConflictoDatosException("El encuentro cambió o no está pendiente de jugarse.");
+            partido.Estado = "cancelado";
+            partido.Version++;
+            partido.ActualizadoEn = DateTime.UtcNow;
+            await _contexto.SaveChangesAsync(ct);
+        }
+
+        private async Task<PartidoReadDTO> GuardarProgramacionAsync(long? id, PartidoCreateDTO dto, CancellationToken cancellationToken)
+        {
             if (dto.EquipoLocalId == dto.EquipoVisitanteId)
                 throw new ArgumentException("El equipo local y el visitante no pueden ser el mismo.");
 
-            var temporada = await _contexto.Temporadas.FindAsync(new object[] { dto.TemporadaId }, cancellationToken);
-            if (temporada is null)
-                throw new KeyNotFoundException($"Temporada {dto.TemporadaId} no existe.");
+            if (dto.Estado is not ("programado" or "suspendido" or "cancelado") || dto.ProgramadoEn.Year < 1000)
+                throw new ArgumentException("Indicá una fecha y un estado de programación válido.");
 
-            var local = await _contexto.Equipos.FindAsync(new object[] { dto.EquipoLocalId }, cancellationToken);
-            var visitante = await _contexto.Equipos.FindAsync(new object[] { dto.EquipoVisitanteId }, cancellationToken);
-            if (local is null || visitante is null)
-                throw new KeyNotFoundException("Equipo local o visitante no existe.");
-
-            if (dto.FuenteId.HasValue)
+            var fecha = dto.ProgramadoEn.Kind == DateTimeKind.Local ? dto.ProgramadoEn.ToUniversalTime() : dto.ProgramadoEn;
+            return await _contexto.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
             {
-                var fuente = await _contexto.Fuentes.FindAsync(new object[] { dto.FuenteId.Value }, cancellationToken);
-                if (fuente is null)
-                    throw new KeyNotFoundException($"Fuente {dto.FuenteId.Value} no existe.");
-            }
+                _contexto.ChangeTracker.Clear();
+                await using var transaccion = await _contexto.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, cancellationToken);
 
-            var partido = new Partido
-            {
-                TemporadaId = dto.TemporadaId,
-                EquipoLocalId = dto.EquipoLocalId,
-                EquipoVisitanteId = dto.EquipoVisitanteId,
-                ProgramadoEn = dto.ProgramadoEn,
-                Estado = dto.Estado,
-                MejorDe = dto.MejorDe,
-                FuenteId = dto.FuenteId
-            };
+                var temporada = await _contexto.Temporadas.Include(t => t.Competicion).ThenInclude(c => c.Deporte)
+                    .Include(t => t.Competicion).ThenInclude(c => c.Juego)
+                    .SingleOrDefaultAsync(t => t.Id == dto.TemporadaId, cancellationToken);
+                if (temporada is null)
+                    throw new KeyNotFoundException($"Temporada {dto.TemporadaId} no existe.");
 
-            _contexto.Partidos.Add(partido);
-            await _contexto.SaveChangesAsync(cancellationToken);
+                var diaUruguay = fecha.AddHours(-3).Date;
+                if (temporada.Estado == "finalizada" || diaUruguay < temporada.Inicio.Date || diaUruguay > temporada.Fin.Date)
+                    throw new ArgumentException("La fecha debe pertenecer a una temporada abierta.");
 
-            var creado = await ConsultaBase().FirstAsync(p => p.Id == partido.Id, cancellationToken);
-            return Mapear(creado);
+                var inscritos = await _contexto.EquiposTemporada.CountAsync(e => e.TemporadaId == dto.TemporadaId &&
+                    (e.EquipoId == dto.EquipoLocalId || e.EquipoId == dto.EquipoVisitanteId), cancellationToken);
+                if (inscritos != 2)
+                    throw new ArgumentException("Ambos equipos deben estar inscritos en la temporada.");
+                if (dto.MejorDe is { } serie && (temporada.Competicion.Deporte.Slug != "esports" || serie < 1 || serie % 2 == 0 || serie > 99))
+                    throw new ArgumentException("Solo esports admite series al mejor de un número impar de mapas.");
+
+                if (dto.FuenteId.HasValue)
+                {
+                    var fuente = await _contexto.Fuentes.FindAsync(new object[] { dto.FuenteId.Value }, cancellationToken);
+                    if (fuente is null)
+                        throw new KeyNotFoundException($"Fuente {dto.FuenteId.Value} no existe.");
+                }
+
+                if (await _contexto.Partidos.AnyAsync(p => p.Id != id && p.TemporadaId == dto.TemporadaId && p.ProgramadoEn == fecha &&
+                        ((p.EquipoLocalId == dto.EquipoLocalId && p.EquipoVisitanteId == dto.EquipoVisitanteId) ||
+                         (p.EquipoVisitanteId == dto.EquipoLocalId && p.EquipoLocalId == dto.EquipoVisitanteId)), cancellationToken))
+                    throw new ConflictoDatosException("Ya existe un encuentro entre esos equipos en ese horario.");
+
+                var partido = id.HasValue
+                    ? await _contexto.Partidos.SingleOrDefaultAsync(p => p.Id == id, cancellationToken) ?? throw new KeyNotFoundException("Encuentro inexistente.")
+                    : new Partido();
+                if (id.HasValue && (partido.Version != dto.Version || partido.Estado is not ("programado" or "suspendido") || partido.PuntosLocal is not null || partido.PuntosVisitante is not null))
+                    throw new ConflictoDatosException("El encuentro cambió o ya no se puede reprogramar.");
+                partido.TemporadaId = dto.TemporadaId;
+                partido.EquipoLocalId = dto.EquipoLocalId;
+                partido.EquipoVisitanteId = dto.EquipoVisitanteId;
+                partido.ProgramadoEn = fecha;
+                partido.Estado = dto.Estado;
+                partido.MejorDe = dto.MejorDe ?? (temporada.Competicion.Deporte.Slug == "esports" && temporada.Competicion.Juego?.Slug != "ea-sports-fc" ? 3 : null);
+                partido.FuenteId = dto.FuenteId;
+                partido.ActualizadoEn = DateTime.UtcNow;
+                if (id.HasValue)
+                    partido.Version++;
+                else
+                    _contexto.Partidos.Add(partido);
+                await _contexto.SaveChangesAsync(cancellationToken);
+                await transaccion.CommitAsync(cancellationToken);
+
+                var creado = await ConsultaBase().FirstAsync(p => p.Id == partido.Id, cancellationToken);
+                return Mapear(creado);
+            });
         }
 
         public async Task<PartidoReadDTO> PublicarResultadoAsync(long id, long editorUsuarioId, PartidoResultadoDTO dto, CancellationToken cancellationToken = default)
@@ -122,6 +180,7 @@ namespace Reporteros.Api.Services
 
             return await strategy.ExecuteAsync(async () =>
             {
+                _contexto.ChangeTracker.Clear();
                 using var transaccion = await _contexto.Database.BeginTransactionAsync(cancellationToken);
 
                 var partido = await _contexto.Partidos
@@ -134,8 +193,22 @@ namespace Reporteros.Api.Services
                 if (partido is null)
                     throw new KeyNotFoundException($"Partido {id} no existe.");
 
+                var rol = await _contexto.Usuarios.Where(u => u.Id == editorUsuarioId).Select(u => u.Rol).SingleOrDefaultAsync(cancellationToken);
+                if (rol is not ("admin" or "revisor") && (rol != "editor" || dto.Estado != "provisional" || ReglasPartido.Oficial(partido.Estado)))
+                    throw new UnauthorizedAccessException();
+
                 if (partido.Version != dto.Version)
                     throw new InvalidOperationException($"Conflicto de version: el partido esta en version {partido.Version}, se envio {dto.Version} (409).");
+
+                if (dto.Estado != "provisional" && !ReglasPartido.Oficial(dto.Estado))
+                    throw new ArgumentException("Estado de resultado inválido.");
+                if (partido.Estado is "cancelado" or "suspendido" || ReglasPartido.Oficial(partido.Estado) && dto.Estado == "provisional" ||
+                    dto.Estado == "corregido" && !ReglasPartido.Oficial(partido.Estado))
+                    throw new InvalidOperationException("El estado actual del partido no admite esa transición.");
+                if (!ReglasPartido.MarcadorValido(partido.Temporada.Competicion.Deporte.Slug, partido.MejorDe, dto.PuntosLocal, dto.PuntosVisitante, ReglasPartido.Oficial(dto.Estado)))
+                    throw new ArgumentException("El marcador está incompleto o no respeta el reglamento de la disciplina.");
+                if (dto.Motivo.Length > 500 || (ReglasPartido.Oficial(partido.Estado) && string.IsNullOrWhiteSpace(dto.Motivo)))
+                    throw new ArgumentException("La corrección exige un motivo de hasta 500 caracteres.");
 
                 var anterior = System.Text.Json.JsonSerializer.Serialize(new
                 {
@@ -150,7 +223,7 @@ namespace Reporteros.Api.Services
                 partido.Estado = dto.Estado;
                 partido.Version += 1;
                 partido.ActualizadoEn = DateTime.UtcNow;
-                if (dto.Estado == "finalizado" || dto.Estado == "publicado")
+                if (ReglasPartido.Oficial(dto.Estado))
                     partido.PublicadoEn ??= DateTime.UtcNow;
 
                 var revision = new RevisionResultado
@@ -190,7 +263,7 @@ namespace Reporteros.Api.Services
                 await _contexto.SaveChangesAsync(cancellationToken);
                 await transaccion.CommitAsync(cancellationToken);
 
-                return Mapear(partido);
+                return Mapear(partido, interno: true);
             });
         }
     }

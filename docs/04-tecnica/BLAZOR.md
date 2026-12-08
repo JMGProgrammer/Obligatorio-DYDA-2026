@@ -14,13 +14,17 @@
 ## Componentes/rutas
 | Ruta | Página `.razor` | Métodos de `ReporterosApiClient` |
 |---|---|---|
-| `/` | Home | `GetDeportesAsync`, `GetPartidosPorFechaAsync`, `GetTemporadasAsync`, `GetStandingsAsync`, `GetArticulosAsync` |
-| `/partidos` · `/partidos/{id}` | Partidos · PartidoDetalle | `GetPartidosPorTemporadaAsync`, `GetPartidoPorIdAsync`, `PublicarResultadoAsync` |
+| `/` | Home | `GetDeportesAsync`, `GetPartidosPorTemporadaAsync`, `GetTemporadasAsync`, `GetStandingsAsync`, `GetArticulosAsync` |
+| `/partidos` · `/partidos/{id}` | Partidos · PartidoDetalle | `GetPartidosPorTemporadaAsync`, `GetPartidoPorIdAsync` |
 | `/clasificacion` | Clasificacion | `GetTemporadasAsync`, `GetCompeticionesAsync`, `GetStandingsAsync` |
 | `/competiciones` · `/competiciones/{id}` | Competiciones · CompeticionDetalle | `GetCompeticionesAsync`, `GetCompeticionPorIdAsync`, `GetTemporadasPorCompeticionAsync`, `GetPartidosPorTemporadaAsync`, `GetStandingsAsync` |
 | `/equipos` · `/equipos/{id}` | Equipos · EquipoDetalle | `GetEquiposAsync`, `GetEquipoPerfilAsync` |
 | `/noticias` · `/noticias/{slug}` | Noticias · NoticiaDetalle | `GetArticulosAsync`, `GetArticuloPorSlugAsync` |
-| Formularios administrativos | Incrustados en Competiciones, Partidos y Noticias | `CrearCompeticionAsync`, `CrearPartidoAsync`, `CrearArticuloAsync`, `PublicarArticuloAsync` |
+| `/login` · `/registro` | Acceso y alta de visitantes | `LoginAsync`, `RegistrarAsync` |
+| `/admin/catalogos` | Catálogos e inscripciones | Alta, edición, eliminación y asignación de equipos por API |
+| `/admin/usuarios` | Cuentas | `GetUsuariosAsync`, `CrearUsuarioAsync`, `ActualizarUsuarioAsync` |
+| `/admin/partidos/crear` · `/admin/partidos/resultado` | Agenda y resultados | Programación, cambios por versión, propuesta y corrección |
+| `/admin/articulos/publicar` | Mesa editorial | Listado, borrador, revisión, publicación y archivo |
 
 ## Ejemplo orientativo de cliente tipado
 ```csharp
@@ -41,7 +45,7 @@ La configuración real incorpora timeouts, errores, auth y seguridad. Este ejemp
 Cada página maneja `loading`, `empty`, `error` y `success`; red local cortada produce aviso y reintento accesible. Formularios utilizan `EditForm`, validación de presentación y DTO de API; nunca confían exclusivamente en validación de UI.
 
 ## Autenticación y Interactive Server
-Interactive Server ejecuta los componentes en el servidor y mantiene conexión interactiva con el navegador. Cuidar manejo de sesiones/circuitos y las credenciales en llamadas HTTP desde el servidor. No poner tokens sensibles en localStorage por defecto. Definir un esquema de sesión web con credenciales de API verificables, no asumir que compartir cookie entre API y Web funciona sin configuración explícita.
+Interactive Server ejecuta los componentes en el servidor. Las pantallas administrativas consultan la identidad vigente con `/auth/me`, verifican el rol antes de renderizar y muestran solo las acciones autorizadas. El cliente adjunta el JWT desde la sesión protegida de la pestaña y la API comprueba nuevamente el acceso en cada operación.
 
 ## Reutilización UI
 Componentes implementados: `ScoreStrip`, `LeadStory`, `HeadlineList`, `MatchGroup`, `StandingsWidget`, más el resolvedor estático `AssetResolver` para escudos, competiciones, disciplinas y portadas. No codificar resultados ni reglas del campeonato dentro de componentes.

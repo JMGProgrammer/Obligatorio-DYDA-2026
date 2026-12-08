@@ -1,0 +1,7 @@
+<div class="ed-field"><label for="registro-nombre">Nombre</label><InputText id="registro-nombre" class="form-control" @bind-Value="Modelo.NombreMostrado" autocomplete="name" required /></div>
+<div class="ed-field"><label for="registro-correo">Correo</label><InputText id="registro-correo" class="form-control" type="email" @bind-Value="Modelo.Correo" autocomplete="username" required /></div>
+<div class="ed-field"><label for="registro-password">Contraseña (mínimo 12 caracteres)</label><InputText id="registro-password" class="form-control" type="password" @bind-Value="Modelo.Password" autocomplete="new-password" minlength="12" required /></div>
+
+@code {
+    [Parameter, EditorRequired] public UsuarioRegistroDTO Modelo { get; set; } = default!;
+}

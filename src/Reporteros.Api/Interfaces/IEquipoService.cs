@@ -8,5 +8,7 @@ namespace Reporteros.Api.Interfaces
         Task<IReadOnlyList<EquipoReadDTO>> ObtenerTodosAsync(CancellationToken cancellationToken = default);
         Task<EquipoPerfilDTO?> ObtenerPerfilAsync(long id, CancellationToken cancellationToken = default);
         Task<EquipoReadDTO> CrearAsync(EquipoCreateDTO dto, CancellationToken cancellationToken = default);
+        Task<EquipoReadDTO> ActualizarAsync(long id, EquipoCreateDTO dto, CancellationToken ct);
+        Task EliminarAsync(long id, CancellationToken ct);
     }
 }

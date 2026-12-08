@@ -24,20 +24,11 @@ namespace Reporteros.Api.Services
             if (temporada is null)
                 throw new KeyNotFoundException($"Temporada {temporadaId} no existe.");
 
-            int puntosVictoria, puntosEmpate, puntosDerrota;
-            var deporteId = temporada.Competicion.DeporteId;
-            if (deporteId == 2) // básquetbol
-            {
-                puntosVictoria = 2; puntosEmpate = 1; puntosDerrota = 0;
-            }
-            else if (deporteId == 3) // esports
-            {
-                puntosVictoria = 3; puntosEmpate = 0; puntosDerrota = 0;
-            }
-            else // fútbol (default)
-            {
-                puntosVictoria = 3; puntosEmpate = 1; puntosDerrota = 0;
-            }
+            if (temporada.Competicion.Formato is "copa" or "eliminacion" or "eliminación")
+                return [];
+
+            var deporte = temporada.Competicion.Deporte.Slug;
+            var (puntosVictoria, puntosEmpate, puntosDerrota) = ReglasClasificacion.Obtener(deporte, temporada.ReglasJson);
 
             var equipos = await _contexto.EquiposTemporada
                 .Where(et => et.TemporadaId == temporadaId)
@@ -46,7 +37,7 @@ namespace Reporteros.Api.Services
 
             var partidos = await _contexto.Partidos
                 .Where(p => p.TemporadaId == temporadaId
-                            && (p.Estado == "finalizado" || p.Estado == "publicado"))
+                            && (p.Estado == "finalizado" || p.Estado == "publicado" || p.Estado == "aprobado" || p.Estado == "corregido"))
                 .ToListAsync(cancellationToken);
 
             var stats = equipos.ToDictionary(e => e.Id, e => new StandingsReadDTO
@@ -57,7 +48,7 @@ namespace Reporteros.Api.Services
 
             foreach (var p in partidos)
             {
-                if (!p.PuntosLocal.HasValue || !p.PuntosVisitante.HasValue)
+                if (!ReglasPartido.EsOficialValido(p, deporte) || !p.PuntosLocal.HasValue || !p.PuntosVisitante.HasValue)
                     continue;
 
                 if (!stats.TryGetValue(p.EquipoLocalId, out var local) ||

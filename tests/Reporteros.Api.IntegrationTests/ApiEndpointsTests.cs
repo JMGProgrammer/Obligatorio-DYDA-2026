@@ -65,7 +65,7 @@ public class ApiEndpointsTests : IClassFixture<ReporterosWebApplicationFactory>
     [Fact]
     public async Task EquipoPerfil_SinHistorial_ReturnsEmptyCollections()
     {
-        var token = await LoginAndGetTokenAsync("test-editor@reporteros.uy", "Test1234!");
+        var token = await LoginAndGetTokenAsync("test-admin@reporteros.uy", "Test1234!");
         var slug = $"sin-historial-{Guid.NewGuid():N}";
         using var crear = new HttpRequestMessage(HttpMethod.Post, "/api/v1/equipos")
         {
@@ -146,7 +146,7 @@ public class ApiEndpointsTests : IClassFixture<ReporterosWebApplicationFactory>
         Assert.NotNull(partidos);
         var partido = partidos[0];
 
-        var token = await LoginAndGetTokenAsync("test-editor@reporteros.uy", "Test1234!");
+        var token = await LoginAndGetTokenAsync("test-revisor@reporteros.uy", "Test1234!");
 
         // Primera actualización con versión vigente -> 200 OK
         using var validRequest = new HttpRequestMessage(HttpMethod.Put, $"/api/v1/partidos/{partido.Id}/resultado")

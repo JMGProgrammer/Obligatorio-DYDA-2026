@@ -65,9 +65,11 @@ public class SimulationTests : IDisposable
             EquipoLocalId = 1,
             EquipoVisitanteId = 2,
             ProgramadoEn = inicioPartido,
-            Estado = "programado"
+            Estado = "programado",
+            FuenteId = opts.Value.FuenteSimulacionId
         };
-        _context.Partidos.Add(partido);
+        var editorial = new Partido { TemporadaId = 1, EquipoLocalId = 2, EquipoVisitanteId = 1, ProgramadoEn = inicioPartido, Estado = "programado" };
+        _context.Partidos.AddRange(partido, editorial);
         await _context.SaveChangesAsync();
 
         // Avanzar 1 hora: el partido debe estar en_juego
@@ -84,6 +86,7 @@ public class SimulationTests : IDisposable
         Assert.NotNull(p2.PuntosVisitante);
         Assert.True(tick2.PartidosFinalizados >= 1);
         Assert.True(tick2.NoticiasGeneradas >= 1);
+        Assert.Equal("programado", (await _context.Partidos.AsNoTracking().SingleAsync(p => p.Id == editorial.Id)).Estado);
 
         var cronica = await _context.Articulos
             .FirstOrDefaultAsync(a => a.Slug == $"cronica-penarol-nacional-{partido.Id}");

@@ -2,14 +2,13 @@
 
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
-@inject ReporterosApiClient Api
-@inject Reporteros.Web.Services.TokenStorage Tokens
-@inject Reporteros.Web.Services.SesionStorage Sesion
-@inject NavigationManager Nav
+@inherits PaginaAdministrativa
 
 <PageTitle>Control de Simulación — REPORTEROS</PageTitle>
 
 <div class="ed-container py-4">
+@if (AccesoConcedido)
+{
 <div class="ed-form-sheet">
 <header class="ed-form-header">
     <span class="ed-kicker">MESA EDITORIAL · MOTOR DE SIMULACIÓN</span>
@@ -17,11 +16,11 @@
     <p class="ed-form-sub">Controla el reloj oficial simulado, la velocidad de avance y la generación automática de fixtures y crónicas.</p>
 </header>
 
-@if (estado is null)
+@if (estado is null && error is null)
 {
     <SkeletonRows Rows="4" />
 }
-else
+else if (estado is not null)
 {
     <div class="ed-sim-grid mb-4">
         <div class="ed-sim-metric">
@@ -82,6 +81,8 @@ else
 @if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
 @if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
 </div>
+}
+else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@ErrorAcceso</p> }
 </div>
 
 @code {
@@ -96,21 +97,13 @@ else
 
     protected override async Task OnInitializedAsync()
     {
-        // Espera la sesión restaurada para evaluar el rol antes de continuar.
-        try { await Sesion.RestaurarAsync(); }
-        catch (JSException) { }
-
-        if (!Tokens.EstaAutenticado || Tokens.Rol != "admin")
-        {
-            Nav.NavigateTo("/login");
-            return;
-        }
-        await CargarAsync();
+        if (await AutorizarAsync("admin")) await CargarAsync();
     }
 
     private async Task CargarAsync()
     {
         estado = await Api.GetEstadoSimulacionAsync();
+        if (estado is null) error = "No se pudo consultar el estado de la simulación.";
         if (estado is not null)
         {
             velocidadSeleccionada = estado.VelocidadMultiplicador;

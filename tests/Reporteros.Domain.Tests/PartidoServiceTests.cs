@@ -92,6 +92,27 @@ public class PartidoServiceTests : IDisposable
             }));
     }
 
+    [Fact]
+    public async Task PublicarResultadoAsync_RechazaBO3Invalido_YConservaMarcador()
+    {
+        var partido = await _context.Partidos.AsNoTracking().SingleAsync(p => p.Id == 8);
+        var service = new PartidoService(_context);
+
+        await Assert.ThrowsAsync<ArgumentException>(() => service.PublicarResultadoAsync(partido.Id, 1, new PartidoResultadoDTO
+        {
+            Estado = "corregido",
+            Version = partido.Version,
+            PuntosLocal = 3,
+            PuntosVisitante = 1,
+            Motivo = "Prueba BO3"
+        }));
+
+        var guardado = await _context.Partidos.AsNoTracking().SingleAsync(p => p.Id == partido.Id);
+        Assert.Equal(partido.Version, guardado.Version);
+        Assert.Equal(partido.PuntosLocal, guardado.PuntosLocal);
+        Assert.Equal(partido.PuntosVisitante, guardado.PuntosVisitante);
+    }
+
     public void Dispose()
     {
         _context.Dispose();

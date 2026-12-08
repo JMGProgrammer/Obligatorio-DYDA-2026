@@ -30,7 +30,45 @@ namespace Reporteros.Api.Controllers
             return Ok(resultado);
         }
 
-        [Authorize(Roles = "admin,editor")]
+        [HttpGet("{id:long}")]
+        public async Task<ActionResult<TemporadaReadDTO>> Obtener(long id, CancellationToken ct)
+        {
+            var temporada = await _servicio.ObtenerAsync(id, ct);
+            return temporada is null ? NotFound() : Ok(temporada);
+        }
+
+        [HttpGet("{id:long}/equipos")]
+        public async Task<ActionResult<IReadOnlyList<EquipoReadDTO>>> Equipos(long id, CancellationToken ct) => Ok(await _servicio.ListarEquiposAsync(id, ct));
+
+        [Authorize(Roles = "admin")]
+        [HttpPut("{id:long}/equipos/{equipoId:long}")]
+        public async Task<IActionResult> Inscribir(long id, long equipoId, CancellationToken ct)
+        {
+            await _servicio.InscribirAsync(id, equipoId, ct);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "admin")]
+        [HttpDelete("{id:long}/equipos/{equipoId:long}")]
+        public async Task<IActionResult> Retirar(long id, long equipoId, CancellationToken ct)
+        {
+            await _servicio.RetirarAsync(id, equipoId, ct);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "admin")]
+        [HttpPut("{id:long}")]
+        public async Task<ActionResult<TemporadaReadDTO>> Actualizar(long id, TemporadaCreateDTO dto, CancellationToken ct) => Ok(await _servicio.ActualizarAsync(id, dto, ct));
+
+        [Authorize(Roles = "admin")]
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> Eliminar(long id, CancellationToken ct)
+        {
+            await _servicio.EliminarAsync(id, ct);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "admin")]
         [HttpPost]
         public async Task<ActionResult<TemporadaReadDTO>> Crear([FromBody] TemporadaCreateDTO dto, CancellationToken cancellationToken)
         {

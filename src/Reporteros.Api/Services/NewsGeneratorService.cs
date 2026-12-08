@@ -43,7 +43,7 @@ namespace Reporteros.Api.Services
                 .Include(p => p.Temporada)
                     .ThenInclude(t => t.Competicion)
                         .ThenInclude(c => c.Deporte)
-                .Where(p => p.Estado == "programado" &&
+                .Where(p => p.FuenteId == _options.FuenteSimulacionId && p.Estado == "programado" &&
                             p.ProgramadoEn > ahoraSimulado &&
                             p.ProgramadoEn <= ventanaPrevia)
                 .OrderBy(p => p.ProgramadoEn)
@@ -121,7 +121,7 @@ namespace Reporteros.Api.Services
             {
                 AutorUsuarioId = _options.AutorNoticiasUsuarioId,
                 Slug = slug,
-                Titulo = Truncar(AplicarTokens(plantilla.Titulo, tokens), 200),
+                Titulo = Truncar("Simulación: " + AplicarTokens(plantilla.Titulo, tokens), 200),
                 Resumen = Truncar(AplicarTokens(plantilla.Resumen, tokens), 500),
                 Cuerpo = AplicarTokens(plantilla.Cuerpo, tokens),
                 Estado = autoPublicar ? "publicado" : "borrador",
@@ -169,7 +169,7 @@ namespace Reporteros.Api.Services
             {
                 AutorUsuarioId = _options.AutorNoticiasUsuarioId,
                 Slug = slug,
-                Titulo = Truncar(AplicarTokens(plantilla.Titulo, tokens), 200),
+                Titulo = Truncar("Simulación: " + AplicarTokens(plantilla.Titulo, tokens), 200),
                 Resumen = Truncar(AplicarTokens(plantilla.Resumen, tokens), 500),
                 Cuerpo = AplicarTokens(plantilla.Cuerpo, tokens),
                 Estado = autoPublicar ? "publicado" : "borrador",

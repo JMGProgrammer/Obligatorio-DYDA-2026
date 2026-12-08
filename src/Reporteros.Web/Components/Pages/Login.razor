@@ -4,28 +4,27 @@
 @inject Reporteros.Web.Services.SesionStorage Sesion
 @inject NavigationManager Nav
 
-<PageTitle>Acceso de Redacción — REPORTEROS</PageTitle>
+<PageTitle>Iniciar sesión — REPORTEROS</PageTitle>
 
 <div class="ed-container py-5">
     <div class="ed-form-sheet">
         <header class="ed-form-header">
-            <span class="ed-kicker">MESA EDITORIAL</span>
-            <h1 class="ed-form-title">Acceso de Redacción</h1>
-            <p class="ed-form-sub">Ingreso reservado para editores y administradores de REPORTEROS.</p>
+            <h1 class="ed-form-title">Iniciar sesión</h1>
         </header>
 
         <EditForm Model="modelo" FormName="form" OnValidSubmit="Ingresar" class="ed-form">
             <DataAnnotationsValidator />
             <div class="ed-field">
                 <label for="login-correo">Correo electrónico</label>
-                <InputText id="login-correo" @bind-Value="modelo.Correo" class="form-control" placeholder="editor@reporteros.uy" />
+                <InputText id="login-correo" @bind-Value="modelo.Correo" type="email" autocomplete="username" class="form-control" required />
             </div>
             <div class="ed-field">
                 <label for="login-password">Contraseña</label>
-                <InputText id="login-password" @bind-Value="modelo.Password" type="password" class="form-control" />
+                <InputText id="login-password" @bind-Value="modelo.Password" type="password" autocomplete="current-password" class="form-control" required />
             </div>
             <div class="ed-form-actions">
-                <button type="submit" class="ed-btn">Ingresar a la mesa</button>
+                <button type="submit" class="ed-btn">Ingresar</button>
+                <a href="/registro" class="ed-btn-surface">Crear cuenta</a>
                 <a href="/" class="ed-btn-quiet">Volver a portada</a>
             </div>
         </EditForm>

@@ -126,8 +126,52 @@ public sealed class ReporterosApiClient(HttpClient httpClient, TokenStorage toke
     public Task<PartidoReadDTO> PublicarResultadoAsync(long id, PartidoResultadoDTO input, CancellationToken cancellationToken = default)
         => EscribirAsync<PartidoReadDTO>(HttpMethod.Put, $"api/v1/partidos/{id}/resultado", input, cancellationToken);
 
-    public Task<ArticuloReadDTO> PublicarArticuloAsync(long id, CancellationToken cancellationToken = default)
-        => EscribirAsync<ArticuloReadDTO>(HttpMethod.Post, $"api/v1/admin/articulos/{id}/publish", null, cancellationToken);
+    public async Task<UsuarioInfoDTO> GetCurrentUserAsync()
+    {
+        using var request = CrearSolicitud(HttpMethod.Get, "api/v1/auth/me");
+        using var response = await EnviarAsync(request, default);
+        return (await response.Content.ReadFromJsonAsync<UsuarioInfoDTO>())!;
+    }
+
+    public Task<UsuarioInfoDTO> RegistrarAsync(UsuarioRegistroDTO input) => EscribirAsync<UsuarioInfoDTO>(HttpMethod.Post, "api/v1/auth/registro", input, default);
+    public Task<List<UsuarioInfoDTO>> GetUsuariosAsync() => LeerListaAsync<UsuarioInfoDTO>("api/v1/admin/usuarios", default);
+    public Task<UsuarioInfoDTO> CrearUsuarioAsync(UsuarioRegistroDTO input) => EscribirAsync<UsuarioInfoDTO>(HttpMethod.Post, "api/v1/admin/usuarios", input, default);
+    public Task<UsuarioInfoDTO> ActualizarUsuarioAsync(long id, UsuarioActualizarDTO input) => EscribirAsync<UsuarioInfoDTO>(HttpMethod.Put, $"api/v1/admin/usuarios/{id}", input, default);
+    public Task<List<JuegoDTO>> GetJuegosAsync() => LeerListaAsync<JuegoDTO>("api/v1/admin/juegos", default);
+    public Task<List<FuenteDTO>> GetFuentesAsync() => LeerListaAsync<FuenteDTO>("api/v1/admin/fuentes", default);
+    public Task<List<EquipoReadDTO>> GetEquiposInscritosAsync(long id) => LeerListaAsync<EquipoReadDTO>($"api/v1/temporadas/{id}/equipos", default);
+    public Task<List<PartidoReadDTO>> GetPartidosMesaAsync(long id) => LeerListaAsync<PartidoReadDTO>($"api/v1/admin/partidos/por-temporada/{id}", default);
+    public Task<List<ArticuloReadDTO>> GetMesaAsync() => LeerListaAsync<ArticuloReadDTO>("api/v1/admin/articulos", default);
+    public Task<ArticuloReadDTO> EditarArticuloAsync(long id, ArticuloEditarDTO input) => EscribirAsync<ArticuloReadDTO>(HttpMethod.Put, $"api/v1/admin/articulos/{id}", input, default);
+    public Task<ArticuloReadDTO> EnviarArticuloAsync(long id, int version) => EscribirAsync<ArticuloReadDTO>(HttpMethod.Post, $"api/v1/admin/articulos/{id}/revision?version={version}", null, default);
+    public Task<ArticuloReadDTO> RevisarArticuloAsync(long id, int version, bool aprobar, string? motivo) => EscribirAsync<ArticuloReadDTO>(HttpMethod.Put, $"api/v1/admin/articulos/{id}/revision", new { version, aprobar, motivo }, default);
+    public Task<ArticuloReadDTO> PublicarArticuloAsync(long id, int version) => EscribirAsync<ArticuloReadDTO>(HttpMethod.Post, $"api/v1/admin/articulos/{id}/publish?version={version}", null, default);
+    public Task ArchivarArticuloAsync(long id, int version) => AccionAsync(HttpMethod.Delete, $"api/v1/admin/articulos/{id}?version={version}");
+    public Task<PartidoReadDTO> ReprogramarPartidoAsync(long id, PartidoCreateDTO input) => EscribirAsync<PartidoReadDTO>(HttpMethod.Put, $"api/v1/partidos/{id}", input, default);
+    public Task CancelarPartidoAsync(long id, int version) => AccionAsync(HttpMethod.Delete, $"api/v1/partidos/{id}?version={version}");
+
+    public Task<CompeticionReadDTO> GuardarCompeticionAsync(long id, CompeticionCreateDTO dto) => GuardarCatalogoAsync<CompeticionReadDTO>("competiciones", id, dto);
+    public Task<TemporadaReadDTO> GuardarTemporadaAsync(long id, TemporadaCreateDTO dto) => GuardarCatalogoAsync<TemporadaReadDTO>("temporadas", id, dto);
+    public Task<EquipoReadDTO> GuardarEquipoAsync(long id, EquipoCreateDTO dto) => GuardarCatalogoAsync<EquipoReadDTO>("equipos", id, dto);
+    public Task<JuegoDTO> GuardarJuegoAsync(long id, JuegoDTO dto) => GuardarCatalogoAsync<JuegoDTO>("admin/juegos", id, dto);
+    public Task<FuenteDTO> GuardarFuenteAsync(long id, FuenteDTO dto) => GuardarCatalogoAsync<FuenteDTO>("admin/fuentes", id, dto);
+    public Task EliminarCompeticionAsync(long id) => AccionAsync(HttpMethod.Delete, $"api/v1/competiciones/{id}");
+    public Task EliminarTemporadaAsync(long id) => AccionAsync(HttpMethod.Delete, $"api/v1/temporadas/{id}");
+    public Task EliminarEquipoAsync(long id) => AccionAsync(HttpMethod.Delete, $"api/v1/equipos/{id}");
+    public Task EliminarJuegoAsync(long id) => AccionAsync(HttpMethod.Delete, $"api/v1/admin/juegos/{id}");
+    public Task EliminarFuenteAsync(long id) => AccionAsync(HttpMethod.Delete, $"api/v1/admin/fuentes/{id}");
+    public Task InscribirEquipoAsync(long temporada, long equipo) => AccionAsync(HttpMethod.Put, $"api/v1/temporadas/{temporada}/equipos/{equipo}");
+    public Task RetirarEquipoAsync(long temporada, long equipo) => AccionAsync(HttpMethod.Delete, $"api/v1/temporadas/{temporada}/equipos/{equipo}");
+
+    private Task<T> GuardarCatalogoAsync<T>(string ruta, long id, object modelo) => id == 0
+        ? EscribirAsync<T>(HttpMethod.Post, $"api/v1/{ruta}", modelo, default)
+        : EscribirAsync<T>(HttpMethod.Put, $"api/v1/{ruta}/{id}", modelo, default);
+
+    private async Task AccionAsync(HttpMethod metodo, string ruta)
+    {
+        using var solicitud = CrearSolicitud(metodo, ruta);
+        using var respuesta = await EnviarAsync(solicitud, default);
+    }
 
     public async Task<EstadoSimulacionReadDTO?> GetEstadoSimulacionAsync(CancellationToken cancellationToken = default)
     {
@@ -164,22 +208,25 @@ public sealed class ReporterosApiClient(HttpClient httpClient, TokenStorage toke
     private async Task<List<T>> LeerListaAsync<T>(string url, CancellationToken cancellationToken)
     {
         using var solicitud = CrearSolicitud(HttpMethod.Get, url);
-        using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
-        respuesta.EnsureSuccessStatusCode();
+        using var respuesta = await EnviarAsync(solicitud, cancellationToken);
         return await respuesta.Content.ReadFromJsonAsync<List<T>>(cancellationToken) ?? new List<T>();
     }
 
     private async Task<T> EscribirAsync<T>(HttpMethod metodo, string url, object? cuerpo, CancellationToken cancellationToken)
     {
         using var solicitud = CrearSolicitud(metodo, url, cuerpo);
-        using var respuesta = await _http.SendAsync(solicitud, cancellationToken);
-        if (!respuesta.IsSuccessStatusCode)
-        {
-            var detalle = await respuesta.Content.ReadAsStringAsync(cancellationToken);
-            throw new ApiException(respuesta.StatusCode, detalle);
-        }
+        using var respuesta = await EnviarAsync(solicitud, cancellationToken);
         return await respuesta.Content.ReadFromJsonAsync<T>(cancellationToken)
                ?? throw new InvalidOperationException("La API respondió sin datos.");
+    }
+
+    private async Task<HttpResponseMessage> EnviarAsync(HttpRequestMessage solicitud, CancellationToken cancellationToken)
+    {
+        var respuesta = await _http.SendAsync(solicitud, cancellationToken);
+        if (respuesta.IsSuccessStatusCode)
+            return respuesta;
+        using (respuesta)
+            throw new ApiException(respuesta.StatusCode, await respuesta.Content.ReadAsStringAsync(cancellationToken));
     }
 }
 

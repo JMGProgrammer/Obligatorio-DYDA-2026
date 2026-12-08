@@ -1,0 +1,53 @@
+@{
+    var hora = MatchDisplay.UruguayTime(Match.ProgramadoEn);
+    var localGana = MatchDisplay.IsFinal(Match) && Match.PuntosLocal > Match.PuntosVisitante;
+    var visitaGana = MatchDisplay.IsFinal(Match) && Match.PuntosVisitante > Match.PuntosLocal;
+}
+<article class="rp-match-preview">
+    <header class="rp-match-preview-header">
+        <img src="@AssetResolver.ResolveCompetitionLogo(Match.CompeticionNombre)" alt="" width="26" height="26" />
+        <div><strong>@Match.CompeticionNombre</strong><span>@Match.DeporteNombre</span></div>
+        <span class="rp-state @MatchDisplay.StateClass(Match.Estado)">@MatchDisplay.StateLabel(Match.Estado)</span>
+    </header>
+    <div class="rp-scoreboard">
+        @Team(Match.EquipoLocalId, Match.EquipoLocalNombre, localGana)
+        <div class="rp-scoreboard-center">
+            @if (Match.PuntosLocal.HasValue && Match.PuntosVisitante.HasValue)
+            {
+                <div class="rp-score"><span class="@(localGana ? "is-winner" : null)">@Match.PuntosLocal</span><span>–</span><span class="@(visitaGana ? "is-winner" : null)">@Match.PuntosVisitante</span></div>
+            }
+            else
+            {
+                <div class="rp-score">@hora.ToString("HH:mm")</div>
+            }
+            <time datetime="@hora.ToString("yyyy-MM-dd'T'HH:mm:ss-03:00")">@hora.ToString("dd/MM/yyyy · HH:mm") UY</time>
+        </div>
+        @Team(Match.EquipoVisitanteId, Match.EquipoVisitanteNombre, visitaGana)
+    </div>
+    <dl class="rp-match-facts">
+        <div><dt>Fuente</dt><dd>@(string.IsNullOrWhiteSpace(Match.FuenteTitulo) ? "Sin fuente registrada" : Match.FuenteTitulo)</dd></div>
+        @if (Match.MejorDe is > 1)
+        {
+            <div><dt>Serie</dt><dd>Al mejor de @Match.MejorDe</dd></div>
+        }
+        @if (ShowDetails)
+        {
+            <div><dt>Versión</dt><dd>@Match.Version</dd></div>
+            <div><dt>Última actualización</dt><dd>@MatchDisplay.UruguayTime(Match.ActualizadoEn).ToString("dd/MM/yyyy HH:mm") UY</dd></div>
+        }
+    </dl>
+    @if (!ShowDetails)
+    {
+        <a class="rp-preview-link" href="/partidos/@Match.Id">Ficha del encuentro <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+    }
+</article>
+
+@code {
+    [Parameter, EditorRequired] public PartidoReadDTO Match { get; set; } = default!;
+    [Parameter] public bool ShowDetails { get; set; }
+
+    private RenderFragment Team(long id, string team, bool winner) => @<a href="/equipos/@id" class="rp-scoreboard-team @(winner ? "is-winner" : null)">
+        <img src="@AssetResolver.ResolveTeamLogo(team, Match.DeporteNombre)" alt="" width="52" height="52" />
+        <strong>@team</strong>
+    </a>;
+}

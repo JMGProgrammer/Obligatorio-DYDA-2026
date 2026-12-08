@@ -1,0 +1,27 @@
+<section class="rp-panel" aria-label="Próximos encuentros">
+    <div class="rp-panel-heading"><h2>En agenda</h2><a href="/?vista=agenda">Ver agenda <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+    @if (Matches.Count == 0)
+    {
+        <p class="rp-empty">Sin próximos encuentros para esta selección.</p>
+    }
+    else
+    {
+        <ul class="rp-upcoming-list">
+            @foreach (var p in Matches)
+            {
+                var hora = MatchDisplay.UruguayTime(p.ProgramadoEn);
+                <li><a href="/partidos/@p.Id">
+                    <span class="rp-upcoming-crests" aria-hidden="true">
+                        <img src="@AssetResolver.ResolveTeamLogo(p.EquipoLocalNombre, p.DeporteNombre)" alt="" width="20" height="20" loading="lazy" />
+                        <img src="@AssetResolver.ResolveTeamLogo(p.EquipoVisitanteNombre, p.DeporteNombre)" alt="" width="20" height="20" loading="lazy" />
+                    </span>
+                    <span><strong>@p.EquipoLocalNombre – @p.EquipoVisitanteNombre</strong><small>@hora.ToString("dd/MM · HH:mm") · @p.CompeticionNombre</small></span>
+                </a></li>
+            }
+        </ul>
+    }
+</section>
+
+@code {
+    [Parameter] public IReadOnlyList<PartidoReadDTO> Matches { get; set; } = [];
+}

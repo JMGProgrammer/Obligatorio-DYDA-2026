@@ -150,7 +150,7 @@ public class StandingsServiceTests : IDisposable
 
     private async Task SeedFutbolDatasetAsync()
     {
-        _context.Deportes.Add(new Deporte { Id = 1, Slug = "futbol-test", Nombre = "Fútbol Test", Tipo = "tradicional" });
+        _context.Deportes.Add(new Deporte { Id = 1, Slug = "futbol", Nombre = "Fútbol Test", Tipo = "tradicional" });
         _context.Competiciones.Add(new Competicion { Id = 1000, DeporteId = 1, Nombre = "Competicion Test", Ambito = "nacional", Formato = "liga" });
         _context.Temporadas.Add(new Temporada { Id = 1000, CompeticionId = 1000, Etiqueta = "2026", Inicio = DateTime.UtcNow, Fin = DateTime.UtcNow.AddDays(90), Estado = "en_curso" });
         _context.Equipos.AddRange(
@@ -173,7 +173,7 @@ public class StandingsServiceTests : IDisposable
 
     private async Task SeedBasquetbolDatasetAsync()
     {
-        _context.Deportes.Add(new Deporte { Id = 2, Slug = "basquetbol-test", Nombre = "Básquetbol Test", Tipo = "tradicional" });
+        _context.Deportes.Add(new Deporte { Id = 2, Slug = "basquetbol", Nombre = "Básquetbol Test", Tipo = "tradicional" });
         _context.Competiciones.Add(new Competicion { Id = 1001, DeporteId = 2, Nombre = "Competicion Basquet", Ambito = "nacional", Formato = "liga" });
         _context.Temporadas.Add(new Temporada { Id = 1001, CompeticionId = 1001, Etiqueta = "2026", Inicio = DateTime.UtcNow, Fin = DateTime.UtcNow.AddDays(90), Estado = "en_curso" });
         _context.Equipos.AddRange(
@@ -193,7 +193,7 @@ public class StandingsServiceTests : IDisposable
 
     private async Task SeedEsportsDatasetAsync()
     {
-        _context.Deportes.Add(new Deporte { Id = 3, Slug = "esports-test", Nombre = "Esports Test", Tipo = "esports" });
+        _context.Deportes.Add(new Deporte { Id = 3, Slug = "esports", Nombre = "Esports Test", Tipo = "esports" });
         _context.Competiciones.Add(new Competicion { Id = 1002, DeporteId = 3, Nombre = "Competicion Esports", Ambito = "nacional", Formato = "liga" });
         _context.Temporadas.Add(new Temporada { Id = 1002, CompeticionId = 1002, Etiqueta = "2026", Inicio = DateTime.UtcNow, Fin = DateTime.UtcNow.AddDays(90), Estado = "en_curso" });
         _context.Equipos.AddRange(

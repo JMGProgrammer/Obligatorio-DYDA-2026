@@ -14,5 +14,11 @@ namespace Reporteros.Web.DTOs
 
         [Required(ErrorMessage = "El cuerpo de la nota es obligatorio.")]
         public string Cuerpo { get; set; } = string.Empty;
+        public List<long> DeporteIds { get; set; } = [];
+    }
+
+    public class ArticuloEditarDTO : ArticuloCreateDTO
+    {
+        public int Version { get; set; }
     }
 }

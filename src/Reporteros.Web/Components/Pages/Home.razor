@@ -1,257 +1,144 @@
 @page "/"
-@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@rendermode InteractiveServer
 @inject ReporterosApiClient Api
-@inject Reporteros.Web.Services.TokenStorage Tokens
-@inject Reporteros.Web.Services.SesionStorage Sesion
+@inject TokenStorage Tokens
+@inject SesionStorage Sesion
 
-<PageTitle>REPORTEROS — Periodismo y resultados del deporte uruguayo</PageTitle>
+<PageTitle>Reporteros Uruguay · Resultados, agenda y crónicas</PageTitle>
 
-@if (cargando)
-{
-    <div class="ed-skeleton-page" role="status" aria-label="Cargando edición">
-        <div class="ed-skel-strip" aria-hidden="true">
-            <div class="ed-skel-group">
-                <div class="ed-skeleton ed-skel-line ed-skel-w-50 ed-skel-kicker"></div>
-                <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
-            </div>
-            <div class="ed-skel-group">
-                <div class="ed-skeleton ed-skel-line ed-skel-w-50 ed-skel-kicker"></div>
-                <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
-            </div>
-            <div class="ed-skel-group">
-                <div class="ed-skeleton ed-skel-line ed-skel-w-50 ed-skel-kicker"></div>
-                <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
-            </div>
+<div class="ed-container rp-page">
+    <header class="rp-page-heading">
+        <div>
+            <h1>@(Vista switch { "favoritos" => "Partidos favoritos", "agenda" => "Agenda deportiva", _ => DeporteActual ?? "Deporte uruguayo" })</h1>
+            <p>@(Vista == "favoritos" ? "Encuentros guardados en este navegador" : "Resultados, agenda y crónicas")</p>
         </div>
+        <time class="rp-page-date" datetime="@Hoy.ToString("yyyy-MM-dd")"><i class="bi bi-calendar3" aria-hidden="true"></i> @Hoy.ToString("dd MMM yyyy", CulturaUy) · UY</time>
+    </header>
 
-        <div class="ed-container">
-            <div class="ed-frontpage-top">
-                <div class="ed-frontpage-lead">
-                    <div class="ed-skel-group" aria-hidden="true">
-                        <div class="ed-skeleton ed-skel-media"></div>
-                        <div class="ed-skeleton ed-skel-line-lg ed-skel-w-75"></div>
-                        <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
-                        <div class="ed-skeleton ed-skel-line ed-skel-w-50"></div>
-                    </div>
-                </div>
-                <aside class="ed-skel-headlines" aria-hidden="true">
-                    <div class="ed-skeleton ed-skel-line ed-skel-w-50"></div>
-                    <div class="ed-skel-group">
-                        <div class="ed-skeleton ed-skel-line"></div>
-                        <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
-                    </div>
-                    <div class="ed-skel-group">
-                        <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
-                        <div class="ed-skeleton ed-skel-line ed-skel-w-50"></div>
-                    </div>
-                    <div class="ed-skel-group">
-                        <div class="ed-skeleton ed-skel-line"></div>
-                        <div class="ed-skeleton ed-skel-line ed-skel-w-75"></div>
-                    </div>
-                </aside>
-            </div>
-
-            <div class="ed-frontpage-sports">
-                <div class="ed-sports-main">
-                    <SkeletonRows Rows="5" />
-                </div>
-                <aside class="ed-sports-sidebar">
-                    <SkeletonRows Rows="6" />
-                </aside>
-            </div>
+    @if (cargando)
+    {
+        <div class="rp-board" role="status" aria-label="Cargando portada">
+            <div class="rp-panel"><SkeletonRows Rows="8" /></div>
+            <div class="rp-panel"><SkeletonDetail /></div>
+            <div class="rp-panel rp-rail"><SkeletonRows Rows="4" /></div>
         </div>
-    </div>
-}
-else if (error is not null)
-{
-    <div class="ed-container py-4">
-        <div class="ed-alert-error">
-            <div>
-                <strong>No se pudo recuperar la edición actual.</strong>
-                <div class="small mt-1">@error</div>
-            </div>
-            <button type="button" class="ed-btn" @onclick="CargarDatosAsync">Reintentar</button>
+    }
+    else if (error is not null)
+    {
+        <div class="ed-alert-error" role="alert">
+            <span>No se pudo cargar la portada. @error</span>
+            <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
         </div>
-    </div>
-}
-else
-{
-    <!-- 1. Franja horizontal de marcadores deportivos -->
-    <ScoreStrip Matches="partidosFiltrados"
-                Sports="deportes"
-                SelectedSport="@deporteActivo"
-                OnSelectSport="CambiarDeporte" />
-
-    <div class="ed-container">
-        <!-- 2. Apertura Editorial: Noticia protagonista + Secundarias con jerarquía diferenciada -->
-        <section class="ed-frontpage-top" aria-label="Cobertura editorial principal">
-            <div class="ed-frontpage-lead">
-                <LeadStory Article="NoticiaPrincipal" />
-            </div>
-
-            <aside class="ed-frontpage-secondary" aria-label="Otras noticias de la jornada">
-                <div class="ed-section-head">
-                    <h2 class="ed-section-title">EN PORTADA</h2>
-                    <a href="/noticias" class="ed-section-link">Archivo →</a>
+    }
+    else
+    {
+        var encuentros = PartidosDelDeporte.ToList();
+        var principal = articulos.FirstOrDefault(a => !Portada(a).EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) ?? articulos.FirstOrDefault();
+        var destacado = encuentros.FirstOrDefault(p => p.Id == seleccionadoId)
+            ?? (Vista == "agenda" ? encuentros.Where(p => p.Estado == "programado").MinBy(p => p.ProgramadoEn) : null)
+            ?? encuentros.FirstOrDefault(p => p.Estado == "en_juego")
+            ?? encuentros.FirstOrDefault();
+        <div class="rp-board">
+            <section class="rp-panel rp-results" aria-labelledby="rp-results-title">
+                <div class="rp-panel-heading rp-results-heading">
+                    <h2 id="rp-results-title">Resultados</h2>
+                    <a href="/partidos">Centro de partidos <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                 </div>
-                <HeadlineList Articles="NoticiasSecundarias" ShowThumbnailOnFirst="true" />
-            </aside>
-        </section>
+                <MatchBrowser @key="(Deporte, Vista)" Matches="encuentros" SelectedId="destacado?.Id" InitialView="@Vista" OnSelect="SeleccionarAsync" />
+            </section>
 
-        <!-- 3. Bloque de Competición: Resultados agrupados por torneo + Clasificación y Torneos -->
-        <section class="ed-frontpage-sports" aria-label="Resultados, agenda y posiciones">
-            <div class="ed-sports-main">
-                <div class="ed-section-head ed-section-head-major">
-                    <div>
-                        <h2 class="ed-section-title">RESULTADOS Y AGENDA @(deporteActivo is not null ? $"· {deporteActivo.ToUpperInvariant()}" : "")</h2>
+            <MatchCenter @ref="centro" Match="destacado" SelectedByUser="@(destacado is not null && destacado.Id == seleccionadoId)">
+                <section class="rp-panel rp-editorial" aria-labelledby="rp-editorial-heading">
+                    <div class="rp-panel-heading">
+                        <h2 id="rp-editorial-heading">Crónicas</h2>
+                        <a href="/noticias">Ver crónicas <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                     </div>
-                    <div class="ed-inline-filters" role="group" aria-label="Filtrar por disciplina">
-                        <button type="button"
-                                class="ed-filter-btn @(deporteActivo is null ? "is-active" : "")"
-                                @onclick="() => CambiarDeporte(null)">
-                            Todas
-                        </button>
-                        @if (deportes is not null)
+                    @if (principal is not null)
+                    {
+                        <article class="rp-editorial-lead">
+                            <figure class="rp-editorial-picture">
+                                <img src="@Portada(principal)" alt="" width="560" height="240" />
+                                @if (!Portada(principal).EndsWith(".svg", StringComparison.OrdinalIgnoreCase))
+                                {
+                                    <figcaption>Imagen de archivo</figcaption>
+                                }
+                            </figure>
+                            <div class="rp-editorial-copy">
+                                <h3><a href="/noticias/@principal.Slug">@principal.Titulo</a></h3>
+                                <p>@principal.Resumen</p>
+                                <div class="rp-byline">@principal.AutorNombre @if (principal.PublicadoEn is { } fecha) { <time datetime="@fecha.ToString("yyyy-MM-dd")">@fecha.ToString("dd/MM/yyyy")</time> }</div>
+                            </div>
+                        </article>
+                    }
+                    <HeadlineList Articles="articulos.Where(a => a.Id != principal?.Id).Take(3).ToList()" ShowThumbnailOnFirst="false" />
+                </section>
+            </MatchCenter>
+
+            <aside class="rp-rail" aria-label="Agenda, publicidad y torneos">
+                <UpcomingMatches Matches="@(encuentros.Where(p => p.Estado == "programado").OrderBy(p => p.ProgramadoEn).Take(3).ToList())" />
+                <AdSlot />
+                <section class="rp-panel" aria-labelledby="rp-tournaments-title">
+                    <div class="rp-panel-heading"><h2 id="rp-tournaments-title">Competiciones</h2><a href="/competiciones">Explorar <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+                    <ul class="rp-upcoming-list">
+                        @foreach (var c in competiciones.Where(c => Deporte is null || AssetResolver.Slugify(c.DeporteNombre) == Deporte).Take(6))
                         {
-                            @foreach (var d in deportes)
-                            {
-                                <button type="button"
-                                        class="ed-filter-btn @(string.Equals(deporteActivo, d.Nombre, StringComparison.OrdinalIgnoreCase) ? "is-active" : "")"
-                                        @onclick="() => CambiarDeporte(d.Nombre)">
-                                    @d.Nombre
-                                </button>
-                            }
+                            <li><a href="/competiciones/@c.Id">
+                                <img src="@AssetResolver.ResolveCompetitionLogo(c.Nombre)" alt="" width="24" height="24" loading="lazy" />
+                                <span><strong>@c.Nombre</strong><small>@c.DeporteNombre · @c.Formato</small></span>
+                            </a></li>
                         }
-                    </div>
-                </div>
-
-                <MatchGroup Matches="partidosFiltrados" />
-            </div>
-
-            <aside class="ed-sports-sidebar">
-                <div class="ed-sidebar-block">
-                    <div class="ed-section-head">
-                        <h2 class="ed-section-title">CLASIFICACIÓN</h2>
-                        <a href="/clasificacion" class="ed-section-link">Tabla completa →</a>
-                    </div>
-                    <StandingsWidget Standings="standingsPortada" Compact="true" MaxRows="6" SportName="@deporteActivo" />
-                </div>
-
-                <div class="ed-sidebar-block">
-                    <div class="ed-section-head">
-                        <h2 class="ed-section-title">COMPETICIONES</h2>
-                        <a href="/competiciones" class="ed-section-link">Ver todas →</a>
-                    </div>
-                    @if (competicionesFiltradas.Count == 0)
-                    {
-                        <p class="ed-muted-note">Sin competiciones para este filtro.</p>
-                    }
-                    else
-                    {
-                        <ul class="ed-comp-index">
-                            @foreach (var c in competicionesFiltradas)
-                            {
-                                <li class="ed-comp-index-item">
-                                    <a href="/competiciones/@c.Id" class="ed-comp-index-link">
-                                        <span class="ed-comp-index-name">@c.Nombre</span>
-                                        <span class="ed-comp-index-meta">
-                                            @c.DeporteNombre · @c.Formato @(string.IsNullOrWhiteSpace(c.JuegoNombre) ? "" : $"· {c.JuegoNombre}")
-                                        </span>
-                                    </a>
-                                </li>
-                            }
-                        </ul>
-                    }
-                </div>
+                    </ul>
+                </section>
             </aside>
-        </section>
-    </div>
-}
+        </div>
+        <AdSlot Placement="rp-ad-banner" />
+    }
+</div>
 
 @code {
-    private List<DeporteReadDTO>? deportes;
-    private List<CompeticionReadDTO>? competiciones;
-    private List<TemporadaReadDTO> temporadas = new();
-    private List<PartidoReadDTO> todosLosPartidos = new();
-    private List<ArticuloReadDTO>? articulos;
-    private List<StandingsReadDTO>? standingsPortada;
-    private string? deporteActivo;
+    [SupplyParameterFromQuery(Name = "deporte")] public string? Deporte { get; set; }
+    [SupplyParameterFromQuery(Name = "vista")] public string? Vista { get; set; }
+
+    private static readonly System.Globalization.CultureInfo CulturaUy = new("es-UY");
+    private static DateTime Hoy => MatchDisplay.UruguayTime(DateTime.UtcNow).Date;
+    private IReadOnlyList<DeporteReadDTO> deportes = [];
+    private IReadOnlyList<CompeticionReadDTO> competiciones = [];
+    private IReadOnlyList<PartidoReadDTO> partidos = [];
+    private IReadOnlyList<ArticuloReadDTO> articulos = [];
+    private MatchCenter? centro;
+    private long? seleccionadoId;
     private bool cargando = true;
     private string? error;
 
-    private ArticuloReadDTO? NoticiaPrincipal => articulos?.FirstOrDefault();
+    private string? DeporteActual => deportes.FirstOrDefault(d => d.Slug == Deporte)?.Nombre;
+    private IEnumerable<PartidoReadDTO> PartidosDelDeporte => DeporteActual is { } nombre ? partidos.Where(p => p.DeporteNombre == nombre) : partidos;
+    private static string Portada(ArticuloReadDTO a) => AssetResolver.ResolveArticleCover(a.Slug, a.Titulo, a.Resumen);
 
-    private IReadOnlyList<ArticuloReadDTO> NoticiasSecundarias =>
-        articulos is null || articulos.Count <= 1
-            ? Array.Empty<ArticuloReadDTO>()
-            : articulos.Skip(1).Take(4).ToList();
+    protected override Task OnInitializedAsync() => RendererInfo.IsInteractive ? CargarAsync() : Task.CompletedTask;
 
-    private IReadOnlyList<PartidoReadDTO> partidosFiltrados =>
-        string.IsNullOrWhiteSpace(deporteActivo)
-            ? todosLosPartidos
-            : todosLosPartidos.Where(p => string.Equals(p.DeporteNombre, deporteActivo, StringComparison.OrdinalIgnoreCase)).ToList();
-
-    private IReadOnlyList<CompeticionReadDTO> competicionesFiltradas =>
-        competiciones is null
-            ? Array.Empty<CompeticionReadDTO>()
-            : string.IsNullOrWhiteSpace(deporteActivo)
-                ? competiciones
-                : competiciones.Where(c => string.Equals(c.DeporteNombre, deporteActivo, StringComparison.OrdinalIgnoreCase)).ToList();
-
-    protected override async Task OnInitializedAsync()
-    {
-        if (RendererInfo.IsInteractive)
-            await CargarDatosAsync();
-    }
-
-    private async Task CargarDatosAsync()
+    private async Task CargarAsync()
     {
         cargando = true;
         error = null;
         try
         {
-            try
-            {
-                // Espera la sesión restaurada para que el rol de admin se evalúe correctamente.
-                await Sesion.RestaurarAsync();
-            }
-            catch (JSException)
-            {
-                // Sin sessionStorage disponible, la sesión queda solo en memoria.
-            }
+            try { await Sesion.RestaurarAsync(); } catch (JSException) { }
 
-            deportes = await Api.GetDeportesAsync();
-            competiciones = await Api.GetCompeticionesAsync();
-            articulos = await Api.GetArticulosAsync();
-            var todasTemporadas = await Api.GetTemporadasAsync();
-            temporadas = Tokens.EstaAutenticado && Tokens.Rol == "admin"
-                ? todasTemporadas
-                : todasTemporadas.Where(t => !string.Equals(t.Estado, "finalizada", StringComparison.OrdinalIgnoreCase)).ToList();
-            if (temporadas.Count > 0)
-                standingsPortada = await Api.GetStandingsAsync(temporadas.First().Id);
+            var deportesTask = Api.GetDeportesAsync();
+            var competicionesTask = Api.GetCompeticionesAsync();
+            var articulosTask = Api.GetArticulosAsync();
+            var temporadasTask = Api.GetTemporadasAsync();
+            await Task.WhenAll(deportesTask, competicionesTask, articulosTask, temporadasTask);
+            deportes = await deportesTask;
+            competiciones = await competicionesTask;
+            articulos = (await articulosTask).OrderByDescending(a => a.PublicadoEn ?? a.ActualizadoEn).ToList();
 
-            var acumulados = new List<PartidoReadDTO>();
-            foreach (var temp in temporadas)
-            {
-                try
-                {
-                    var lista = await Api.GetPartidosPorTemporadaAsync(temp.Id);
-                    if (lista.Count > 0)
-                    {
-                        acumulados.AddRange(lista);
-                    }
-                }
-                catch
-                {
-                    // Ignorar temporadas sin registros
-                }
-            }
-
-            todosLosPartidos = acumulados
-                .GroupBy(p => p.Id)
-                .Select(g => g.First())
-                .OrderByDescending(p => p.ProgramadoEn)
-                .ToList();
+            var temporadas = (await temporadasTask).Where(t => (Tokens.EstaAutenticado && Tokens.Rol == "admin") || t.Estado != "finalizada");
+            var ahora = DateTime.UtcNow;
+            partidos = (await Task.WhenAll(temporadas.Select(t => Api.GetPartidosPorTemporadaAsync(t.Id))))
+                .SelectMany(lista => lista).DistinctBy(p => p.Id)
+                .OrderByDescending(p => p.Estado == "en_juego")
+                .ThenBy(p => (p.ProgramadoEn - ahora).Duration()).ToList();
         }
         catch (Exception ex)
         {
@@ -263,8 +150,10 @@ else
         }
     }
 
-    private void CambiarDeporte(string? deporte)
+    private async Task SeleccionarAsync(PartidoReadDTO partido)
     {
-        deporteActivo = deporte;
+        seleccionadoId = partido.Id;
+        if (centro is not null)
+            await centro.FocusAsync();
     }
 }

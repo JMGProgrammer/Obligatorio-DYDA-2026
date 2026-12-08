@@ -3,10 +3,14 @@
 
 <PageTitle>@(partido is not null ? $"{partido.EquipoLocalNombre} vs {partido.EquipoVisitanteNombre}" : "Ficha del encuentro") — REPORTEROS</PageTitle>
 
-<div class="ed-container py-4">
-    <nav class="ed-breadcrumb" aria-label="Migas de pan">
-        <a href="/partidos@(partido is not null ? $"?temporadaId={partido.TemporadaId}" : "")" class="ed-btn-surface ed-btn-sm">← Resultados y Agenda</a>
-    </nav>
+<div class="ed-container rp-page">
+    <header class="rp-page-heading">
+        <div>
+            <h1>@(partido is null ? "Ficha del encuentro" : $"{partido.EquipoLocalNombre} – {partido.EquipoVisitanteNombre}")</h1>
+            @if (partido is not null) { <p>@partido.CompeticionNombre</p> }
+        </div>
+        <a href="/partidos@(partido is not null ? $"?temporadaId={partido.TemporadaId}" : "")" class="ed-btn-surface">← Resultados y agenda</a>
+    </header>
 
     @if (cargando)
     {
@@ -14,93 +18,21 @@
     }
     else if (error is not null)
     {
-        <div class="ed-alert-error">Error: @error</div>
+        <div class="ed-alert-error" role="alert">Error: @error</div>
     }
     else if (partido is not null)
     {
-        var localGana = partido.PuntosLocal.HasValue && partido.PuntosVisitante.HasValue && partido.PuntosLocal > partido.PuntosVisitante;
-        var visitaGana = partido.PuntosLocal.HasValue && partido.PuntosVisitante.HasValue && partido.PuntosVisitante > partido.PuntosLocal;
-
-        <section class="ed-match-sheet" aria-label="Marcador oficial del encuentro">
-            <header class="ed-sheet-header">
-                <div class="ed-sheet-comp">
-                    <span class="ed-kicker">@partido.DeporteNombre</span>
-                    <span class="ed-kicker-sep">/</span>
-                    <span>@partido.CompeticionNombre · Temporada #@partido.TemporadaId</span>
-                </div>
-                <span class="ed-sheet-status @StateClass(partido.Estado)">@TextoEstado(partido.Estado)</span>
-            </header>
-
-            <div class="ed-sheet-scoreboard">
-                <a href="/equipos/@partido.EquipoLocalId" class="ed-sheet-competitor is-home @(localGana ? "is-winner" : "")">
-                    <img src="@AssetResolver.ResolveTeamLogo(partido.EquipoLocalNombre, partido.DeporteNombre)"
-                         alt="@partido.EquipoLocalNombre"
-                         class="ed-sheet-crest" />
-                    <span class="ed-sheet-condition">LOCAL</span>
-                    <h1 class="ed-sheet-team">@partido.EquipoLocalNombre</h1>
-                </a>
-
-                <div class="ed-sheet-center">
-                    @if (partido.PuntosLocal.HasValue)
-                    {
-                        <div class="ed-sheet-Result">
-                            <span class="@(localGana ? "is-winner" : "")">@partido.PuntosLocal</span>
-                            <span class="ed-sheet-sep">–</span>
-                            <span class="@(visitaGana ? "is-winner" : "")">@partido.PuntosVisitante</span>
-                        </div>
-                    }
-                    else
-                    {
-                        <div class="ed-sheet-Result is-pending">
-                            <span>@partido.ProgramadoEn.ToString("HH:mm")</span>
-                        </div>
-                    }
-                    <div class="ed-sheet-datetime">@partido.ProgramadoEn.ToString("dd/MM/yyyy · HH:mm") (UY)</div>
-                </div>
-
-                <a href="/equipos/@partido.EquipoVisitanteId" class="ed-sheet-competitor is-away @(visitaGana ? "is-winner" : "")">
-                    <img src="@AssetResolver.ResolveTeamLogo(partido.EquipoVisitanteNombre, partido.DeporteNombre)"
-                         alt="@partido.EquipoVisitanteNombre"
-                         class="ed-sheet-crest" />
-                    <span class="ed-sheet-condition">VISITANTE</span>
-                    <h1 class="ed-sheet-team">@partido.EquipoVisitanteNombre</h1>
-                </a>
-            </div>
-
-            <dl class="ed-sheet-facts">
-                <div class="ed-fact">
-                    <dt>Verificación</dt>
-                    <dd>@(partido.PuntosLocal.HasValue ? $"Confirmado (Versión {partido.Version})" : "Resultado pendiente de confirmación")</dd>
-                </div>
-                @if (partido.MejorDe.HasValue && partido.MejorDe.Value > 1)
-                {
-                    <div class="ed-fact">
-                        <dt>Formato de serie</dt>
-                        <dd>Al mejor de @partido.MejorDe.Value (BO@(partido.MejorDe.Value))</dd>
-                    </div>
-                }
-                <div class="ed-fact">
-                    <dt>Fuente registrada</dt>
-                    <dd>@(string.IsNullOrWhiteSpace(partido.FuenteTitulo) ? "Mesa editorial REPORTEROS" : partido.FuenteTitulo)</dd>
-                </div>
-                <div class="ed-fact">
-                    <dt>Última actualización</dt>
-                    <dd>@partido.ActualizadoEn.ToString("dd/MM/yyyy HH:mm") UY</dd>
-                </div>
-            </dl>
+        <section class="rp-panel rp-full-match" aria-label="Marcador y datos del encuentro">
+            <MatchPreview Match="partido" ShowDetails="true" />
         </section>
-
-        <div class="ed-sheet-actions">
+        <div class="ed-sheet-actions rp-full-match">
             <a href="/clasificacion?temporadaId=@partido.TemporadaId" class="ed-btn">Consultar tabla de posiciones</a>
-            <a href="/partidos?temporadaId=@partido.TemporadaId" class="ed-btn-surface">Ver otros encuentros de la jornada</a>
+            <a href="/partidos?temporadaId=@partido.TemporadaId" class="ed-btn-surface">Ver otros encuentros de la temporada</a>
         </div>
     }
     else
     {
-        <div class="ed-empty-block">
-            <p class="ed-empty-heading">Encuentro no encontrado.</p>
-            <p class="ed-empty-copy"><a href="/partidos">Volver al listado de resultados</a></p>
-        </div>
+        <div class="ed-empty-block"><p class="ed-empty-heading">Encuentro no encontrado.</p></div>
     }
 </div>
 
@@ -110,8 +42,10 @@
     private bool cargando = true;
     private string? error;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
+        cargando = true;
+        error = null;
         try
         {
             partido = await Api.GetPartidoPorIdAsync(id);
@@ -125,19 +59,4 @@
             cargando = false;
         }
     }
-
-    private static string StateClass(string? estado) => estado?.ToLowerInvariant() switch
-    {
-        "aprobado" or "finalizado" => "st-final",
-        "corregido" => "st-corr",
-        _ => "st-prog"
-    };
-
-    private static string TextoEstado(string? estado) => estado?.ToLowerInvariant() switch
-    {
-        "aprobado" or "finalizado" => "FINALIZADO · OFICIALIZADO",
-        "corregido" => "MARCADOR RECTIFICADO",
-        "programado" => "PROGRAMADO",
-        _ => estado?.ToUpperInvariant() ?? "SIN CONFIRMAR"
-    };
 }

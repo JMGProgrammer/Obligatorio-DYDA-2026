@@ -8,6 +8,12 @@
 ## 1. Propósito
 MySQL es **la única base de datos operativa** para API, web y futuro móvil. Las aplicaciones cliente no gestionan su propia copia autoritativa. La persistencia se encapsula en Infrastructure.
 
+### Migración `EstadoEditorialYCuentas`
+
+Agrega `Usuarios.Activo` y `Usuarios.VersionSesion` (valores iniciales `true` y `1`) y `Articulos.Version` y `Articulos.MotivoRechazo` (valores `1` y `NULL`). Las versiones de partidos y crónicas se usan como tokens de concurrencia en EF Core. El `Up` agrega columnas sin borrar ni modificar filas de negocio. Verificar el destino y tomar una copia antes de migrar una base de trabajo existente.
+
+Los equipos, temporadas, competiciones y referencias vinculadas conservan sus relaciones. La API archiva artículos, desactiva cuentas y cancela encuentros pendientes preservando sus registros. Revisiones y auditoría permanecen como historial.
+
 ## 2. Diagrama conceptual
 ```mermaid
 erDiagram

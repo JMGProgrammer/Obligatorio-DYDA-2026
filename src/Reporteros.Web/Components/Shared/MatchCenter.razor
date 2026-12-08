@@ -1,0 +1,97 @@
+@implements IDisposable
+@inject ReporterosApiClient Api
+
+<div class="rp-match-center" tabindex="-1" @ref="panel">
+    <section class="rp-panel" aria-labelledby="rp-selected-heading">
+        <div class="rp-panel-heading">
+            <h2 id="rp-selected-heading">@(SelectedByUser ? "Encuentro seleccionado" : "Partido destacado")</h2>
+        </div>
+        @if (Match is null)
+        {
+            <p class="rp-empty">No hay partidos disponibles para esta selección.</p>
+        }
+        else
+        {
+            <MatchPreview Match="Match" />
+        }
+    </section>
+    @ChildContent
+    @if (Match is not null)
+    {
+        <section class="rp-panel" aria-labelledby="rp-table-heading">
+            <div class="rp-panel-heading">
+                <h2 id="rp-table-heading">Posiciones</h2>
+                <a href="/clasificacion?temporadaId=@Match.TemporadaId">Tabla completa <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </div>
+            @if (cargando)
+            {
+                <SkeletonRows Rows="4" />
+            }
+            else if (fallo)
+            {
+                <p class="rp-empty" role="status">La clasificación no está disponible en este momento.</p>
+            }
+            else
+            {
+                <StandingsWidget Standings="tabla" Compact="true" MaxRows="6" SportName="@Match.DeporteNombre" />
+            }
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] public PartidoReadDTO? Match { get; set; }
+    [Parameter] public bool SelectedByUser { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private ElementReference panel;
+    private IReadOnlyList<StandingsReadDTO> tabla = [];
+    private long? temporada;
+    private CancellationTokenSource? solicitud;
+    private bool cargando;
+    private bool fallo;
+
+    public ValueTask FocusAsync() => panel.FocusAsync();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (temporada == Match?.TemporadaId)
+            return;
+
+        solicitud?.Cancel();
+        solicitud = null;
+        temporada = Match?.TemporadaId;
+        tabla = [];
+        fallo = false;
+        if (temporada is not { } id)
+            return;
+
+        using var peticion = new CancellationTokenSource();
+        solicitud = peticion;
+        cargando = true;
+        try
+        {
+            var actual = await Api.GetStandingsAsync(id, peticion.Token);
+            if (solicitud == peticion)
+                tabla = actual;
+        }
+        catch (OperationCanceledException) when (peticion.IsCancellationRequested)
+        {
+        }
+        catch (Exception)
+        {
+            if (solicitud == peticion)
+                fallo = true;
+        }
+        finally
+        {
+            if (solicitud == peticion)
+            {
+                cargando = false;
+                solicitud = null;
+            }
+        }
+    }
+
+    public void Dispose() => solicitud?.Cancel();
+}

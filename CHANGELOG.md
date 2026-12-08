@@ -10,6 +10,16 @@
 
 ## [No liberado]
 
+### Corregido - v0.1.0 - 2026-12-07
+- La mesa separa borrador, revisión, rechazo con motivo, aprobación, publicación y archivo. Los cambios quedan versionados y auditados.
+- El administrador gestiona cuentas, catálogos e inscripciones. Los editores pueden programar encuentros y enviar marcadores provisionales. Revisores y administradores confirman o rectifican resultados.
+- La API valida inscripciones, estados, duplicados, marcadores y versiones. La clasificación aplica los puntos de cada temporada y excluye marcadores BO inválidos.
+- Se agregó una migración aditiva para el estado de cuentas y la versión editorial. La verificación en MySQL aislado conservó los registros existentes.
+
+### Cambiado - 2026-12-07
+- Se renovaron la navegación y las secciones públicas con la paleta oscura de REPORTEROS. La portada y el centro de partidos incorporan selección de encuentros, filtros por fecha y estado, favoritos locales, búsqueda de contenidos y espacios publicitarios adaptables.
+- La web usa el nuevo logo de REPORTEROS en la cabecera y el pie, con versiones optimizadas para la web y nuevos iconos de navegador y pantalla de inicio.
+
 ### Verificado - 2026-12-07
 - W4 cuenta con evidencia HTTP de los siete casos. La prueba de reversión de auditoría usa Kestrel y una base SQLite temporal. La revisión de Blazor en vivo queda en W5.
 

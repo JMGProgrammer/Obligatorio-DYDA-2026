@@ -32,6 +32,7 @@ public class W4EvidenceTests(ITestOutputHelper output) : IAsyncLifetime
         const string creacion = "api/v1/partidos";
         var visitante = await LoginAsync("test-visitante@reporteros.uy");
         var editor = await LoginAsync("test-editor@reporteros.uy");
+        var revisor = await LoginAsync("test-revisor@reporteros.uy");
 
         var antes = await CurlAsync("GET", partido);
         Assert.Equal(200, antes.Status);
@@ -43,7 +44,7 @@ public class W4EvidenceTests(ITestOutputHelper output) : IAsyncLifetime
 
         var prohibido = await CurlAsync("PUT", resultado, visitante, obsoleto);
         Assert.Equal(403, prohibido.Status);
-        var conflicto = await CurlAsync("PUT", resultado, editor, obsoleto);
+        var conflicto = await CurlAsync("PUT", resultado, revisor, obsoleto);
         Assert.Equal(409, conflicto.Status);
         Assert.Equal(antes, await CurlAsync("GET", partido));
 
@@ -59,9 +60,11 @@ public class W4EvidenceTests(ITestOutputHelper output) : IAsyncLifetime
             """;
         await comando.ExecuteNonQueryAsync();
 
-        var fallo = await CurlAsync("PUT", resultado, editor, vigente);
+        var fallo = await CurlAsync("PUT", resultado, revisor, vigente);
         Assert.Equal(500, fallo.Status);
-        Assert.Contains("W4: fallo de auditoria intencional", fallo.Body);
+        Assert.DoesNotContain("W4: fallo de auditoria intencional", fallo.Body);
+        using var errorPublico = JsonDocument.Parse(fallo.Body);
+        Assert.Equal(500, errorPublico.RootElement.GetProperty("status").GetInt32());
         Assert.Equal(antes, await CurlAsync("GET", partido));
         Assert.Equal(revisiones, await db.RevisionesResultado.CountAsync());
         Assert.Equal(auditorias, await db.RegistrosAuditoria.CountAsync());

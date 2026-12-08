@@ -57,6 +57,7 @@ public class ReporterosWebApplicationFactory : WebApplicationFactory<Program>, I
         {
             ("test-admin@reporteros.uy", "Admin Test", "admin", "Test1234!"),
             ("test-editor@reporteros.uy", "Editor Test", "editor", "Test1234!"),
+            ("test-revisor@reporteros.uy", "Revisor Test", "revisor", "Test1234!"),
             ("test-visitante@reporteros.uy", "Visitante Test", "visitante", "Test1234!")
         };
 

@@ -1,0 +1,83 @@
+@page "/buscar"
+@inject ReporterosApiClient Api
+
+<PageTitle>Buscar — REPORTEROS</PageTitle>
+
+<div class="ed-container rp-page">
+    <header class="rp-page-heading"><div><h1>Buscar en Reporteros</h1><p>Equipos, competiciones y crónicas</p></div></header>
+    <form method="get" action="/buscar" role="search" class="rp-search-form rp-search-page">
+        <input type="search" aria-label="Buscar equipos, competiciones y crónicas" name="q" value="@Consulta" placeholder="Equipo, competición o crónica…" maxlength="80" required />
+        <button type="submit" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></button>
+    </form>
+    @if (error is not null)
+    {
+        <p class="ed-alert-error" role="alert">No se pudo completar la búsqueda. @error</p>
+    }
+    else if (!string.IsNullOrEmpty(Consulta))
+    {
+        if (resultados.Count == 0)
+        {
+            <p class="rp-empty rp-panel">No se encontraron coincidencias para «@Consulta».</p>
+        }
+        else
+        {
+            <div class="rp-search-results">
+                @foreach (var grupo in resultados.GroupBy(r => r.Categoria))
+                {
+                    <section class="rp-panel">
+                        <div class="rp-panel-heading"><h2>@grupo.Key</h2></div>
+                        <ul class="rp-upcoming-list">
+                            @foreach (var item in grupo)
+                            {
+                                <li><a href="@item.Ruta">
+                                    <img src="@item.Imagen" alt="" loading="lazy" width="28" height="28" />
+                                    <span><strong>@item.Nombre</strong><small>@item.Descripcion</small></span>
+                                </a></li>
+                            }
+                        </ul>
+                    </section>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "q")] public string? Query { get; set; }
+
+    private IReadOnlyList<SearchResult> resultados = [];
+    private string? error;
+    private string Consulta => Query?.Trim() is { Length: > 80 } larga ? larga[..80] : Query?.Trim() ?? string.Empty;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        error = null;
+        resultados = [];
+        var termino = AssetResolver.Slugify(Consulta);
+        if (termino.Length == 0)
+            return;
+
+        bool Coincide(string texto) => AssetResolver.Slugify(texto).Contains(termino, StringComparison.Ordinal);
+
+        try
+        {
+            var equipos = Api.GetEquiposAsync();
+            var competiciones = Api.GetCompeticionesAsync();
+            var cronicas = Api.GetArticulosAsync();
+            await Task.WhenAll(equipos, competiciones, cronicas);
+            resultados = (await equipos).Where(e => Coincide(e.Nombre)).Take(20)
+                .Select(e => new SearchResult("Equipos", e.Nombre, e.Region ?? string.Empty, $"/equipos/{e.Id}", AssetResolver.ResolveTeamLogo(e.Slug)))
+                .Concat((await competiciones).Where(c => Coincide(c.Nombre)).Take(20)
+                    .Select(c => new SearchResult("Competiciones", c.Nombre, c.DeporteNombre, $"/competiciones/{c.Id}", AssetResolver.ResolveCompetitionLogo(c.Nombre))))
+                .Concat((await cronicas).Where(a => Coincide(a.Titulo) || Coincide(a.Resumen) || Coincide(a.AutorNombre)).Take(20)
+                    .Select(a => new SearchResult("Crónicas", a.Titulo, a.AutorNombre, $"/noticias/{a.Slug}", AssetResolver.ResolveArticleCover(a.Slug, a.Titulo, a.Resumen))))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            error = ErroresApi.Describir(ex);
+        }
+    }
+
+    private sealed record SearchResult(string Categoria, string Nombre, string Descripcion, string Ruta, string Imagen);
+}

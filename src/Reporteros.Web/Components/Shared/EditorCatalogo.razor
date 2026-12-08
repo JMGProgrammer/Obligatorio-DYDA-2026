@@ -1,0 +1,89 @@
+@typeparam TItem
+@typeparam TModelo where TModelo : class, new()
+
+@if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
+@if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
+@if (ocupado)
+{
+    <SkeletonRows Rows="3" />
+}
+else
+{
+    <div class="ed-field">
+        <label for="catalogo-registro">Registro</label>
+        <select id="catalogo-registro" class="form-control" @bind="id" @bind:after="Seleccionar">
+            <option value="0">@(PermiteAlta ? "Nuevo registro" : "Elegí un registro")</option>
+            @foreach (var item in registros) { <option value="@Identificador(item)">@Etiqueta(item)</option> }
+        </select>
+    </div>
+    @if (id != 0 || PermiteAlta)
+    {
+        <EditForm Model="modelo" OnValidSubmit="GuardarAsync" class="ed-form" @key="modelo">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            @Campos(modelo)
+            <button type="submit" class="ed-btn">Guardar</button>
+        </EditForm>
+    }
+    @if (id != 0 && Eliminar is not null)
+    {
+        <div class="ed-form-actions">
+            @if (confirmando)
+            {
+                <button type="button" class="ed-btn" @onclick="EliminarAsync">Confirmar eliminación</button>
+                <button type="button" class="ed-btn-surface" @onclick="() => confirmando = false">Volver</button>
+            }
+            else
+            {
+                <button type="button" class="ed-btn-surface" @onclick="() => confirmando = true">Eliminar registro</button>
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter, EditorRequired] public Func<Task<List<TItem>>> Cargar { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<TItem, long> Identificador { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<TItem, string> Etiqueta { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<TItem, TModelo> CrearModelo { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<long, TModelo, Task<long>> Guardar { get; set; } = default!;
+    [Parameter, EditorRequired] public RenderFragment<TModelo> Campos { get; set; } = default!;
+    [Parameter] public Func<long, Task>? Eliminar { get; set; }
+    [Parameter] public bool PermiteAlta { get; set; } = true;
+
+    private List<TItem> registros = [];
+    private TModelo modelo = new();
+    private long id;
+    private bool ocupado;
+    private bool confirmando;
+    private string? mensaje;
+    private string? error;
+
+    protected override Task OnInitializedAsync() => EjecutarAsync(() => Task.CompletedTask);
+
+    private void Seleccionar()
+    {
+        confirmando = false;
+        modelo = id == 0 ? new() : CrearModelo(registros.First(i => Identificador(i) == id));
+    }
+
+    private Task GuardarAsync() => EjecutarAsync(async () => { id = await Guardar(id, modelo); mensaje = "Registro guardado."; });
+    private Task EliminarAsync() => EjecutarAsync(async () => { await Eliminar!(id); id = 0; mensaje = "Registro eliminado."; });
+
+    private async Task EjecutarAsync(Func<Task> accion)
+    {
+        if (ocupado)
+            return;
+        ocupado = true;
+        error = mensaje = null;
+        try
+        {
+            await accion();
+            registros = await Cargar();
+            if (id != 0 && registros.All(i => Identificador(i) != id)) id = 0;
+            Seleccionar();
+        }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { ocupado = false; }
+    }
+}

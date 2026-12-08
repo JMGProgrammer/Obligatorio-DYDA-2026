@@ -23,7 +23,11 @@
                 <div class="ed-kicker-row">
                     <span class="ed-kicker">CRÓNICA DEPORTIVA</span>
                     <span class="ed-kicker-sep">/</span>
-                    <time class="ed-timestamp">@(articulo.PublicadoEn?.ToString("dd/MM/yyyy · HH:mm") ?? "Edición verificada") UY</time>
+                    @if (articulo.PublicadoEn is { } fecha)
+                    {
+                        var hora = MatchDisplay.UruguayTime(fecha);
+                        <time class="ed-timestamp" datetime="@hora.ToString("yyyy-MM-dd'T'HH:mm:ss-03:00")">@hora.ToString("dd/MM/yyyy · HH:mm") UY</time>
+                    }
                 </div>
 
                 <h1 class="ed-article-headline">@articulo.Titulo</h1>
@@ -32,13 +36,13 @@
                 <div class="ed-article-meta">
                     <span>Por <strong>@articulo.AutorNombre</strong></span>
                     <span>·</span>
-                    <span>Actualizado: @articulo.ActualizadoEn.ToString("dd/MM/yyyy HH:mm") UY</span>
+                    <span>Actualizado: @MatchDisplay.UruguayTime(articulo.ActualizadoEn).ToString("dd/MM/yyyy HH:mm") UY</span>
                 </div>
             </header>
 
             <figure class="ed-article-figure">
-                <img src="@ResolveImage(articulo)" alt="@articulo.Titulo" />
-                <figcaption>Archivo fotográfico ilustrativo · Cobertura REPORTEROS Uruguay</figcaption>
+                <img src="@ResolveImage(articulo)" alt="" />
+                <figcaption>@(ResolveImage(articulo).EndsWith(".svg", StringComparison.OrdinalIgnoreCase) ? "Ilustración" : "Imagen de archivo")</figcaption>
             </figure>
 
             <div class="ed-article-prose">@articulo.Cuerpo</div>
@@ -59,8 +63,10 @@
     private bool cargando = true;
     private string? error;
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnParametersSetAsync()
     {
+        cargando = true;
+        error = null;
         try
         {
             articulo = await Api.GetArticuloPorSlugAsync(slug);

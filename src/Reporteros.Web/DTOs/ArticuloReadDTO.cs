@@ -10,6 +10,9 @@ namespace Reporteros.Web.DTOs
         public string Resumen { get; set; } = string.Empty;
         public string Cuerpo { get; set; } = string.Empty;
         public string Estado { get; set; } = string.Empty;
+        public int Version { get; set; }
+        public string? MotivoRechazo { get; set; }
+        public List<long> DeporteIds { get; set; } = [];
         public DateTime? PublicadoEn { get; set; }
         public DateTime ActualizadoEn { get; set; }
     }

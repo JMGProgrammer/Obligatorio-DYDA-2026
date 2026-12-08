@@ -45,6 +45,10 @@ namespace Reporteros.Api.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("varchar(20)");
 
+                    b.Property<string>("MotivoRechazo")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<DateTime?>("PublicadoEn")
                         .HasColumnType("datetime(6)");
 
@@ -62,6 +66,12 @@ namespace Reporteros.Api.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("varchar(200)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.HasKey("Id");
 
@@ -83,7 +93,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2026, 8, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "El deporte uruguayo tiene quien lo cuente.",
                             Slug = "bienvenida-reporteros",
-                            Titulo = "Bienvenidos a REPORTEROS"
+                            Titulo = "Bienvenidos a REPORTEROS",
+                            Version = 1
                         },
                         new
                         {
@@ -94,7 +105,8 @@ namespace Reporteros.Api.Migrations
                             Estado = "borrador",
                             Resumen = "Resumen borrador.",
                             Slug = "borrador-noticia",
-                            Titulo = "Borrador de noticia"
+                            Titulo = "Borrador de noticia",
+                            Version = 1
                         },
                         new
                         {
@@ -106,7 +118,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2026, 9, 11, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "Peñarol y Nacional llegan con aspiraciones distintas pero igual intensidad.",
                             Slug = "clasico-segundo-semestre",
-                            Titulo = "El clásico que redefine el segundo semestre"
+                            Titulo = "El clásico que redefine el segundo semestre",
+                            Version = 1
                         },
                         new
                         {
@@ -118,7 +131,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2026, 9, 7, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "El básquetbol uruguayo inicia su temporada con expectativas altas.",
                             Slug = "lub-arranca-temporada",
-                            Titulo = "La LUB arranca con seis equipos y un favorito claro"
+                            Titulo = "La LUB arranca con seis equipos y un favorito claro",
+                            Version = 1
                         },
                         new
                         {
@@ -130,7 +144,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2026, 7, 16, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "El equipo montevideano cerró la serie final sin perder mapas.",
                             Slug = "teros-campeones-lol",
-                            Titulo = "Teros Gaming se consagró en el Split 1"
+                            Titulo = "Teros Gaming se consagró en el Split 1",
+                            Version = 1
                         },
                         new
                         {
@@ -142,7 +157,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2026, 8, 10, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "La copa sigue dejando titulares inesperados.",
                             Slug = "copa-auf-sorpresa",
-                            Titulo = "Danubio dio la sorpresa y eliminó a un grande"
+                            Titulo = "Danubio dio la sorpresa y eliminó a un grande",
+                            Version = 1
                         },
                         new
                         {
@@ -154,7 +170,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2026, 2, 4, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "Empate en el tiempo reglamentario y festejo en la tanda de penales.",
                             Slug = "supercopa-definicion",
-                            Titulo = "Supercopa: definición por penales y nuevo campeón"
+                            Titulo = "Supercopa: definición por penales y nuevo campeón",
+                            Version = 1
                         },
                         new
                         {
@@ -166,7 +183,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2025, 12, 20, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "La liga cerró una temporada de alto nivel competitivo.",
                             Slug = "basquet-2025-balance",
-                            Titulo = "Balance del básquetbol 2025: crecimiento y una final memorable"
+                            Titulo = "Balance del básquetbol 2025: crecimiento y una final memorable",
+                            Version = 1
                         },
                         new
                         {
@@ -178,7 +196,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2026, 7, 20, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "Seis equipos compiten por el primer título nacional.",
                             Slug = "cs2-liga-uruguaya",
-                            Titulo = "Counter-Strike 2 ya tiene liga uruguaya"
+                            Titulo = "Counter-Strike 2 ya tiene liga uruguaya",
+                            Version = 1
                         },
                         new
                         {
@@ -190,7 +209,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2026, 6, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "Tres goles en el cierre definieron el campeonato digital.",
                             Slug = "ea-fc-final-nacional",
-                            Titulo = "La final de EA Sports FC se jugó hasta el último minuto"
+                            Titulo = "La final de EA Sports FC se jugó hasta el último minuto",
+                            Version = 1
                         },
                         new
                         {
@@ -202,7 +222,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2026, 5, 25, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "El shooter táctico se incorpora al calendario esports uruguayo.",
                             Slug = "valorant-nueva-liga",
-                            Titulo = "Valorant suma una liga nacional con seis equipos"
+                            Titulo = "Valorant suma una liga nacional con seis equipos",
+                            Version = 1
                         },
                         new
                         {
@@ -213,7 +234,8 @@ namespace Reporteros.Api.Migrations
                             Estado = "borrador",
                             Resumen = "Borrador con la programación provisional de las próximas fechas.",
                             Slug = "agenda-fin-de-semana",
-                            Titulo = "Agenda del fin de semana: todos los horarios"
+                            Titulo = "Agenda del fin de semana: todos los horarios",
+                            Version = 1
                         },
                         new
                         {
@@ -224,7 +246,8 @@ namespace Reporteros.Api.Migrations
                             Estado = "borrador",
                             Resumen = "Entrevista pendiente de revisión editorial.",
                             Slug = "nota-basquet-borrador",
-                            Titulo = "Reportaje con la estrella del básquetbol"
+                            Titulo = "Reportaje con la estrella del básquetbol",
+                            Version = 1
                         },
                         new
                         {
@@ -235,7 +258,8 @@ namespace Reporteros.Api.Migrations
                             Estado = "borrador",
                             Resumen = "Rutinas, análisis de partidas y trabajo en equipo.",
                             Slug = "entrevista-esports",
-                            Titulo = "Cómo se entrena un equipo profesional de esports"
+                            Titulo = "Cómo se entrena un equipo profesional de esports",
+                            Version = 1
                         },
                         new
                         {
@@ -247,7 +271,8 @@ namespace Reporteros.Api.Migrations
                             PublicadoEn = new DateTime(2025, 12, 21, 12, 0, 0, 0, DateTimeKind.Utc),
                             Resumen = "Archivo histórico con los números finales del básquetbol uruguayo.",
                             Slug = "cierre-temporada-2025",
-                            Titulo = "Cierre de temporada 2025"
+                            Titulo = "Cierre de temporada 2025",
+                            Version = 1
                         });
                 });
 
@@ -1762,6 +1787,7 @@ namespace Reporteros.Api.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<int>("Version")
+                        .IsConcurrencyToken()
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -2915,6 +2941,11 @@ namespace Reporteros.Api.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<bool>("Activo")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("tinyint(1)")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("Correo")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -2934,6 +2965,11 @@ namespace Reporteros.Api.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("varchar(30)");
 
+                    b.Property<int>("VersionSesion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.HasKey("Id");
 
                     b.HasIndex("Correo")
@@ -2945,50 +2981,62 @@ namespace Reporteros.Api.Migrations
                         new
                         {
                             Id = 1L,
+                            Activo = true,
                             Correo = "admin@reporteros.uy",
                             NombreMostrado = "Admin",
                             PasswordHash = "AQAAAAEAACcQAAAAEPFtpYysK++ZyMuQ4lXZGumfPzGNLmx7Rn08JNT8JuT/mj8xjDBo5jgxqN3LjVobpw==",
-                            Rol = "admin"
+                            Rol = "admin",
+                            VersionSesion = 1
                         },
                         new
                         {
                             Id = 2L,
+                            Activo = true,
                             Correo = "editor@reporteros.uy",
                             NombreMostrado = "Editor",
                             PasswordHash = "AQAAAAEAACcQAAAAEPFtpYysK++ZyMuQ4lXZGumfPzGNLmx7Rn08JNT8JuT/mj8xjDBo5jgxqN3LjVobpw==",
-                            Rol = "editor"
+                            Rol = "editor",
+                            VersionSesion = 1
                         },
                         new
                         {
                             Id = 3L,
+                            Activo = true,
                             Correo = "revisor@reporteros.uy",
                             NombreMostrado = "Revisor",
                             PasswordHash = "AQAAAAEAACcQAAAAEPFtpYysK++ZyMuQ4lXZGumfPzGNLmx7Rn08JNT8JuT/mj8xjDBo5jgxqN3LjVobpw==",
-                            Rol = "revisor"
+                            Rol = "revisor",
+                            VersionSesion = 1
                         },
                         new
                         {
                             Id = 4L,
+                            Activo = true,
                             Correo = "visitante@reporteros.uy",
                             NombreMostrado = "Visitante",
                             PasswordHash = "AQAAAAEAACcQAAAAEPFtpYysK++ZyMuQ4lXZGumfPzGNLmx7Rn08JNT8JuT/mj8xjDBo5jgxqN3LjVobpw==",
-                            Rol = "visitante"
+                            Rol = "visitante",
+                            VersionSesion = 1
                         },
                         new
                         {
                             Id = 5L,
+                            Activo = true,
                             Correo = "redactor@reporteros.uy",
                             NombreMostrado = "Redactor",
                             PasswordHash = "AQAAAAEAACcQAAAAEPFtpYysK++ZyMuQ4lXZGumfPzGNLmx7Rn08JNT8JuT/mj8xjDBo5jgxqN3LjVobpw==",
-                            Rol = "editor"
+                            Rol = "editor",
+                            VersionSesion = 1
                         },
                         new
                         {
                             Id = 6L,
+                            Activo = true,
                             Correo = "corrector@reporteros.uy",
                             NombreMostrado = "Corrector",
                             PasswordHash = "AQAAAAEAACcQAAAAEPFtpYysK++ZyMuQ4lXZGumfPzGNLmx7Rn08JNT8JuT/mj8xjDBo5jgxqN3LjVobpw==",
-                            Rol = "revisor"
+                            Rol = "revisor",
+                            VersionSesion = 1
                         });
                 });
 

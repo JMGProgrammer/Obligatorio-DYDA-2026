@@ -29,7 +29,7 @@ namespace Reporteros.Api.Services
 
         public async Task<EstadoSimulacionReadDTO> ObtenerEstadoAsync(CancellationToken ct = default)
         {
-            var estado = await ObtenerOCrearEstadoAsync(ct);
+            var estado = await _db.EstadosSimulacion.AsNoTracking().FirstOrDefaultAsync(e => e.Id == 1, ct) ?? EstadoInicial();
             return await MapearEstadoAsync(estado, ct);
         }
 
@@ -107,7 +107,8 @@ namespace Reporteros.Api.Services
                     .ThenInclude(t => t.Competicion)
                         .ThenInclude(c => c.Deporte)
                 .Include(p => p.Eventos)
-                .Where(p => p.Estado == "programado" || p.Estado == "en_juego" || p.Estado == "provisional")
+                .Where(p => p.FuenteId == _options.FuenteSimulacionId &&
+                    (p.Estado == "programado" || p.Estado == "en_juego" || p.Estado == "provisional"))
                 .OrderBy(p => p.ProgramadoEn)
                 .ToListAsync(ct);
 
@@ -269,8 +270,12 @@ namespace Reporteros.Api.Services
                 var totalMapas = finalLocal + finalVisit;
                 var mapasHastaAhora = Math.Clamp((int)(minutosTranscurridos / 40.0) + 1, 1, totalMapas);
 
-                p.PuntosLocal = Math.Min(finalLocal, (mapasHastaAhora + (ganaLocal ? 1 : 0)) / 2);
-                p.PuntosVisitante = Math.Min(finalVisit, mapasHastaAhora - p.PuntosLocal.Value);
+                var mapasGanador = Math.Min(rondasParaGanar - 1, Math.Max((mapasHastaAhora + 1) / 2, mapasHastaAhora - mapasPerdedor));
+                if (mapasHastaAhora == totalMapas)
+                    mapasGanador = rondasParaGanar;
+                var mapasDelOtroEquipo = mapasHastaAhora - mapasGanador;
+                p.PuntosLocal = ganaLocal ? mapasGanador : mapasDelOtroEquipo;
+                p.PuntosVisitante = ganaLocal ? mapasDelOtroEquipo : mapasGanador;
 
                 var rondasRegistradas = p.Eventos.Count(e => e.TipoEvento == "ronda");
                 for (var r = rondasRegistradas + 1; r <= mapasHastaAhora; r++)
@@ -294,7 +299,8 @@ namespace Reporteros.Api.Services
             var regla = _options.ReglasPorDeporte.TryGetValue(deporteSlug, out var r)
                 ? r
                 : new ReglaDeporteOptions();
-            SimularProgresoEnVivo(p, deporteSlug, regla, regla.DuracionMinutos + 10);
+            var duracion = deporteSlug == "esports" ? Math.Max(regla.DuracionMinutos, (p.MejorDe ?? 3) * 40) : regla.DuracionMinutos;
+            SimularProgresoEnVivo(p, deporteSlug, regla, duracion + 10);
 
             p.Estado = "finalizado";
             p.PublicadoEn = ahoraSimulado;
@@ -317,21 +323,22 @@ namespace Reporteros.Api.Services
             if (estado is not null)
                 return estado;
 
-            estado = new EstadoSimulacion
-            {
-                Id = 1,
-                Activa = _options.Activa,
-                FechaSimuladaActual = DateTime.UtcNow,
-                VelocidadMultiplicador = Math.Max(1, _options.VelocidadMultiplicador),
-                UltimaEjecucionReal = DateTime.UtcNow,
-                AutoGenerarFixtures = _options.AutoGenerarFixtures,
-                AutoPublicarNoticias = _options.AutoPublicarNoticias
-            };
-
+            estado = EstadoInicial();
             _db.EstadosSimulacion.Add(estado);
             await _db.SaveChangesAsync(ct);
             return estado;
         }
+
+        private EstadoSimulacion EstadoInicial() => new()
+        {
+            Id = 1,
+            Activa = _options.Activa,
+            FechaSimuladaActual = DateTime.UtcNow,
+            VelocidadMultiplicador = Math.Max(1, _options.VelocidadMultiplicador),
+            UltimaEjecucionReal = DateTime.UtcNow,
+            AutoGenerarFixtures = _options.AutoGenerarFixtures,
+            AutoPublicarNoticias = _options.AutoPublicarNoticias
+        };
 
         private async Task<EstadoSimulacionReadDTO> MapearEstadoAsync(EstadoSimulacion estado, CancellationToken ct)
         {

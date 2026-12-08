@@ -11,7 +11,7 @@
         @foreach (var item in Articles)
         {
             index++;
-            <article class="ed-secondary-item @(index == 1 ? "is-featured-secondary" : "")">
+            <article class="ed-secondary-item @(index == 1 && ShowThumbnailOnFirst ? "is-featured-secondary" : "")">
                 @if (index == 1 && ShowThumbnailOnFirst)
                 {
                     <a href="/noticias/@item.Slug" class="ed-sec-thumb" aria-hidden="true" tabindex="-1">

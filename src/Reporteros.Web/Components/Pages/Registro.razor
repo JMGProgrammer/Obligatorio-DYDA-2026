@@ -1,0 +1,35 @@
+@page "/registro"
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inject ReporterosApiClient Api
+@inject NavigationManager Nav
+
+<PageTitle>Crear cuenta — REPORTEROS</PageTitle>
+
+<section class="ed-container py-4">
+    <div class="ed-form-sheet">
+        <h1 class="ed-form-title">Crear cuenta</h1>
+        <EditForm Model="modelo" OnValidSubmit="RegistrarAsync" class="ed-form">
+            <DataAnnotationsValidator /><ValidationSummary />
+            <RegistroCampos Modelo="modelo" />
+            <button type="submit" class="ed-btn" disabled="@ocupado">Crear cuenta de visitante</button>
+            <a href="/login" class="ed-btn-surface">Iniciar sesión</a>
+        </EditForm>
+        @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
+    </div>
+</section>
+
+@code {
+    private readonly UsuarioRegistroDTO modelo = new();
+    private bool ocupado;
+    private string? error;
+
+    private async Task RegistrarAsync()
+    {
+        if (ocupado) return;
+        ocupado = true;
+        error = null;
+        try { await Api.RegistrarAsync(modelo); Nav.NavigateTo("/login"); }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { ocupado = false; }
+    }
+}

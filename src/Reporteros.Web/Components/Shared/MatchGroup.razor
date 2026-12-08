@@ -1,116 +1,75 @@
-@namespace Reporteros.Web.Components.Shared
-
 @if (Matches is null || Matches.Count == 0)
 {
-    <div class="ed-empty-block">
-        <p class="ed-empty-heading">No hay encuentros registrados para la selección actual.</p>
-        <p class="ed-empty-copy">Cambiá el filtro de disciplina o de temporada para consultar otros fixtures.</p>
-    </div>
+    <p class="rp-empty">No hay encuentros para esta selección.</p>
 }
 else
 {
-    <div class="ed-match-groups">
+    <div class="rp-match-groups">
         @foreach (var grupo in Matches.GroupBy(m => (m.CompeticionNombre, m.DeporteNombre, m.TemporadaId)))
         {
-            <section class="ed-competition-block" aria-label="@grupo.Key.CompeticionNombre">
-                <header class="ed-comp-header @SportAccentClass(grupo.Key.DeporteNombre)">
-                    <div class="ed-comp-header-main">
-                        <img src="@AssetResolver.ResolveCompetitionLogo(grupo.Key.CompeticionNombre)"
-                             alt=""
-                             class="ed-comp-mini-icon" />
-                        <span class="ed-comp-sport">@grupo.Key.DeporteNombre</span>
-                        <span class="ed-comp-divider">/</span>
-                        <h3 class="ed-comp-name">@grupo.Key.CompeticionNombre</h3>
-                    </div>
-                    <a href="/clasificacion?temporadaId=@grupo.Key.TemporadaId" class="ed-btn-surface ed-btn-xs">Posiciones →</a>
-                </header>
-
-                <div class="ed-match-list" role="list">
+            <details class="rp-competition" open @key="grupo.Key">
+                <summary>
+                    <img src="@AssetResolver.ResolveCompetitionLogo(grupo.Key.CompeticionNombre)" alt="" width="23" height="23" loading="lazy" />
+                    <span><strong>@grupo.Key.CompeticionNombre</strong><small>@grupo.Key.DeporteNombre</small></span>
+                    <span class="rp-competition-count">@grupo.Count()</span>
+                    <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                </summary>
+                <ul class="rp-match-list">
                     @foreach (var p in grupo)
                     {
-                        var localGana = p.PuntosLocal.HasValue && p.PuntosVisitante.HasValue && p.PuntosLocal > p.PuntosVisitante;
-                        var visitaGana = p.PuntosLocal.HasValue && p.PuntosVisitante.HasValue && p.PuntosVisitante > p.PuntosLocal;
-
-                        <a href="/partidos/@p.Id" class="ed-match-row" role="listitem">
-                            <div class="ed-match-cell-time">
-                                <span class="ed-match-day">@p.ProgramadoEn.ToString("dd/MM")</span>
-                                <span class="ed-match-state @StateClass(p.Estado)">@StateLabel(p)</span>
-                            </div>
-
-                            <div class="ed-match-cell-teams">
-                                <span class="ed-team-side is-home @(localGana ? "is-winner" : "")">
-                                    <span class="ed-team-name-text">@p.EquipoLocalNombre</span>
-                                    <img src="@AssetResolver.ResolveTeamLogo(p.EquipoLocalNombre, p.DeporteNombre)"
-                                         alt=""
-                                         class="ed-team-crest" />
+                        var hora = MatchDisplay.UruguayTime(p.ProgramadoEn);
+                        var localGana = MatchDisplay.IsFinal(p) && p.PuntosLocal > p.PuntosVisitante;
+                        var visitaGana = MatchDisplay.IsFinal(p) && p.PuntosVisitante > p.PuntosLocal;
+                        var favorito = Favorites?.Contains(p.Id) == true;
+                        <li class="rp-match-row @(p.Id == SelectedId ? "is-active" : null)" @key="p.Id">
+                            @{
+                                RenderFragment contenido = @<text>
+                                <span class="rp-match-time">
+                                    <time datetime="@hora.ToString("yyyy-MM-dd'T'HH:mm:ss-03:00")">@hora.ToString("dd/MM") <strong>@hora.ToString("HH:mm")</strong></time>
+                                    <span class="@MatchDisplay.StateClass(p.Estado)">@MatchDisplay.StateLabel(p.Estado)</span>
                                 </span>
-
-                                <span class="ed-score-box @(p.PuntosLocal.HasValue ? "is-played" : "is-upcoming")">
-                                    @if (p.PuntosLocal.HasValue)
-                                    {
-                                        <span class="@(localGana ? "is-winner" : "")">@p.PuntosLocal</span>
-                                        <span class="ed-score-dash">–</span>
-                                        <span class="@(visitaGana ? "is-winner" : "")">@p.PuntosVisitante</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="ed-score-time">@p.ProgramadoEn.ToString("HH:mm")</span>
-                                    }
+                                <span class="rp-match-teams">
+                                    @Team(p.EquipoLocalNombre, p.DeporteNombre, p.PuntosLocal, localGana)
+                                    @Team(p.EquipoVisitanteNombre, p.DeporteNombre, p.PuntosVisitante, visitaGana)
                                 </span>
-
-                                <span class="ed-team-side is-away @(visitaGana ? "is-winner" : "")">
-                                    <img src="@AssetResolver.ResolveTeamLogo(p.EquipoVisitanteNombre, p.DeporteNombre)"
-                                         alt=""
-                                         class="ed-team-crest" />
-                                    <span class="ed-team-name-text">@p.EquipoVisitanteNombre</span>
-                                </span>
-                            </div>
-
-                            <div class="ed-match-cell-meta">
-                                @if (p.MejorDe.HasValue && p.MejorDe.Value > 1)
-                                {
-                                    <span class="ed-series-tag">BO@(p.MejorDe.Value)</span>
-                                }
-                                @if (!string.IsNullOrWhiteSpace(p.FuenteTitulo))
-                                {
-                                    <span class="ed-source-hint" title="Fuente: @p.FuenteTitulo">@p.FuenteTitulo</span>
-                                }
-                                <span class="ed-match-arrow" aria-hidden="true">→</span>
-                            </div>
-                        </a>
+                                </text>;
+                            }
+                            @if (OnSelect.HasDelegate)
+                            {
+                                <button type="button" class="rp-match-link" aria-pressed="@(p.Id == SelectedId ? "true" : "false")" @onclick="() => OnSelect.InvokeAsync(p)">@contenido</button>
+                            }
+                            else
+                            {
+                                <a class="rp-match-link" href="/partidos/@p.Id">@contenido</a>
+                            }
+                            @if (OnFavorite.HasDelegate)
+                            {
+                                <button class="rp-favorite @(favorito ? "is-active" : null)" type="button"
+                                        aria-pressed="@(favorito ? "true" : "false")"
+                                        aria-label="Favorito: @p.EquipoLocalNombre – @p.EquipoVisitanteNombre"
+                                        @onclick="() => OnFavorite.InvokeAsync(p.Id)">
+                                    <i class="bi @(favorito ? "bi-star-fill" : "bi-star")" aria-hidden="true"></i>
+                                </button>
+                            }
+                        </li>
                     }
-                </div>
-            </section>
+                </ul>
+                <a class="rp-competition-link" href="/clasificacion?temporadaId=@grupo.Key.TemporadaId">Posiciones <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+            </details>
         }
     </div>
 }
 
 @code {
     [Parameter] public IReadOnlyList<PartidoReadDTO>? Matches { get; set; }
+    [Parameter] public long? SelectedId { get; set; }
+    [Parameter] public IReadOnlySet<long>? Favorites { get; set; }
+    [Parameter] public EventCallback<PartidoReadDTO> OnSelect { get; set; }
+    [Parameter] public EventCallback<long> OnFavorite { get; set; }
 
-    private static string StateLabel(PartidoReadDTO p) => p.Estado?.ToLowerInvariant() switch
-    {
-        "aprobado" or "finalizado" or "publicado" => "FINAL",
-        "corregido" => "RECTIF.",
-        "provisional" or "en_juego" => "EN JUEGO",
-        "suspendido" => "SUSP.",
-        "cancelado" => "CANCEL.",
-        _ => p.ProgramadoEn.ToString("HH:mm")
-    };
-
-    private static string StateClass(string? estado) => estado?.ToLowerInvariant() switch
-    {
-        "aprobado" or "finalizado" or "publicado" => "st-final",
-        "corregido" => "st-corr",
-        "provisional" or "en_juego" => "st-live",
-        "suspendido" or "cancelado" => "st-void",
-        _ => "st-prog"
-    };
-
-    private static string SportAccentClass(string? deporte) => deporte?.ToLowerInvariant() switch
-    {
-        var n when n is not null && (n.Contains("básquet") || n.Contains("basquet")) => "sp-basket",
-        var n when n is not null && (n.Contains("esport") || n.Contains("electr")) => "sp-esports",
-        _ => "sp-futbol"
-    };
+    private static RenderFragment Team(string name, string sport, int? points, bool winner) => @<span class="rp-match-team @(winner ? "is-winner" : null)">
+        <img src="@AssetResolver.ResolveTeamLogo(name, sport)" alt="" width="20" height="20" loading="lazy" />
+        <span>@name</span>
+        <strong>@(points?.ToString() ?? "–")</strong>
+    </span>;
 }

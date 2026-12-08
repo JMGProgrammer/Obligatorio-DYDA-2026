@@ -20,6 +20,7 @@ namespace Reporteros.Api.Data
                 .AddJsonFile("appsettings.json", optional: true)
                 .AddJsonFile("appsettings.Development.json", optional: true)
                 .AddUserSecrets<AppDbContextFactory>(optional: true)
+                .AddEnvironmentVariables()
                 .Build();
 
             var cadena = configuracion.GetConnectionString("DefaultConnection")

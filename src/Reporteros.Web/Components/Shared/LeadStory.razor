@@ -4,13 +4,7 @@
 {
     <article class="ed-lead-story">
         <a href="/noticias/@Article.Slug" class="ed-lead-media" aria-label="@Article.Titulo">
-            <img src="@ResolveEditorialImage(Article)"
-                 alt="@Article.Titulo"
-                 loading="eager" />
-            <div class="ed-lead-caption">
-                <span>REPORTEROS · COBERTURA NACIONAL</span>
-                <span>Montevideo, Uruguay</span>
-            </div>
+            <img src="@ResolveEditorialImage(Article)" alt="" width="480" height="270" loading="eager" />
         </a>
 
         <div class="ed-lead-content">
@@ -20,9 +14,9 @@
                 <time class="ed-timestamp">@(Article.PublicadoEn?.ToString("dd MMM yyyy · HH:mm") ?? "Edición del día") UY</time>
             </div>
 
-            <h1 class="ed-lead-headline">
+            <h2 class="ed-lead-headline">
                 <a href="/noticias/@Article.Slug">@Article.Titulo</a>
-            </h1>
+            </h2>
 
             <p class="ed-lead-deck">@Article.Resumen</p>
 

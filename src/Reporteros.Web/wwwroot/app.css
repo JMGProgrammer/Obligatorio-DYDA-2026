@@ -5,25 +5,27 @@
 
 :root {
     /* Superficies neutras carbón/grafito (sin dominancia azulada) */
-    --bg-canvas: #0B0D10;
-    --bg-strip: #0F1216;
-    --bg-surface: #13171C;
-    --bg-elevated: #1A1F26;
+    --bg-canvas: #0D0F12;
+    --bg-strip: #0D0F12;
+    --bg-surface: #15181D;
+    --bg-elevated: #15181D;
+    --bg-selected: #10263D;
 
     /* Filetes y bordes editoriales */
-    --rule-subtle: #20262E;
-    --rule-strong: #2E3642;
+    --rule-subtle: #272D36;
+    --rule-strong: #272D36;
 
     /* Jerarquía cromática de texto */
-    --ink-primary: #F3F5F8;
-    --ink-secondary: #B4BDC9;
-    --ink-muted: #768190;
+    --ink-primary: #F5F7FA;
+    --ink-secondary: #A0A9B5;
+    --ink-muted: #A0A9B5;
 
     /* Acentos reservados para estados y acciones */
-    --accent-uy: #4BA6EB;
-    --state-final: #24C38B;
+    --accent-primary: #0088E8;
+    --accent-uy: #2196F3;
+    --state-final: #22C55E;
     --state-corr: #E59849;
-    --state-danger: #E65A65;
+    --state-danger: #EF4444;
 
     /* Indicadores discretos de disciplina (solo filete izquierdo) */
     --sport-futbol: #24C38B;
@@ -40,8 +42,8 @@
     --sp-7: 3rem;
 
     /* Radios discretos */
-    --radius-sm: 2px;
-    --radius-md: 4px;
+    --radius-sm: 0;
+    --radius-md: 0;
 }
 
 *, *::before, *::after {
@@ -53,15 +55,15 @@ html, body {
     padding: 0;
     background-color: var(--bg-canvas);
     color: var(--ink-primary);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    font-size: 17px;
+    font-family: Roboto, "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
     line-height: 1.5;
     font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, h4, h5, h6 {
-    font-family: 'Sora', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: var(--font-interface);
     color: var(--ink-primary);
     margin: 0;
     letter-spacing: -0.02em;
@@ -86,7 +88,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 
 .ed-container {
     width: 100%;
-    max-width: 1260px;
+    max-width: 1440px;
     margin: 0 auto;
     padding: 0 1.25rem;
 }
@@ -134,7 +136,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-wordmark {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-weight: 800;
     font-size: 1.15rem;
     letter-spacing: 0.05em;
@@ -239,7 +241,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-subbar-title {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 0.66rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -281,7 +283,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-scorestrip-label {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.12em;
@@ -466,7 +468,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-kicker {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 0.7rem;
     font-weight: 700;
     letter-spacing: 0.1em;
@@ -543,7 +545,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-section-title {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 0.82rem;
     font-weight: 800;
     letter-spacing: 0.09em;
@@ -699,7 +701,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-comp-sport {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -789,7 +791,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     min-width: 68px;
     text-align: center;
     padding: 0.2rem 0.5rem;
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 0.92rem;
     font-weight: 700;
     background-color: var(--bg-canvas);
@@ -818,7 +820,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-series-tag {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-weight: 700;
     font-size: 0.66rem;
     padding: 0.1rem 0.35rem;
@@ -857,7 +859,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ed-standings-table thead th {
     background-color: var(--bg-strip);
     color: var(--ink-muted);
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 0.68rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -896,7 +898,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .col-pts {
     width: 52px;
     text-align: center;
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-weight: 800;
     color: var(--ink-primary) !important;
     background-color: rgba(255, 255, 255, 0.02);
@@ -996,7 +998,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-sheet-status {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 0.72rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -1042,7 +1044,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-sheet-Result {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: clamp(2rem, 3.8vw, 2.85rem);
     font-weight: 800;
     padding: 0.35rem 1.25rem;
@@ -1331,8 +1333,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     align-items: center;
     justify-content: center;
     background-color: var(--accent-uy);
-    color: #06090D;
-    font-family: 'Sora', sans-serif;
+    color: var(--bg-canvas);
+    font-family: var(--font-interface);
     font-size: 0.82rem;
     font-weight: 700;
     padding: 0.55rem 1.1rem;
@@ -1342,8 +1344,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-btn:hover {
-    background-color: #6EB9F2;
-    color: #06090D;
+    background-color: var(--accent-uy);
+    color: var(--bg-canvas);
 }
 
 .ed-btn-quiet {
@@ -1584,7 +1586,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     align-items: center;
     justify-content: center;
     gap: 0.4rem;
-    font-family: 'Inter', sans-serif;
+    font-family: var(--font-interface);
     font-size: 0.82rem;
     font-weight: 600;
     padding: 0.48rem 0.9rem;
@@ -1609,15 +1611,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-btn-accent {
-    background-color: rgba(88, 184, 248, 0.14);
+    background-color: var(--bg-selected);
     color: var(--accent-uy);
-    border: 1px solid rgba(88, 184, 248, 0.45);
+    border: 1px solid var(--accent-primary);
 }
 
 .ed-btn-accent:hover {
     background-color: var(--accent-uy);
     border-color: var(--accent-uy);
-    color: #06090D;
+    color: var(--bg-canvas);
     transform: translateY(-1px);
 }
 
@@ -1700,7 +1702,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ed-comp-mini-icon {
     width: 26px;
     height: 26px;
-    border-radius: 5px;
+    border-radius: var(--radius-sm);
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -1708,7 +1710,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ed-comp-crest {
     width: 56px;
     height: 56px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -1716,7 +1718,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ed-team-crest {
     width: 30px;
     height: 30px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -1724,13 +1726,13 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ed-team-crest-lg {
     width: 56px;
     height: 56px;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
 }
 
 .ed-sheet-crest {
     width: 72px;
     height: 72px;
-    border-radius: 14px;
+    border-radius: var(--radius-sm);
     object-fit: contain;
     margin-bottom: 0.5rem;
 }
@@ -1798,7 +1800,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ed-hero-emblem {
     width: 92px;
     height: 92px;
-    border-radius: 16px;
+    border-radius: var(--radius-sm);
     object-fit: contain;
     flex-shrink: 0;
 }
@@ -1823,7 +1825,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-kpi-value {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 1.25rem;
     font-weight: 800;
     color: var(--accent-uy);
@@ -1844,8 +1846,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem 1.25rem;
-    background: linear-gradient(90deg, rgba(88, 184, 248, 0.1), rgba(23, 35, 52, 0.95));
-    border: 1px solid rgba(88, 184, 248, 0.35);
+    background: var(--bg-selected);
+    border: 1px solid var(--rule-strong);
     border-radius: var(--radius-sm);
 }
 
@@ -1878,7 +1880,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
     background-color: var(--bg-canvas);
     border: 1px solid var(--rule-subtle);
     padding: 0.28rem 0.65rem;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1911,7 +1913,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ed-team-card-crest {
     width: 88px;
     height: 88px;
-    border-radius: 14px;
+    border-radius: var(--radius-sm);
     object-fit: contain;
 }
 
@@ -2047,7 +2049,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-sim-value {
-    font-family: 'Sora', sans-serif;
+    font-family: var(--font-interface);
     font-size: 1rem;
     color: var(--ink-primary);
 }
@@ -2075,7 +2077,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* === ESQUELETOS DE CARGA === */
 .ed-skeleton {
     background-color: var(--bg-surface);
-    background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.05) 50%, rgba(255, 255, 255, 0) 100%);
+    background-image: none;
     background-size: 200% 100%;
     background-repeat: no-repeat;
     border-radius: var(--radius-sm);
@@ -2108,14 +2110,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .ed-skel-crest {
     width: 30px;
     height: 30px;
-    border-radius: 6px;
+    border-radius: var(--radius-sm);
     flex-shrink: 0;
 }
 
 .ed-skel-crest-lg {
     width: 88px;
     height: 88px;
-    border-radius: 14px;
+    border-radius: var(--radius-sm);
     flex-shrink: 0;
 }
 

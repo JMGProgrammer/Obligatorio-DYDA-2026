@@ -14,30 +14,44 @@ Fuente de verdad: `/openapi/v1.json` en entorno de desarrollo. En esta tabla no 
 | Método | Ruta | Acceso | Función |
 |---|---|---|---|
 | GET | `/health` | Público | Comprobación de vida |
-| GET | `/api/v1/deportes` | Público | Deportes y videojuegos asociados |
+| GET | `/api/v1/deportes` | Público | Disciplinas |
 | GET | `/api/v1/competiciones` · `/{id}` | Público | Catálogo y ficha de competición |
 | GET | `/api/v1/temporadas` | Público | Catálogo completo de temporadas (con competición) |
 | GET | `/api/v1/temporadas/por-competicion/{id}` | Público | Temporadas de una competición |
+| GET | `/api/v1/temporadas/{id}` · `/{id}/equipos` | Público | Ficha de temporada y equipos inscritos |
 | GET | `/api/v1/temporadas/{id}/clasificacion` | Público | Tabla de posiciones |
 | GET | `/api/v1/equipos` · `/{id}/perfil` | Público | Catálogo de equipos y perfil con temporadas, partidos y palmarés |
 | GET | `/api/v1/partidos?fecha=YYYY-MM-DD&deporteId=...` | Público | Agenda y resultados filtrados |
 | GET | `/api/v1/partidos/{id}` · `/por-temporada/{id}` | Público | Ficha y fixture por temporada |
 | GET | `/api/v1/articulos` · `/{slug}` | Público | Noticias publicadas |
 | POST | `/api/v1/auth/login` | Público | Ingreso; devuelve JWT |
+| POST | `/api/v1/auth/registro` | Público | Alta de cuenta como visitante |
 | GET | `/api/v1/auth/me` | Bearer | Usuario del token |
-| POST | `/api/v1/competiciones` · `/api/v1/temporadas` · `/api/v1/equipos` · `/api/v1/partidos` | `admin,editor` | Alta de catálogos y fixture |
-| PUT | `/api/v1/partidos/{id}/resultado` | `admin,editor,revisor` | Publicar/corregir marcador (versión optimista) |
+| POST · PUT · DELETE | `/api/v1/competiciones`, `/api/v1/temporadas`, `/api/v1/equipos` | `admin` | Alta en colección, actualización y eliminación por ID. Se conservan registros vinculados |
+| PUT · DELETE | `/api/v1/temporadas/{id}/equipos/{equipoId}` | `admin` | Inscribir o retirar un equipo |
+| GET · POST · PUT · DELETE | `/api/v1/admin/usuarios` | `admin` | Consultar y crear usuarios, modificar roles, activar o desactivar por ID |
+| GET · POST · PUT · DELETE | `/api/v1/admin/juegos` · `/api/v1/admin/fuentes` | GET: `admin,editor,revisor` · escrituras: `admin` | Consultar y mantener referencias |
+| POST | `/api/v1/partidos` | `admin,editor` | Programar encuentro |
+| PUT · DELETE | `/api/v1/partidos/{id}` | `admin` | Reprogramar o cancelar pendiente con su versión vigente |
+| GET | `/api/v1/admin/partidos/por-temporada/{id}` | `admin,editor,revisor` | Consultar marcadores y versiones para la mesa |
+| PUT | `/api/v1/partidos/{id}/resultado` | `admin,editor,revisor` | Editor envía provisional. Admin o revisor confirma y rectifica con motivo |
+| GET | `/api/v1/admin/articulos` | `admin,editor,revisor` | Mesa editorial por rol y autor |
 | POST | `/api/v1/admin/articulos` | `admin,editor` | Crear borrador |
-| POST | `/api/v1/admin/articulos/{id}/publish` | `admin,editor,revisor` | Publicar noticia |
+| PUT | `/api/v1/admin/articulos/{id}` | `admin,editor` | Editar borrador o rechazada con su versión vigente |
+| POST | `/api/v1/admin/articulos/{id}/revision?version={version}` | `admin,editor` | Enviar a revisión |
+| PUT | `/api/v1/admin/articulos/{id}/revision` | `admin,revisor` | Aprobar o rechazar una nota ajena con motivo |
+| POST | `/api/v1/admin/articulos/{id}/publish?version={version}` | `admin,revisor` | Publicar nota aprobada |
+| DELETE | `/api/v1/admin/articulos/{id}?version={version}` | `admin,revisor` · editor sobre borrador propio o rechazado propio | Archivar nota |
+| GET · PUT · POST | `/api/v1/simulacion/estado`, `/config`, `/avanzar`, `/generar-fixture/{temporadaId}` | Estado público. Configuración y avance: `admin`. Fixture: `admin,editor` | Simulación de demostración, limitada a encuentros con la fuente de simulación. Las crónicas automáticas se rotulan como simuladas |
 
 El autor de un artículo y el editor de un resultado **se derivan del claim `NameIdentifier` del JWT**; la API ignora cualquier ID enviado por el cliente. Los filtros de temporada de la Web consumen `GET /api/v1/temporadas`, por lo que no dependen de IDs fijos.
 
 ## Contratos generales
-- Respuestas `200`/`201`/`204`; `400` para DTO inválido; `401` no autenticado; `403` sin permiso; `404` no visible/inexistente; `409` versión/estado incompatible; `500` interno sin fuga de detalles.
-- `application/json` en solicitudes y respuestas normales; `application/problem+json` para errores usando `ProblemDetails`.
-- Paginación obligatoria en colecciones: `page`, `pageSize` con límites de servidor y `total` o cursor.
+- Respuestas `200`/`201`/`204`, `400` por datos inválidos, `401` sin autenticación válida, `403` por permisos, `404` por ausencia, `409` por conflicto o dependencias, `429` por exceso de intentos y `500` genérico.
+- `application/json` en respuestas normales. Las validaciones del framework y el manejador global devuelven `ProblemDetails`. Algunos endpoints preexistentes conservan el campo `error`.
+- Los listados actuales devuelven colecciones completas.
 - Fechas ISO-8601 con zona/UTC; no enviar texto ambiguo como `30/10 21:00`.
-- `status`, `source`, `updatedAt` y `isOfficial` o designación equivalente visibles en DTO públicos donde corresponda.
+- El DTO de partidos informa `estado`, `fuenteTitulo`, `publicadoEn`, `actualizadoEn` y `version`.
 - Nombres de campos camelCase; contratos DTO estables y sin entidades EF ni hashes.
 
 ## Autorización

@@ -1,11 +1,13 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Reporteros.Api.DTOs
 {
     public class CompeticionCreateDTO
     {
-        public long DeporteId { get; set; }
+        [Range(1, long.MaxValue)] public long DeporteId { get; set; }
         public long? JuegoId { get; set; }
-        public string Nombre { get; set; } = string.Empty;
-        public string Ambito { get; set; } = string.Empty;
-        public string Formato { get; set; } = string.Empty;
+        [Required, StringLength(120)] public string Nombre { get; set; } = string.Empty;
+        [Required, StringLength(40)] public string Ambito { get; set; } = string.Empty;
+        [Required, StringLength(40)] public string Formato { get; set; } = string.Empty;
     }
 }

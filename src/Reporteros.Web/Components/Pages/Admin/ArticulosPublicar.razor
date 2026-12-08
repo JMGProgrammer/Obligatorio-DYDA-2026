@@ -1,61 +1,205 @@
 @page "/admin/articulos/publicar"
-
+@page "/admin/articulos/crear"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PaginaAdministrativa
 
-@inject ReporterosApiClient Api
-@inject Reporteros.Web.Services.TokenStorage Tokens
-@inject Reporteros.Web.Services.SesionStorage Sesion
-@inject NavigationManager Nav
-
-<PageTitle>Publicar artículo — REPORTEROS</PageTitle>
+<PageTitle>Mesa editorial — REPORTEROS</PageTitle>
 
 <div class="ed-container py-4">
-<div class="ed-form-sheet">
-<header class="ed-form-header">
-    <span class="ed-kicker">MESA EDITORIAL</span>
-    <h1 class="ed-form-title">Publicar crónica</h1>
-    <p class="ed-form-sub">Aprueba un borrador existente para que aparezca en la portada y sección de crónicas.</p>
-</header>
-
-<div class="ed-field">
-    <label>ID del artículo en borrador</label>
-    <InputNumber @bind-Value="articuloId" class="form-control" />
-</div>
-<div class="ed-form-actions">
-    <button class="ed-btn" @onclick="Publicar">Publicar en edición</button>
-</div>
-
-@if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
-@if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
-</div>
+    @if (AccesoConcedido)
+    {
+        <section class="ed-form-sheet ed-form-sheet-wide">
+            <h1 class="ed-form-title">Mesa editorial</h1>
+            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
+            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
+            @if (cargando)
+            {
+                <SkeletonRows Rows="4" />
+            }
+            else
+            {
+                <div class="ed-toolbar my-3">
+                    <label for="cronica-activa">Crónica</label>
+                    <select id="cronica-activa" class="ed-select" @bind="seleccion" @bind:after="Seleccionar" disabled="@guardando">
+                        <option value="0">Elegí una crónica</option>
+                        @foreach (var a in articulos)
+                        {
+                            <option value="@a.Id">@a.Titulo · @Estado(a.Estado)</option>
+                        }
+                    </select>
+                    @if (Puede("admin", "editor"))
+                    {
+                        <button type="button" class="ed-btn-surface" @onclick="Nuevo" disabled="@guardando">Nuevo borrador</button>
+                    }
+                </div>
+                @if (Actual is { } nota)
+                {
+                    <p>@nota.AutorNombre · @Estado(nota.Estado) · Versión @nota.Version</p>
+                    @if (!string.IsNullOrWhiteSpace(nota.MotivoRechazo))
+                    {
+                        <p class="ed-alert-error">Motivo de rechazo: @nota.MotivoRechazo</p>
+                    }
+                    @if (modelo is null)
+                    {
+                        <p><strong>@nota.Resumen</strong></p>
+                        <p class="ed-article-prose">@nota.Cuerpo</p>
+                    }
+                    @if (nota.Estado == "en_revision" && Puede("admin", "revisor") && nota.AutorUsuarioId != Tokens.Id)
+                    {
+                        <label for="motivo-rechazo">Motivo si se rechaza</label>
+                        <textarea id="motivo-rechazo" class="form-control" maxlength="500" @bind="motivo" @bind:event="oninput"></textarea>
+                        <div class="ed-form-actions">
+                            <button type="button" class="ed-btn" disabled="@guardando" @onclick="() => RevisarAsync(nota, true)">Aprobar</button>
+                            <button type="button" class="ed-btn-surface" disabled="@(guardando || string.IsNullOrWhiteSpace(motivo))" @onclick="() => RevisarAsync(nota, false)">Rechazar</button>
+                        </div>
+                    }
+                    else if (nota.Estado == "aprobado" && Puede("admin", "revisor"))
+                    {
+                        <button type="button" class="ed-btn" disabled="@guardando" @onclick="() => PublicarAsync(nota)">Publicar</button>
+                    }
+                    @if (nota.Estado != "archivado" && (Puede("admin", "revisor") || PuedeEditar(nota)))
+                    {
+                        <button type="button" class="ed-btn-surface" disabled="@guardando" @onclick="() => confirmarArchivo = true">Archivar</button>
+                        @if (confirmarArchivo)
+                        {
+                            <button type="button" class="ed-btn" disabled="@guardando" @onclick="() => ArchivarAsync(nota)">Confirmar archivo</button>
+                            <button type="button" class="ed-btn-surface" @onclick="() => confirmarArchivo = false">Atrás</button>
+                        }
+                    }
+                }
+                @if (modelo is not null)
+                {
+                    <EditForm Model="modelo" OnValidSubmit="GuardarAsync" class="ed-form">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+                        <div class="ed-field"><label for="nota-slug">Slug</label><InputText id="nota-slug" class="form-control" @bind-Value="modelo.Slug" maxlength="120" required /></div>
+                        <div class="ed-field"><label for="nota-titulo">Título</label><InputText id="nota-titulo" class="form-control" @bind-Value="modelo.Titulo" maxlength="200" required /></div>
+                        <div class="ed-field"><label for="nota-resumen">Resumen</label><InputText id="nota-resumen" class="form-control" @bind-Value="modelo.Resumen" maxlength="500" required /></div>
+                        <div class="ed-field"><label for="nota-cuerpo">Cuerpo</label><InputTextArea id="nota-cuerpo" rows="8" class="form-control" @bind-Value="modelo.Cuerpo" maxlength="50000" required /></div>
+                        <fieldset>
+                            <legend>Disciplinas</legend>
+                            @foreach (var d in deportes)
+                            {
+                                <label class="me-3"><input type="checkbox" checked="@modelo.DeporteIds.Contains(d.Id)" @onchange="e => CambiarDeporte(d.Id, e)" /> @d.Nombre</label>
+                            }
+                        </fieldset>
+                        <div class="ed-form-actions">
+                            <button type="submit" class="ed-btn" disabled="@(guardando || modelo.DeporteIds.Count == 0)">Guardar borrador</button>
+                            @if (Actual is { } editable && PuedeEditar(editable))
+                            {
+                                <button type="button" class="ed-btn-surface" disabled="@(guardando || modelo.DeporteIds.Count == 0)" @onclick="EnviarAsync">Guardar y enviar a revisión</button>
+                            }
+                        </div>
+                    </EditForm>
+                }
+                else if (Actual is null)
+                {
+                    <p class="ed-muted-note">@(articulos.Count == 0 ? "Todavía no hay crónicas para revisar." : "Elegí una crónica para consultar su estado y las acciones disponibles.")</p>
+                }
+            }
+        </section>
+    }
+    else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@ErrorAcceso</p> }
 </div>
 
 @code {
+    private List<ArticuloReadDTO> articulos = [];
+    private List<DeporteReadDTO> deportes = [];
+    private ArticuloEditarDTO? modelo;
+    private ArticuloReadDTO? Actual => articulos.FirstOrDefault(a => a.Id == seleccion);
+    private long seleccion;
+    private bool cargando = true;
+    private bool guardando;
+    private bool confirmarArchivo;
+    private string? motivo;
+    private string? mensaje;
+    private string? error;
+
     protected override async Task OnInitializedAsync()
     {
-        // Espera la sesión restaurada para evaluar el rol antes de continuar.
-        try { await Sesion.RestaurarAsync(); }
-        catch (JSException) { }
-
-        if (!Tokens.EstaAutenticado) { Nav.NavigateTo("/login"); }
-    }
-
-    private long articuloId = 2;
-    private string? error;
-    private string? mensaje;
-
-    private async Task Publicar()
-    {
-        error = null;
-        mensaje = null;
+        if (!await AutorizarAsync("admin", "editor", "revisor"))
+            return;
         try
         {
-            var publicado = await Api.PublicarArticuloAsync(articuloId);
-            mensaje = $"Publicado: {publicado.Titulo} (slug: {publicado.Slug})";
+            deportes = await Api.GetDeportesAsync();
+            articulos = await Api.GetMesaAsync();
         }
-        catch (Exception ex)
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { cargando = false; }
+    }
+
+    private void Seleccionar()
+    {
+        motivo = null;
+        confirmarArchivo = false;
+        modelo = Actual is { } a && PuedeEditar(a) ? new ArticuloEditarDTO
+        {
+            Slug = a.Slug, Titulo = a.Titulo, Resumen = a.Resumen, Cuerpo = a.Cuerpo, DeporteIds = [.. a.DeporteIds], Version = a.Version
+        } : null;
+    }
+
+    private void Nuevo()
+    {
+        seleccion = 0;
+        Seleccionar();
+        modelo = new ArticuloEditarDTO();
+    }
+
+    private void CambiarDeporte(long id, ChangeEventArgs e)
+    {
+        if (modelo is null)
+            return;
+        if (e.Value is true) modelo.DeporteIds.Add(id);
+        else modelo.DeporteIds.Remove(id);
+    }
+
+    private bool PuedeEditar(ArticuloReadDTO a) => a.Estado is "borrador" or "rechazado" && (Puede("admin") || Puede("editor") && a.AutorUsuarioId == Tokens.Id);
+
+    private Task GuardarAsync() => AccionAsync(async () =>
+    {
+        var nota = seleccion == 0 ? await Api.CrearArticuloAsync(modelo!) : await Api.EditarArticuloAsync(seleccion, modelo!);
+        seleccion = nota.Id;
+    }, null, "Borrador guardado.");
+
+    private Task EnviarAsync() => AccionAsync(async () =>
+    {
+        var actual = await Api.EditarArticuloAsync(seleccion, modelo!);
+        await Api.EnviarArticuloAsync(actual.Id, actual.Version);
+    }, null, "Crónica enviada a revisión.");
+
+    private Task RevisarAsync(ArticuloReadDTO nota, bool aprobar) => AccionAsync(
+        () => Api.RevisarArticuloAsync(nota.Id, nota.Version, aprobar, aprobar ? null : motivo), nota.Id, aprobar ? "Crónica aprobada." : "Crónica rechazada.");
+
+    private Task PublicarAsync(ArticuloReadDTO nota) => AccionAsync(() => Api.PublicarArticuloAsync(nota.Id, nota.Version), nota.Id, "Crónica publicada.");
+    private Task ArchivarAsync(ArticuloReadDTO nota) => AccionAsync(() => Api.ArchivarArticuloAsync(nota.Id, nota.Version), nota.Id, "Crónica archivada.");
+
+    private async Task AccionAsync(Func<Task> accion, long? id, string confirmacion)
+    {
+        if (guardando)
+            return;
+        guardando = true;
+        error = mensaje = null;
+        try
+        {
+            await accion();
+            articulos = await Api.GetMesaAsync();
+            seleccion = id ?? seleccion;
+            Seleccionar();
+            mensaje = confirmacion;
+        }
+        catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
         {
             error = ErroresApi.Describir(ex);
+            try { articulos = await Api.GetMesaAsync(); Seleccionar(); }
+            catch (Exception carga) { error = ErroresApi.Describir(carga); }
         }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { guardando = false; }
     }
+
+    private static string Estado(string estado) => estado switch
+    {
+        "en_revision" => "Pendiente de revisión", "rechazado" => "Rechazada", "aprobado" => "Aprobada",
+        "publicado" => "Publicada", "archivado" => "Archivada", _ => "Borrador"
+    };
 }

@@ -9,5 +9,6 @@ namespace Reporteros.Web.DTOs
         public DateTime Inicio { get; set; }
         public DateTime Fin { get; set; }
         public string Estado { get; set; } = string.Empty;
+        public string? ReglasJson { get; set; }
     }
 }

@@ -31,6 +31,7 @@ namespace Reporteros.Api.Services
             {
                 var tieneFuturos = await _db.Partidos.AnyAsync(
                     p => p.TemporadaId == temporada.Id &&
+                         p.FuenteId == _options.FuenteSimulacionId &&
                          p.Estado == "programado" &&
                          p.ProgramadoEn >= ahoraSimulado,
                     ct);
@@ -135,6 +136,7 @@ namespace Reporteros.Api.Services
                         EquipoLocalId = localId,
                         EquipoVisitanteId = visitanteId,
                         ProgramadoEn = DateTime.SpecifyKind(programadoEn, DateTimeKind.Utc),
+                        FuenteId = _options.FuenteSimulacionId,
                         Estado = "programado",
                         MejorDe = mejorDe,
                         Version = 1,

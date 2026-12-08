@@ -1,175 +1,120 @@
 @page "/admin/partidos/resultado"
-
+@page "/admin/publicar-resultado"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PaginaAdministrativa
 
-@inject ReporterosApiClient Api
-@inject Reporteros.Web.Services.TokenStorage Tokens
-@inject Reporteros.Web.Services.SesionStorage Sesion
-@inject NavigationManager Nav
-
-<PageTitle>Publicar resultado — REPORTEROS</PageTitle>
+<PageTitle>Gestionar resultado — REPORTEROS</PageTitle>
 
 <div class="ed-container py-4">
-<div class="ed-form-sheet ed-form-sheet-wide">
-<header class="ed-form-header">
-    <span class="ed-kicker">MESA EDITORIAL · AUDITORÍA</span>
-    <h1 class="ed-form-title">Publicar o rectificar marcador</h1>
-    <p class="ed-form-sub">Cada rectificación incrementa la versión del encuentro y exige motivo de auditoría.</p>
-</header>
-
-<div class="ed-field-inline mb-3">
-    <label>Temporada</label>
-    <select class="form-control" style="max-width: 320px;" @bind="temporadaId" @bind:after="CargarPartidos">
-        @foreach (var temp in temporadas)
-        {
-            <option value="@temp.Id">@temp.CompeticionNombre · @temp.Etiqueta</option>
-        }
-    </select>
-</div>
-
-@if (partidos is not null)
-{
-    <div class="ed-field">
-        <label>Encuentro</label>
-        <select @bind="partidoId" @bind:after="ActualizarSeleccionado" class="form-control">
-            @foreach (var p in partidos)
+    @if (AccesoConcedido)
+    {
+        <section class="ed-form-sheet ed-form-sheet-wide">
+            <h1 class="ed-form-title">@(Puede("editor") ? "Enviar resultado provisional" : "Publicar o rectificar marcador")</h1>
+            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
+            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
+            <div class="ed-field">
+                <label for="resultado-temporada">Temporada</label>
+                <select id="resultado-temporada" class="form-control" @bind="temporada" @bind:after="CargarAsync" disabled="@ocupado">
+                    <option value="0">Elegí una temporada</option>
+                    @foreach (var t in temporadas) { <option value="@t.Id">@t.CompeticionNombre · @t.Etiqueta</option> }
+                </select>
+            </div>
+            @if (ocupado)
             {
-                <option value="@p.Id">#@p.Id — @p.EquipoLocalNombre vs @p.EquipoVisitanteNombre (@p.Estado · v@p.Version)</option>
+                <SkeletonRows Rows="3" />
             }
-        </select>
-    </div>
-}
-
-@if (partidoSeleccionado is not null)
-{
-    <div class="ed-audit-notice mb-3">
-        <strong>@partidoSeleccionado.EquipoLocalNombre</strong> vs <strong>@partidoSeleccionado.EquipoVisitanteNombre</strong>
-        <span>· Versión actual en servidor: <strong>v@partidoSeleccionado.Version</strong></span>
-    </div>
-}
-
-<EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar" class="ed-form">
-    <div class="row g-3">
-        <div class="col-6">
-            <div class="ed-field">
-                <label>Tantos local</label>
-                <InputNumber @bind-Value="modelo.PuntosLocal" class="form-control" />
-            </div>
-        </div>
-        <div class="col-6">
-            <div class="ed-field">
-                <label>Tantos visitante</label>
-                <InputNumber @bind-Value="modelo.PuntosVisitante" class="form-control" />
-            </div>
-        </div>
-    </div>
-    <div class="row g-3">
-        <div class="col-md-4">
-            <div class="ed-field">
-                <label>Estado</label>
-                <InputText @bind-Value="modelo.Estado" class="form-control" />
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="ed-field">
-                <label>Versión control</label>
-                <InputNumber @bind-Value="modelo.Version" class="form-control" />
-            </div>
-        </div>
-    </div>
-    <div class="ed-field">
-        <label>Motivo de publicación o rectificación</label>
-        <InputText @bind-Value="modelo.Motivo" class="form-control" placeholder="Ej.: Acta oficial verificada / Corrección de tanteador" />
-    </div>
-    <div class="ed-form-actions">
-        <button type="submit" class="ed-btn">Registrar marcador</button>
-    </div>
-</EditForm>
-
-@if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
-@if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
-</div>
+            else if (temporada != 0)
+            {
+                <div class="ed-field">
+                    <label for="resultado-partido">Encuentro</label>
+                    <select id="resultado-partido" class="form-control" @bind="partidoId" @bind:after="Seleccionar">
+                        <option value="0">Elegí un encuentro</option>
+                        @foreach (var p in partidos)
+                        {
+                            <option value="@p.Id">@p.EquipoLocalNombre – @p.EquipoVisitanteNombre · @MatchDisplay.StateLabel(p.Estado)</option>
+                        }
+                    </select>
+                </div>
+                @if (partidos.Count == 0) { <p class="ed-muted-note">No hay encuentros disponibles para este rol.</p> }
+                @if (Actual is { } encuentro)
+                {
+                    var rectifica = MatchDisplay.IsFinal(encuentro);
+                    <p class="ed-audit-notice">Versión actual: @encuentro.Version</p>
+                    <EditForm Model="modelo" OnValidSubmit="GuardarAsync" class="ed-form">
+                        <div class="row g-3">
+                            <div class="ed-field col-6"><label for="marcador-local">@encuentro.EquipoLocalNombre</label><InputNumber id="marcador-local" class="form-control" @bind-Value="modelo.PuntosLocal" min="0" required /></div>
+                            <div class="ed-field col-6"><label for="marcador-visitante">@encuentro.EquipoVisitanteNombre</label><InputNumber id="marcador-visitante" class="form-control" @bind-Value="modelo.PuntosVisitante" min="0" required /></div>
+                        </div>
+                        <div class="ed-field"><label for="resultado-motivo">Motivo @(rectifica ? "(obligatorio)" : "(opcional)")</label><InputText id="resultado-motivo" class="form-control" @bind-Value="modelo.Motivo" maxlength="500" required="@rectifica" /></div>
+                        <button type="submit" class="ed-btn">@(Puede("editor") ? "Enviar a revisión" : rectifica ? "Confirmar rectificación" : "Publicar resultado")</button>
+                    </EditForm>
+                }
+            }
+        </section>
+    }
+    else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@ErrorAcceso</p> }
 </div>
 
 @code {
-    protected override async Task OnInitializedAsync()
-    {
-        // Espera la sesión restaurada para evaluar el rol antes de continuar.
-        try { await Sesion.RestaurarAsync(); }
-        catch (JSException) { }
-
-        if (!Tokens.EstaAutenticado)
-        {
-            Nav.NavigateTo("/login");
-            return;
-        }
-
-        try
-        {
-            temporadas = await Api.GetTemporadasAsync();
-            if (temporadas.Count > 0)
-                temporadaId = temporadas.First().Id;
-            await CargarPartidos();
-        }
-        catch (Exception ex)
-        {
-            error = ErroresApi.Describir(ex);
-        }
-    }
-
-    private long temporadaId = 1;
-    private List<TemporadaReadDTO> temporadas = new();
+    private long temporada;
     private long partidoId;
-    private List<PartidoReadDTO>? partidos;
-    private PartidoReadDTO? partidoSeleccionado;
+    private List<TemporadaReadDTO> temporadas = [];
+    private List<PartidoReadDTO> partidos = [];
+    private PartidoReadDTO? Actual => partidos.FirstOrDefault(p => p.Id == partidoId);
+    private PartidoResultadoDTO modelo = new();
+    private bool ocupado;
     private string? error;
     private string? mensaje;
-    private PartidoResultadoDTO modelo = new() { Estado = "finalizado", Version = 1 };
 
-    private async Task CargarPartidos()
+    protected override async Task OnInitializedAsync()
     {
-        error = null;
+        if (!await AutorizarAsync("admin", "editor", "revisor"))
+            return;
+        try { temporadas = await Api.GetTemporadasAsync(); }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+    }
+
+    private async Task CargarAsync()
+    {
+        ocupado = true;
         try
         {
-            partidos = await Api.GetPartidosPorTemporadaAsync(temporadaId);
-            if (partidos.Count > 0)
-            {
-                partidoId = partidos[0].Id;
-                ActualizarSeleccionado();
-            }
+            var datos = temporada == 0 ? [] : await Api.GetPartidosMesaAsync(temporada);
+            partidos = datos.Where(p => p.Estado is not ("cancelado" or "suspendido") && (!Puede("editor") || !MatchDisplay.IsFinal(p)))
+                .OrderByDescending(p => p.Estado == "provisional").ThenByDescending(p => p.ProgramadoEn).ToList();
+            Seleccionar();
         }
-        catch (Exception ex)
-        {
-            error = ErroresApi.Describir(ex);
-        }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { ocupado = false; }
     }
 
-    private void ActualizarSeleccionado()
+    private void Seleccionar()
     {
-        partidoSeleccionado = partidos?.FirstOrDefault(p => p.Id == partidoId);
-        if (partidoSeleccionado is not null)
+        modelo = Actual is not { } p ? new() : new PartidoResultadoDTO
         {
-            modelo.Version = partidoSeleccionado.Version;
-            modelo.PuntosLocal = partidoSeleccionado.PuntosLocal ?? 0;
-            modelo.PuntosVisitante = partidoSeleccionado.PuntosVisitante ?? 0;
-            modelo.Estado = partidoSeleccionado.Estado == "programado" ? "finalizado" : partidoSeleccionado.Estado;
-        }
+            Version = p.Version, PuntosLocal = p.PuntosLocal, PuntosVisitante = p.PuntosVisitante,
+            Estado = Puede("editor") ? "provisional" : MatchDisplay.IsFinal(p) ? "corregido" : "finalizado"
+        };
     }
 
-    private async Task Guardar()
+    private async Task GuardarAsync()
     {
-        error = null;
-        mensaje = null;
+        if (ocupado || Actual is null)
+            return;
+        ocupado = true;
+        error = mensaje = null;
         try
         {
             var actualizado = await Api.PublicarResultadoAsync(partidoId, modelo);
-            mensaje = $"Resultado publicado: {actualizado.EquipoLocalNombre} {actualizado.PuntosLocal}-{actualizado.PuntosVisitante} {actualizado.EquipoVisitanteNombre} (v{actualizado.Version})";
-            partidoSeleccionado = actualizado;
-            modelo.Version = actualizado.Version;
+            mensaje = $"{MatchDisplay.StateLabel(actualizado.Estado)}: {actualizado.PuntosLocal}–{actualizado.PuntosVisitante} · versión {actualizado.Version}";
+            await CargarAsync();
         }
-        catch (Exception ex)
+        catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
         {
             error = ErroresApi.Describir(ex);
+            await CargarAsync();
         }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { ocupado = false; }
     }
 }

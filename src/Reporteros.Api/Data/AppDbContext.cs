@@ -91,6 +91,7 @@ namespace Reporteros.Api.Data
             var p = modelBuilder.Entity<Partido>();
             p.HasKey(x => x.Id);
             p.Property(x => x.Estado).HasMaxLength(20).IsRequired();
+            p.Property(x => x.Version).IsConcurrencyToken();
             p.HasIndex(x => new { x.TemporadaId, x.ProgramadoEn });
             p.HasIndex(x => new { x.Estado, x.PublicadoEn });
             p.HasOne(x => x.Temporada).WithMany(x => x.Partidos).HasForeignKey(x => x.TemporadaId).OnDelete(DeleteBehavior.Restrict);
@@ -120,6 +121,8 @@ namespace Reporteros.Api.Data
             u.Property(x => x.Correo).HasMaxLength(200).IsRequired();
             u.Property(x => x.NombreMostrado).HasMaxLength(120).IsRequired();
             u.Property(x => x.Rol).HasMaxLength(30).IsRequired();
+            u.Property(x => x.Activo).HasDefaultValue(true);
+            u.Property(x => x.VersionSesion).HasDefaultValue(1);
             u.HasIndex(x => x.Correo).IsUnique();
 
             // Articulo
@@ -130,6 +133,8 @@ namespace Reporteros.Api.Data
             a.Property(x => x.Resumen).HasMaxLength(500).IsRequired();
             a.Property(x => x.Cuerpo).IsRequired();
             a.Property(x => x.Estado).HasMaxLength(20).IsRequired();
+            a.Property(x => x.Version).HasDefaultValue(1).IsConcurrencyToken();
+            a.Property(x => x.MotivoRechazo).HasMaxLength(500);
             a.HasIndex(x => x.Slug).IsUnique();
             a.HasOne(x => x.Autor).WithMany(x => x.Articulos).HasForeignKey(x => x.AutorUsuarioId).OnDelete(DeleteBehavior.Restrict);
 

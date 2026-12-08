@@ -32,7 +32,19 @@ namespace Reporteros.Api.Controllers
             return Ok(resultado);
         }
 
-        [Authorize(Roles = "admin,editor")]
+        [Authorize(Roles = "admin")]
+        [HttpPut("{id:long}")]
+        public async Task<ActionResult<CompeticionReadDTO>> Actualizar(long id, CompeticionCreateDTO dto, CancellationToken ct) => Ok(await _servicio.ActualizarAsync(id, dto, ct));
+
+        [Authorize(Roles = "admin")]
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> Eliminar(long id, CancellationToken ct)
+        {
+            await _servicio.EliminarAsync(id, ct);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "admin")]
         [HttpPost]
         public async Task<ActionResult<CompeticionReadDTO>> Crear([FromBody] CompeticionCreateDTO dto, CancellationToken cancellationToken)
         {

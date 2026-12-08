@@ -57,6 +57,26 @@ namespace Reporteros.Api.Controllers
             }
         }
 
+        [Authorize(Roles = "admin")]
+        [HttpPut("{id:long}")]
+        public async Task<ActionResult<PartidoReadDTO>> Actualizar(long id, PartidoCreateDTO dto, CancellationToken cancellationToken)
+        {
+            return Ok(await _servicio.ActualizarAsync(id, dto, cancellationToken));
+        }
+
+        [Authorize(Roles = "admin")]
+        [HttpDelete("{id:long}")]
+        public async Task<IActionResult> Cancelar(long id, [FromQuery] int version, CancellationToken ct)
+        {
+            await _servicio.CancelarAsync(id, version, ct);
+            return NoContent();
+        }
+
+        [Authorize(Roles = "admin,editor,revisor")]
+        [HttpGet("/api/v1/admin/partidos/por-temporada/{temporadaId:long}")]
+        public async Task<ActionResult<IReadOnlyList<PartidoReadDTO>>> ObtenerParaMesa(long temporadaId, CancellationToken ct) =>
+            Ok(await _servicio.ObtenerParaMesaAsync(temporadaId, ct));
+
         [Authorize(Roles = "admin,editor,revisor")]
         [HttpPut("{id:long}/resultado")]
         public async Task<ActionResult<PartidoReadDTO>> PublicarResultado(long id, [FromBody] PartidoResultadoDTO dto, CancellationToken cancellationToken)

@@ -1,183 +1,141 @@
 @page "/admin/partidos/crear"
-
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PaginaAdministrativa
 
-@inject ReporterosApiClient Api
-@inject Reporteros.Web.Services.TokenStorage Tokens
-@inject Reporteros.Web.Services.SesionStorage Sesion
-@inject NavigationManager Nav
-
-<PageTitle>Crear partido — REPORTEROS</PageTitle>
+<PageTitle>Programar encuentro — REPORTEROS</PageTitle>
 
 <div class="ed-container py-4">
-<div class="ed-form-sheet ed-form-sheet-wide">
-<header class="ed-form-header">
-    <span class="ed-kicker">MESA EDITORIAL</span>
-    <h1 class="ed-form-title">Programar encuentro</h1>
-</header>
-
-@if (cargando)
-{
-    <div class="ed-skel-group ed-skel-article" role="status" aria-label="Cargando catálogos" style="padding: 1rem 0; max-width: 34rem;">
-        <div class="ed-skeleton ed-skel-line ed-skel-w-25" aria-hidden="true"></div>
-        <div class="ed-skeleton ed-skel-line" aria-hidden="true"></div>
-        <div class="ed-skeleton ed-skel-line ed-skel-w-50" aria-hidden="true"></div>
-        <div class="ed-skeleton ed-skel-line" aria-hidden="true"></div>
-        <div class="ed-skeleton ed-skel-pill" aria-hidden="true"></div>
-    </div>
-}
-else
-{
-    <EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar" class="ed-form">
-        <div class="row g-3">
-            <div class="col-md-6">
-                <div class="ed-field">
-                    <label>Competición</label>
-                    <InputSelect @bind-Value="competicionId" class="form-control" @bind-Value:after="CargarTemporadas">
-                        @foreach (var c in competiciones ?? new())
+    @if (AccesoConcedido)
+    {
+        <section class="ed-form-sheet ed-form-sheet-wide">
+            <h1 class="ed-form-title">Programar encuentro</h1>
+            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
+            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
+            <div class="ed-field">
+                <label for="agenda-temporada">Competición y temporada</label>
+                <select class="form-control" id="agenda-temporada" @bind="temporada" @bind:after="CargarTemporadaAsync" disabled="@ocupado">
+                    <option value="0">Elegí una temporada</option>
+                    @foreach (var t in temporadas) { <option value="@t.Id">@t.CompeticionNombre · @t.Etiqueta</option> }
+                </select>
+            </div>
+            @if (ocupado) { <SkeletonRows Rows="4" /> }
+            else if (temporada != 0)
+            {
+                @if (Puede("admin"))
+                {
+                    <div class="ed-field">
+                        <label for="agenda-editar">Encuentro</label>
+                        <select class="form-control" id="agenda-editar" @bind="partidoId" @bind:after="Seleccionar">
+                            <option value="0">Nuevo encuentro</option>
+                            @foreach (var p in partidos) { <option value="@p.Id">@p.EquipoLocalNombre – @p.EquipoVisitanteNombre · @MatchDisplay.UruguayTime(p.ProgramadoEn).ToString("dd/MM HH:mm")</option> }
+                        </select>
+                    </div>
+                }
+                @if (equipos.Count < 2) { <p class="ed-muted-note">La temporada necesita dos equipos inscritos para programar un encuentro.</p> }
+                <EditForm Model="modelo" OnValidSubmit="GuardarAsync" class="ed-form">
+                    <div class="row g-3">
+                        <div class="ed-field col-md-6"><label for="agenda-local">Local</label><InputSelect id="agenda-local" class="form-control" @bind-Value="modelo.EquipoLocalId"><option value="0">Elegí equipo</option>@foreach (var e in equipos) { <option value="@e.Id">@e.Nombre</option> }</InputSelect></div>
+                        <div class="ed-field col-md-6"><label for="agenda-visita">Visitante</label><InputSelect id="agenda-visita" class="form-control" @bind-Value="modelo.EquipoVisitanteId"><option value="0">Elegí equipo</option>@foreach (var e in equipos) { <option value="@e.Id">@e.Nombre</option> }</InputSelect></div>
+                    </div>
+                    <div class="ed-field"><label for="agenda-fecha">Fecha y hora (Uruguay)</label><InputDate id="agenda-fecha" Type="InputDateType.DateTimeLocal" @bind-Value="fecha" class="form-control" required /></div>
+                    @if (EsEsports)
+                    {
+                        <div class="ed-field"><label for="agenda-serie">Al mejor de</label><InputNumber id="agenda-serie" class="form-control" @bind-Value="modelo.MejorDe" min="1" max="99" step="2" /></div>
+                    }
+                    <div class="ed-field"><label for="agenda-fuente">Fuente</label><InputSelect id="agenda-fuente" class="form-control" @bind-Value="modelo.FuenteId"><option value="">Sin fuente</option>@foreach (var f in fuentes) { <option value="@f.Id">@f.Titulo</option> }</InputSelect></div>
+                    @if (partidoId != 0)
+                    {
+                        <div class="ed-field"><label for="agenda-estado">Estado</label><InputSelect id="agenda-estado" class="form-control" @bind-Value="modelo.Estado"><option value="programado">Programado</option><option value="suspendido">Suspendido</option></InputSelect></div>
+                    }
+                    <div class="ed-form-actions">
+                        <button type="submit" class="ed-btn" disabled="@(modelo.EquipoLocalId == 0 || modelo.EquipoVisitanteId == 0 || modelo.EquipoLocalId == modelo.EquipoVisitanteId)">Guardar encuentro</button>
+                        @if (partidoId != 0)
                         {
-                            <option value="@c.Id">@c.Nombre</option>
+                            <button type="button" class="ed-btn-surface" @onclick="() => confirmar = true">Cancelar encuentro</button>
+                            @if (confirmar) { <button type="button" class="ed-btn" @onclick="CancelarAsync">Confirmar cancelación</button> }
                         }
-                    </InputSelect>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="ed-field">
-                    <label>Temporada</label>
-                    <InputSelect @bind-Value="modelo.TemporadaId" class="form-control">
-                        @foreach (var t in temporadas)
-                        {
-                            <option value="@t.Id">@t.Etiqueta (@t.Estado)</option>
-                        }
-                    </InputSelect>
-                </div>
-            </div>
-        </div>
-        <div class="row g-3">
-            <div class="col-md-6">
-                <div class="ed-field">
-                    <label>Equipo local</label>
-                    <InputSelect @bind-Value="modelo.EquipoLocalId" class="form-control">
-                        @foreach (var e in equipos ?? new())
-                        {
-                            <option value="@e.Id">@e.Nombre</option>
-                        }
-                    </InputSelect>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="ed-field">
-                    <label>Equipo visitante</label>
-                    <InputSelect @bind-Value="modelo.EquipoVisitanteId" class="form-control">
-                        @foreach (var e in equipos ?? new())
-                        {
-                            <option value="@e.Id">@e.Nombre</option>
-                        }
-                    </InputSelect>
-                </div>
-            </div>
-        </div>
-        <div class="row g-3">
-            <div class="col-md-4">
-                <div class="ed-field">
-                    <label>Fecha y hora</label>
-                    <InputDate Type="InputDateType.DateTimeLocal" @bind-Value="fecha" class="form-control" />
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="ed-field">
-                    <label>Mejor de (esports, opcional)</label>
-                    <InputNumber @bind-Value="modelo.MejorDe" class="form-control" />
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="ed-field">
-                    <label>Fuente Id (opcional)</label>
-                    <InputNumber @bind-Value="modelo.FuenteId" class="form-control" />
-                </div>
-            </div>
-        </div>
-        <div class="ed-form-actions">
-            <button type="submit" class="ed-btn">Programar encuentro</button>
-        </div>
-    </EditForm>
-
-    @if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
-    @if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
-}
-</div>
+                    </div>
+                </EditForm>
+            }
+        </section>
+    }
+    else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@ErrorAcceso</p> }
 </div>
 
 @code {
-    private List<CompeticionReadDTO>? competiciones;
-    private List<TemporadaReadDTO> temporadas = new();
-    private List<EquipoReadDTO>? equipos;
-    private bool cargando = true;
+    private long temporada;
+    private long partidoId;
+    private List<TemporadaReadDTO> temporadas = [];
+    private List<CompeticionReadDTO> competiciones = [];
+    private List<EquipoReadDTO> equipos = [];
+    private List<FuenteDTO> fuentes = [];
+    private List<PartidoReadDTO> partidos = [];
+    private PartidoCreateDTO modelo = new();
+    private DateTime fecha = MatchDisplay.UruguayTime(DateTime.UtcNow).AddDays(1);
+    private bool ocupado;
+    private bool confirmar;
     private string? error;
     private string? mensaje;
-    private long competicionId;
-    private DateTime fecha = DateTime.UtcNow.AddDays(7);
-    private PartidoCreateDTO modelo = new() { Estado = "programado" };
+    private bool EsEsports => temporadas.FirstOrDefault(t => t.Id == temporada) is { } t &&
+        competiciones.Any(c => c.Id == t.CompeticionId && c.JuegoId.HasValue);
 
     protected override async Task OnInitializedAsync()
     {
-        // Espera la sesión restaurada para evaluar el rol antes de continuar.
-        try { await Sesion.RestaurarAsync(); }
-        catch (JSException) { }
-
-        if (!Tokens.EstaAutenticado) { Nav.NavigateTo("/login"); return; }
+        if (!await AutorizarAsync("admin", "editor"))
+            return;
         try
         {
+            temporadas = (await Api.GetTemporadasAsync()).Where(t => t.Estado != "finalizada").ToList();
             competiciones = await Api.GetCompeticionesAsync();
-            equipos = await Api.GetEquiposAsync();
-            if (competiciones.Count > 0)
-            {
-                competicionId = competiciones[0].Id;
-                await CargarTemporadas();
-            }
-            if (equipos.Count > 0)
-            {
-                modelo.EquipoLocalId = equipos[0].Id;
-                modelo.EquipoVisitanteId = equipos.Count > 1 ? equipos[1].Id : equipos[0].Id;
-            }
+            fuentes = await Api.GetFuentesAsync();
         }
-        catch (Exception ex)
-        {
-            error = ErroresApi.Describir(ex);
-        }
-        finally
-        {
-            cargando = false;
-        }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
     }
 
-    private async Task CargarTemporadas()
+    private async Task CargarTemporadaAsync()
     {
+        ocupado = true;
         try
         {
-            temporadas = (await Api.GetTemporadasPorCompeticionAsync(competicionId)).ToList();
-            if (temporadas.Count > 0)
-                modelo.TemporadaId = temporadas[0].Id;
+            equipos = temporada == 0 ? [] : await Api.GetEquiposInscritosAsync(temporada);
+            partidos = temporada == 0 || !Puede("admin") ? [] : (await Api.GetPartidosMesaAsync(temporada))
+                .Where(p => p.Estado is "programado" or "suspendido").ToList();
+            partidoId = 0;
+            Seleccionar();
         }
-        catch (Exception ex)
-        {
-            error = ErroresApi.Describir(ex);
-        }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { ocupado = false; }
     }
 
-    private async Task Guardar()
+    private void Seleccionar()
     {
-        error = null;
-        mensaje = null;
-        modelo.ProgramadoEn = fecha;
-        try
+        confirmar = false;
+        var actual = partidos.FirstOrDefault(p => p.Id == partidoId);
+        modelo = actual is null ? new PartidoCreateDTO { TemporadaId = temporada } : new PartidoCreateDTO
         {
-            var creado = await Api.CrearPartidoAsync(modelo);
-            mensaje = $"Creado partido Id={creado.Id}: {creado.EquipoLocalNombre} vs {creado.EquipoVisitanteNombre}";
-        }
-        catch (Exception ex)
-        {
-            error = ErroresApi.Describir(ex);
-        }
+            TemporadaId = temporada, EquipoLocalId = actual.EquipoLocalId, EquipoVisitanteId = actual.EquipoVisitanteId,
+            MejorDe = actual.MejorDe, FuenteId = actual.FuenteId, Estado = actual.Estado, Version = actual.Version
+        };
+        fecha = actual is null ? MatchDisplay.UruguayTime(DateTime.UtcNow).AddDays(1) : MatchDisplay.UruguayTime(actual.ProgramadoEn);
+    }
+
+    private Task GuardarAsync() => EjecutarAsync(async () =>
+    {
+        modelo.ProgramadoEn = DateTime.SpecifyKind(fecha.AddHours(3), DateTimeKind.Utc);
+        if (partidoId == 0) await Api.CrearPartidoAsync(modelo);
+        else await Api.ReprogramarPartidoAsync(partidoId, modelo);
+    }, "Encuentro guardado.");
+
+    private Task CancelarAsync() => EjecutarAsync(() => Api.CancelarPartidoAsync(partidoId, modelo.Version!.Value), "Encuentro cancelado.");
+
+    private async Task EjecutarAsync(Func<Task> operacion, string confirmacion)
+    {
+        if (ocupado)
+            return;
+        ocupado = true;
+        error = mensaje = null;
+        try { await operacion(); mensaje = confirmacion; await CargarTemporadaAsync(); }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { ocupado = false; }
     }
 }

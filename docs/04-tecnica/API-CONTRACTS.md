@@ -69,7 +69,13 @@ Datos enteramente **ficticios**; no son resultados oficiales.
 - Clientes deben manejar propiedades opcionales, estados desconocidos y `429/503` con reintentos limitados.
 
 ## Catálogos compartidos
-Valores de estado recomendados: `scheduled`, `in_progress` **solo con fuente genuina**, `pending_review`, `finished`, `postponed`, `cancelled`. Para noticias: `draft`, `in_review`, `published`, `archived`. Acordar nombres exactos con implementación y documentar enums.
+Los estados de partidos son `programado`, `en_juego`, `provisional`, `finalizado`, `publicado`, `aprobado`, `corregido`, `suspendido` y `cancelado`. Los marcadores provisionales no suman a la tabla. La publicación exige los dos marcadores y las correcciones exigen `motivo`. En BO3, por ejemplo, un marcador oficial de `3–1` queda fuera de la clasificación. La agenda por `fecha` usa el día de Uruguay.
+
+Las crónicas recorren `borrador` → `en_revision` → `aprobado` → `publicado`. Un revisor puede elegir `rechazado` con motivo. El archivo conserva la nota y la retira de la consulta pública. Crear y editar requieren `deporteIds`, `slug`, `titulo`, `resumen` y `cuerpo`. Para decidir una revisión enviar `aprobar`, `version` y, para rechazar, `motivo`.
+
+La autenticación y el registro comparten un máximo de nueve solicitudes por IP en una ventana fija de un minuto. La siguiente solicitud recibe `429` y puede incluir `Retry-After`.
+
+`reglasJson` en temporadas acepta `puntosVictoria`, `puntosEmpate` y `puntosDerrota` como enteros de 0 a 100. La tabla usa los valores de la disciplina para los campos omitidos. Las copas y eliminatorias no generan tabla de liga.
 
 ## Pruebas de contrato
 Capturar esquema OpenAPI y validar: Serialización, compatibilidad con `Reporteros.Web` y consumidor de demostración independiente (curl/Postman). El cliente móvil futuro puede incorporar pruebas automáticas basadas en OpenAPI.

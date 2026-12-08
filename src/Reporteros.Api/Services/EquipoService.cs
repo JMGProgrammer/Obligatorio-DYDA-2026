@@ -96,41 +96,39 @@ namespace Reporteros.Api.Services
                     Fin = t.Fin,
                     Estado = t.Estado
                 }).ToList(),
-                Partidos = partidos.Select(p => new PartidoReadDTO
-                {
-                    Id = p.Id,
-                    TemporadaId = p.TemporadaId,
-                    CompeticionNombre = p.Temporada.Competicion.Nombre,
-                    DeporteNombre = p.Temporada.Competicion.Deporte.Nombre,
-                    EquipoLocalId = p.EquipoLocalId,
-                    EquipoLocalNombre = p.EquipoLocal.Nombre,
-                    EquipoVisitanteId = p.EquipoVisitanteId,
-                    EquipoVisitanteNombre = p.EquipoVisitante.Nombre,
-                    ProgramadoEn = p.ProgramadoEn,
-                    Estado = p.Estado,
-                    PuntosLocal = p.PuntosLocal,
-                    PuntosVisitante = p.PuntosVisitante,
-                    MejorDe = p.MejorDe,
-                    FuenteId = p.FuenteId,
-                    FuenteTitulo = p.Fuente?.Titulo,
-                    Version = p.Version,
-                    PublicadoEn = p.PublicadoEn,
-                    ActualizadoEn = p.ActualizadoEn
-                }).ToList()
+                Partidos = partidos.Select(p => PartidoService.Mapear(p)).ToList()
             };
         }
 
-        public async Task<EquipoReadDTO> CrearAsync(EquipoCreateDTO dto, CancellationToken cancellationToken = default)
-        {
-            var equipo = new Equipo
-            {
-                Nombre = dto.Nombre,
-                Slug = dto.Slug,
-                Region = dto.Region,
-                UrlLogo = dto.UrlLogo
-            };
+        public Task<EquipoReadDTO> CrearAsync(EquipoCreateDTO dto, CancellationToken cancellationToken = default) => GuardarAsync(new(), dto, cancellationToken);
 
-            _contexto.Equipos.Add(equipo);
+        public async Task<EquipoReadDTO> ActualizarAsync(long id, EquipoCreateDTO dto, CancellationToken ct)
+        {
+            var equipo = await _contexto.Equipos.FindAsync([id], ct) ?? throw new KeyNotFoundException("Equipo inexistente.");
+            return await GuardarAsync(equipo, dto, ct);
+        }
+
+        public async Task EliminarAsync(long id, CancellationToken ct)
+        {
+            var equipo = await _contexto.Equipos.FindAsync([id], ct) ?? throw new KeyNotFoundException("Equipo inexistente.");
+            if (await _contexto.EquiposTemporada.AnyAsync(e => e.EquipoId == id, ct) ||
+                await _contexto.Partidos.AnyAsync(p => p.EquipoLocalId == id || p.EquipoVisitanteId == id, ct))
+                throw new ConflictoDatosException("El equipo está vinculado a una temporada o a encuentros.");
+            _contexto.Equipos.Remove(equipo);
+            await _contexto.SaveChangesAsync(ct);
+        }
+
+        private async Task<EquipoReadDTO> GuardarAsync(Equipo equipo, EquipoCreateDTO dto, CancellationToken cancellationToken)
+        {
+            if (await _contexto.Equipos.AnyAsync(e => e.Id != equipo.Id && e.Slug == dto.Slug, cancellationToken))
+                throw new ConflictoDatosException("Ya existe un equipo con ese slug.");
+            equipo.Nombre = dto.Nombre.Trim();
+            equipo.Slug = dto.Slug;
+            equipo.Region = dto.Region?.Trim();
+            equipo.UrlLogo = dto.UrlLogo?.Trim();
+
+            if (equipo.Id == 0)
+                _contexto.Equipos.Add(equipo);
             await _contexto.SaveChangesAsync(cancellationToken);
 
             return new EquipoReadDTO

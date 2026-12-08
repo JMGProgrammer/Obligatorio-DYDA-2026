@@ -1,125 +1,188 @@
 @page "/admin/competiciones/crear"
-
+@page "/admin/catalogos"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PaginaAdministrativa
 
-@inject ReporterosApiClient Api
-@inject Reporteros.Web.Services.TokenStorage Tokens
-@inject Reporteros.Web.Services.SesionStorage Sesion
-@inject NavigationManager Nav
-
-<PageTitle>Nueva competición — REPORTEROS</PageTitle>
+<PageTitle>Administrar catálogos — REPORTEROS</PageTitle>
 
 <div class="ed-container py-4">
-<div class="ed-form-sheet">
-<header class="ed-form-header">
-    <span class="ed-kicker">MESA EDITORIAL</span>
-    <h1 class="ed-form-title">Registrar competición</h1>
-</header>
-
-@if (cargando)
-{
-    <div class="ed-skel-group ed-skel-article" role="status" aria-label="Cargando catálogo" style="padding: 1rem 0; max-width: 34rem;">
-        <div class="ed-skeleton ed-skel-line ed-skel-w-25" aria-hidden="true"></div>
-        <div class="ed-skeleton ed-skel-line" aria-hidden="true"></div>
-        <div class="ed-skeleton ed-skel-line ed-skel-w-50" aria-hidden="true"></div>
-        <div class="ed-skeleton ed-skel-line" aria-hidden="true"></div>
-        <div class="ed-skeleton ed-skel-pill" aria-hidden="true"></div>
-    </div>
-}
-else
-{
-    <EditForm Model="modelo" FormName="form" OnValidSubmit="Guardar" class="ed-form">
-        <div class="ed-field">
-            <label>Disciplina</label>
-            <InputSelect @bind-Value="modelo.DeporteId" class="form-control">
-                @foreach (var d in deportes ?? new())
+    @if (AccesoConcedido)
+    {
+        <section class="ed-form-sheet ed-form-sheet-wide">
+            <h1 class="ed-form-title">Catálogos deportivos</h1>
+            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
+            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
+            <div class="ed-inline-filters my-3" role="group" aria-label="Catálogo a editar">
+                @foreach (var opcion in Opciones)
                 {
-                    <option value="@d.Id">@d.Nombre</option>
+                    <button type="button" class="ed-filter-btn @(pestaña == opcion ? "is-active" : null)" aria-pressed="@(pestaña == opcion ? "true" : "false")" @onclick="() => AbrirAsync(opcion)" disabled="@ocupado">@opcion</button>
                 }
-            </InputSelect>
-        </div>
-        <div class="ed-field">
-            <label>Nombre oficial</label>
-            <InputText @bind-Value="modelo.Nombre" class="form-control" />
-        </div>
-        <div class="row g-3">
-            <div class="col-6">
-                <div class="ed-field">
-                    <label>Ámbito</label>
-                    <InputText @bind-Value="modelo.Ambito" class="form-control" />
-                </div>
             </div>
-            <div class="col-6">
+            @if (ocupado) { <SkeletonRows Rows="4" /> }
+            else if (pestaña == "Competiciones")
+            {
+                <EditorCatalogo TItem="CompeticionReadDTO" TModelo="CompeticionCreateDTO" Cargar="() => Api.GetCompeticionesAsync()"
+                                Identificador="c => c.Id" Etiqueta="c => c.Nombre"
+                                CrearModelo="c => new() { Nombre = c.Nombre, DeporteId = c.DeporteId, JuegoId = c.JuegoId, Ambito = c.Ambito, Formato = c.Formato }"
+                                Guardar="@(async (id, dto) => (await Api.GuardarCompeticionAsync(id, dto)).Id)" Eliminar="Api.EliminarCompeticionAsync">
+                    <Campos Context="m">
+                        <div class="ed-field"><label for="competicion-nombre">Nombre</label><InputText id="competicion-nombre" class="form-control" @bind-Value="m.Nombre" required /></div>
+                        <div class="ed-field"><label for="competicion-deporte">Deporte</label><InputSelect id="competicion-deporte" class="form-control" @bind-Value="m.DeporteId" @bind-Value:after="() => m.JuegoId = null"><option value="0">Elegí un deporte</option>@foreach (var d in deportes) { <option value="@d.Id">@d.Nombre</option> }</InputSelect></div>
+                        @if (juegos.Any(j => j.DeporteId == m.DeporteId))
+                        {
+                            <div class="ed-field"><label for="competicion-juego">Juego</label><InputSelect id="competicion-juego" class="form-control" @bind-Value="m.JuegoId"><option value="">Elegí un juego</option>@foreach (var j in juegos.Where(j => j.DeporteId == m.DeporteId)) { <option value="@j.Id">@j.Nombre</option> }</InputSelect></div>
+                        }
+                        <div class="ed-field"><label for="competicion-ambito">Ámbito</label><InputText id="competicion-ambito" class="form-control" @bind-Value="m.Ambito" required /></div>
+                        <div class="ed-field"><label for="competicion-formato">Formato</label><InputText id="competicion-formato" class="form-control" @bind-Value="m.Formato" placeholder="liga o copa" required /></div>
+                    </Campos>
+                </EditorCatalogo>
+            }
+            else if (pestaña == "Temporadas")
+            {
+                <EditorCatalogo TItem="TemporadaReadDTO" TModelo="TemporadaCreateDTO" Cargar="() => Api.GetTemporadasAsync()"
+                                Identificador="t => t.Id" Etiqueta='t => $"{t.CompeticionNombre} · {t.Etiqueta}"'
+                                CrearModelo="t => new() { CompeticionId = t.CompeticionId, Etiqueta = t.Etiqueta, Inicio = t.Inicio, Fin = t.Fin, Estado = t.Estado, ReglasJson = t.ReglasJson }"
+                                Guardar="@(async (id, dto) => (await Api.GuardarTemporadaAsync(id, dto)).Id)" Eliminar="Api.EliminarTemporadaAsync">
+                    <Campos Context="m">
+                        <div class="ed-field"><label for="temporada-competicion">Competición</label><InputSelect id="temporada-competicion" class="form-control" @bind-Value="m.CompeticionId"><option value="0">Elegí una competición</option>@foreach (var c in competiciones) { <option value="@c.Id">@c.Nombre</option> }</InputSelect></div>
+                        <div class="ed-field"><label for="temporada-etiqueta">Etiqueta</label><InputText id="temporada-etiqueta" class="form-control" @bind-Value="m.Etiqueta" required /></div>
+                        <div class="ed-field"><label for="temporada-inicio">Inicio</label><InputDate id="temporada-inicio" class="form-control" @bind-Value="m.Inicio" required /></div>
+                        <div class="ed-field"><label for="temporada-fin">Fin</label><InputDate id="temporada-fin" class="form-control" @bind-Value="m.Fin" required /></div>
+                        <div class="ed-field"><label for="temporada-estado">Estado</label><InputSelect id="temporada-estado" class="form-control" @bind-Value="m.Estado"><option value="borrador">Borrador</option><option value="en_curso">En curso</option><option value="finalizada">Finalizada</option></InputSelect></div>
+                        <div class="ed-field"><label for="temporada-reglas">Reglas de puntos (JSON opcional)</label><InputTextArea id="temporada-reglas" class="form-control" @bind-Value="m.ReglasJson" /></div>
+                    </Campos>
+                </EditorCatalogo>
+            }
+            else if (pestaña == "Equipos")
+            {
+                <EditorCatalogo TItem="EquipoReadDTO" TModelo="EquipoCreateDTO" Cargar="() => Api.GetEquiposAsync()" Identificador="e => e.Id" Etiqueta="e => e.Nombre"
+                                CrearModelo="e => new() { Nombre = e.Nombre, Slug = e.Slug, Region = e.Region, UrlLogo = e.UrlLogo }"
+                                Guardar="@(async (id, dto) => (await Api.GuardarEquipoAsync(id, dto)).Id)" Eliminar="Api.EliminarEquipoAsync">
+                    <Campos Context="m">
+                        <div class="ed-field"><label for="equipo-nombre">Nombre</label><InputText id="equipo-nombre" class="form-control" @bind-Value="m.Nombre" required /></div>
+                        <div class="ed-field"><label for="equipo-slug">Slug</label><InputText id="equipo-slug" class="form-control" @bind-Value="m.Slug" required /></div>
+                        <div class="ed-field"><label for="equipo-region">Región</label><InputText id="equipo-region" class="form-control" @bind-Value="m.Region" /></div>
+                        <div class="ed-field"><label for="equipo-logo">Ruta del escudo</label><InputText id="equipo-logo" class="form-control" @bind-Value="m.UrlLogo" /></div>
+                    </Campos>
+                </EditorCatalogo>
+            }
+            else if (pestaña == "Juegos")
+            {
+                <EditorCatalogo TItem="JuegoDTO" TModelo="JuegoDTO" Cargar="Api.GetJuegosAsync" Identificador="j => j.Id" Etiqueta="j => j.Nombre"
+                                CrearModelo="j => new() { Nombre = j.Nombre, Slug = j.Slug, DeporteId = j.DeporteId }"
+                                Guardar="GuardarJuegoAsync" Eliminar="Api.EliminarJuegoAsync">
+                    <Campos Context="m">
+                        <div class="ed-field"><label for="juego-nombre">Nombre</label><InputText id="juego-nombre" class="form-control" @bind-Value="m.Nombre" required /></div>
+                        <div class="ed-field"><label for="juego-slug">Slug</label><InputText id="juego-slug" class="form-control" @bind-Value="m.Slug" required /></div>
+                    </Campos>
+                </EditorCatalogo>
+            }
+            else if (pestaña == "Fuentes")
+            {
+                <EditorCatalogo TItem="FuenteDTO" TModelo="FuenteDTO" Cargar="Api.GetFuentesAsync" Identificador="f => f.Id" Etiqueta="f => f.Titulo"
+                                CrearModelo="f => new() { Titulo = f.Titulo, Url = f.Url, CapturadoEn = f.CapturadoEn, Confianza = f.Confianza, Atribucion = f.Atribucion }"
+                                Guardar="@(async (id, dto) => (await Api.GuardarFuenteAsync(id, dto)).Id)" Eliminar="Api.EliminarFuenteAsync">
+                    <Campos Context="m">
+                        <div class="ed-field"><label for="fuente-titulo">Título</label><InputText id="fuente-titulo" class="form-control" @bind-Value="m.Titulo" required /></div>
+                        <div class="ed-field"><label for="fuente-url">URL</label><InputText id="fuente-url" class="form-control" @bind-Value="m.Url" /></div>
+                        <div class="ed-field"><label for="fuente-fecha">Capturada el</label><InputDate id="fuente-fecha" class="form-control" @bind-Value="m.CapturadoEn" /></div>
+                        <div class="ed-field"><label for="fuente-confianza">Confianza</label><InputText id="fuente-confianza" class="form-control" @bind-Value="m.Confianza" /></div>
+                        <div class="ed-field"><label for="fuente-atribucion">Atribución</label><InputText id="fuente-atribucion" class="form-control" @bind-Value="m.Atribucion" /></div>
+                    </Campos>
+                </EditorCatalogo>
+            }
+            else
+            {
                 <div class="ed-field">
-                    <label>Formato</label>
-                    <InputText @bind-Value="modelo.Formato" class="form-control" />
+                    <label for="inscripcion-temporada">Temporada</label>
+                    <select id="inscripcion-temporada" class="form-control" @bind="temporadaId" @bind:after="CargarInscripcionesAsync"><option value="0">Elegí una temporada</option>@foreach (var t in temporadas) { <option value="@t.Id">@t.CompeticionNombre · @t.Etiqueta</option> }</select>
                 </div>
-            </div>
-        </div>
-        <div class="ed-field">
-            <label>Juego Id (opcional, solo esports)</label>
-            <InputNumber @bind-Value="modelo.JuegoId" class="form-control" />
-        </div>
-        <div class="ed-form-actions">
-            <button type="submit" class="ed-btn">Crear competición</button>
-        </div>
-    </EditForm>
-
-    @if (mensaje is not null)
-    {
-        <div class="ed-alert-ok mt-3">@mensaje</div>
+                @if (temporadaId != 0)
+                {
+                    <div class="ed-field">
+                        <label for="inscripcion-equipo">Agregar equipo</label>
+                        <select id="inscripcion-equipo" class="form-control" @bind="equipoId"><option value="0">Elegí un equipo</option>@foreach (var e in equipos.Where(e => inscritos.All(i => i.Id != e.Id))) { <option value="@e.Id">@e.Nombre</option> }</select>
+                        <button type="button" class="ed-btn" disabled="@(equipoId == 0)" @onclick="() => CambiarInscripcionAsync(equipoId, true)">Inscribir</button>
+                    </div>
+                    @if (inscritos.Count == 0) { <p class="ed-muted-note">Todavía no hay equipos inscritos.</p> }
+                    else
+                    {
+                        <ul class="ed-directory-list">@foreach (var e in inscritos) { <li class="ed-directory-row">@e.Nombre <button type="button" class="ed-btn-surface" @onclick="() => CambiarInscripcionAsync(e.Id, false)">Retirar</button></li> }</ul>
+                    }
+                }
+            }
+        </section>
     }
-    @if (error is not null)
-    {
-        <div class="ed-alert-error mt-3">Error: @error</div>
-    }
-}
-</div>
+    else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@ErrorAcceso</p> }
 </div>
 
 @code {
-    private List<DeporteReadDTO>? deportes;
-    private bool cargando = true;
+    private static readonly string[] Opciones = ["Competiciones", "Temporadas", "Equipos", "Juegos", "Fuentes", "Inscripciones"];
+    private string pestaña = "Competiciones";
+    private List<DeporteReadDTO> deportes = [];
+    private List<JuegoDTO> juegos = [];
+    private List<CompeticionReadDTO> competiciones = [];
+    private List<TemporadaReadDTO> temporadas = [];
+    private List<EquipoReadDTO> equipos = [];
+    private List<EquipoReadDTO> inscritos = [];
+    private long temporadaId;
+    private long equipoId;
+    private bool ocupado;
     private string? error;
     private string? mensaje;
-    private CompeticionCreateDTO modelo = new() { Ambito = "nacional", Formato = "liga" };
 
     protected override async Task OnInitializedAsync()
     {
-        // Espera la sesión restaurada para evaluar el rol antes de continuar.
-        try { await Sesion.RestaurarAsync(); }
-        catch (JSException) { }
-
-        if (!Tokens.EstaAutenticado) { Nav.NavigateTo("/login"); return; }
-        try
-        {
-            deportes = await Api.GetDeportesAsync();
-            if (deportes.Count > 0)
-                modelo.DeporteId = deportes[0].Id;
-        }
-        catch (Exception ex)
-        {
-            error = ErroresApi.Describir(ex);
-        }
-        finally
-        {
-            cargando = false;
-        }
+        if (await AutorizarAsync("admin")) await AbrirAsync(pestaña);
     }
 
-    private async Task Guardar()
+    private async Task AbrirAsync(string opcion)
     {
-        error = null;
-        mensaje = null;
+        ocupado = true;
+        error = mensaje = null;
         try
         {
-            var creado = await Api.CrearCompeticionAsync(modelo);
-            mensaje = $"Creada competición Id={creado.Id}: {creado.Nombre}";
-            modelo = new CompeticionCreateDTO { DeporteId = modelo.DeporteId, Ambito = "nacional", Formato = "liga" };
+            pestaña = opcion;
+            if (opcion is "Competiciones" or "Juegos") deportes = await Api.GetDeportesAsync();
+            if (opcion == "Competiciones") juegos = await Api.GetJuegosAsync();
+            if (opcion == "Temporadas") competiciones = await Api.GetCompeticionesAsync();
+            if (opcion == "Inscripciones")
+            {
+                temporadas = (await Api.GetTemporadasAsync()).Where(t => t.Estado != "finalizada").ToList();
+                equipos = await Api.GetEquiposAsync();
+                await CargarInscripcionesAsync();
+            }
         }
-        catch (Exception ex)
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { ocupado = false; }
+    }
+
+    private async Task<long> GuardarJuegoAsync(long id, JuegoDTO dto)
+    {
+        dto.DeporteId = deportes.First(d => d.Slug == "esports").Id;
+        return (await Api.GuardarJuegoAsync(id, dto)).Id;
+    }
+
+    private async Task CargarInscripcionesAsync()
+    {
+        equipoId = 0;
+        try { inscritos = temporadaId == 0 ? [] : await Api.GetEquiposInscritosAsync(temporadaId); }
+        catch (Exception ex) { inscritos = []; error = ErroresApi.Describir(ex); }
+    }
+
+    private async Task CambiarInscripcionAsync(long id, bool agregar)
+    {
+        if (ocupado) return;
+        ocupado = true;
+        error = mensaje = null;
+        try
         {
-            error = ErroresApi.Describir(ex);
+            if (agregar) await Api.InscribirEquipoAsync(temporadaId, id);
+            else await Api.RetirarEquipoAsync(temporadaId, id);
+            mensaje = agregar ? "Equipo inscrito." : "Equipo retirado.";
+            await CargarInscripcionesAsync();
         }
+        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        finally { ocupado = false; }
     }
 }

@@ -1,12 +1,14 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Reporteros.Api.DTOs
 {
     public class TemporadaCreateDTO
     {
-        public long CompeticionId { get; set; }
-        public string Etiqueta { get; set; } = string.Empty;
+        [Range(1, long.MaxValue)] public long CompeticionId { get; set; }
+        [Required, StringLength(60)] public string Etiqueta { get; set; } = string.Empty;
         public DateTime Inicio { get; set; }
         public DateTime Fin { get; set; }
         public string Estado { get; set; } = "borrador";
-        public string? ReglasJson { get; set; }
+        [StringLength(4000)] public string? ReglasJson { get; set; }
     }
 }

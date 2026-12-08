@@ -1,8 +1,12 @@
+using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Pomelo.EntityFrameworkCore.MySql.Infrastructure;
+using Reporteros.Api.Controllers;
 using Reporteros.Api.Data;
 using Reporteros.Api.Interfaces;
 using Reporteros.Api.Options;
@@ -14,12 +18,26 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ErroresApiHandler>();
+builder.Services.AddRateLimiter(options =>
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddPolicy("autenticacion", contexto => RateLimitPartition.GetFixedWindowLimiter(
+        contexto.Connection.RemoteIpAddress?.ToString() ?? "local",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 9, Window = TimeSpan.FromMinutes(1) }));
+    options.OnRejected = async (contexto, _) =>
+    {
+        if (contexto.Lease.TryGetMetadata(MetadataName.RetryAfter, out var espera))
+            contexto.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(espera.TotalSeconds)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        await Results.Problem(statusCode: 429, detail: "Demasiados intentos. Esperá antes de volver a intentar.").ExecuteAsync(contexto.HttpContext);
+    };
+});
 
 // Autenticacion JWT (para Web y futuro cliente movil).
 if (string.IsNullOrWhiteSpace(builder.Configuration["Jwt:Key"]) && builder.Environment.IsDevelopment())
 {
-    // Solo para desarrollo local; nunca usar esta clave en entornos publicados.
-    builder.Configuration["Jwt:Key"] = "ReporterosDevSigningKey_AtLeast32CharsLong!!";
+    builder.Configuration["Jwt:Key"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(48));
 }
 var jwtKey = builder.Configuration["Jwt:Key"];
 if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
@@ -33,9 +51,25 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            ClockSkew = TimeSpan.FromSeconds(30),
             ValidIssuer = builder.Configuration["Jwt:Issuer"] ?? "Reporteros",
             ValidAudience = builder.Configuration["Jwt:Audience"] ?? "Reporteros",
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+        };
+        options.Events = new JwtBearerEvents
+        {
+            OnTokenValidated = async contexto =>
+            {
+                var principal = contexto.Principal!;
+                var usuarioId = UsuarioActual.ObtenerId(principal);
+                var db = contexto.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+                var usuario = await db.Usuarios.AsNoTracking().Where(u => u.Id == usuarioId && u.Activo)
+                    .Select(u => new { u.Rol, u.VersionSesion }).SingleOrDefaultAsync(contexto.HttpContext.RequestAborted);
+                if (usuario is null || usuario.Rol != principal.FindFirstValue(ClaimTypes.Role) ||
+                    usuario.VersionSesion.ToString(System.Globalization.CultureInfo.InvariantCulture) != principal.FindFirstValue("ver"))
+                    contexto.Fail("La sesión ya no es válida.");
+            }
         };
     });
 builder.Services.AddAuthorization();
@@ -57,6 +91,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<IArticuloService, ArticuloService>();
 builder.Services.AddScoped<IDeporteService, DeporteService>();
 builder.Services.AddScoped<IStandingsService, StandingsService>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<IReferenciasService, ReferenciasService>();
 
 builder.Services.Configure<SimulacionOptions>(
     builder.Configuration.GetSection(SimulacionOptions.SectionName));
@@ -66,14 +102,20 @@ builder.Services.AddScoped<ISimulationTickService, SimulationTickService>();
 builder.Services.AddHostedService<SimulationHostedService>();
 
 var app = builder.Build();
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
+else
+{
+    app.UseHsts();
+}
 
 app.UseHttpsRedirection();
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

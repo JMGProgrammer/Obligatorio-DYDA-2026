@@ -80,4 +80,16 @@ Todos los P0 implementados o excepciones aprobadas por docentes; 100% de pruebas
 | TC-API-06 | Fallo al guardar auditoría | Se revierte la transacción de resultado |
 | TC-API-07 | API entrega error validación | ProblemDetails consistente |
 
-La [evidencia HTTP fechada de W4](API-EVIDENCE.md#w4--cliente-http-independiente--2026-12-07) reúne los siete casos. La comprobación visual de Blazor y el checklist contra MySQL siguen en W5. La reversión de TC-API-06 se reproduce con un trigger temporal en SQLite descartable.
+La [evidencia HTTP fechada de W4](API-EVIDENCE.md#w4--cliente-http-independiente--2026-12-07) reúne los siete casos. La reversión de TC-API-06 se reproduce con un trigger temporal en SQLite descartable. La comprobación de Blazor y MySQL de v0.1.0 se registra a continuación.
+
+### Corrección integral de v0.1.0
+
+| Entorno | Prueba | Resultado |
+|---|---|---|
+| SQLite en los proyectos de tests | `dotnet test Reporteros.sln` | 28 pruebas aprobadas. Incluyen registro sin privilegios, token vencido o inválido, revocación tras desactivar y reactivar, límite `429`, integridad de catálogos, validación y reversión de marcadores, revisión y archivo editorial. |
+| Esquema MySQL aislado | `dotnet ef migrations has-pending-model-changes --project src/Reporteros.Api` y `dotnet ef database update --project src/Reporteros.Api` | Modelo alineado. Antes y después de `EstadoEditorialYCuentas` se contaron 6 usuarios, 15 artículos, 54 partidos y 43 equipos. |
+| HTTP con MySQL aislado | Alta y edición de catálogos, inscripción, reprogramación, cancelación, promoción de provisional a final y rectificación | `201/200/204`. Duplicados y bajas con relaciones devolvieron `409`. El provisional no sumó puntos y la tabla reflejó el resultado final y la rectificación. |
+| HTTP con MySQL aislado | Borrador → rechazo → edición → aprobación → publicación | `404` en lectura pública antes de publicar, `403` cuando intentó aprobar el editor y `200` en lectura tras publicar. |
+| Chrome con Blazor y MySQL aislado | Acceso anónimo y por rol, creación y revisión de crónica | Anónimo redirigido a login, visitante y editor fuera de la gestión de usuarios. El editor creó y envió la crónica, el revisor aprobó y publicó y la ruta pública respondió. |
+| Chrome con Blazor apuntando a un puerto sin API | Abrir `/partidos` | Aviso recuperable con botón `Reintentar`. El cliente no mostró marcadores de reemplazo. |
+| API final reiniciada con MySQL aislado | Consultar el encuentro 55 y programar un partido para el último día de la temporada | Se recuperó la corrección `1–2`, versión 5. La agenda del 30/11 incluyó el partido de las 23:30 en Uruguay, guardado como `01/12 02:30 UTC`. |

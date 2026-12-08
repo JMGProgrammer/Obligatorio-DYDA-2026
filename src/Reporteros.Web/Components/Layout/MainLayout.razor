@@ -1,9 +1,10 @@
 @inherits LayoutComponentBase
 
 <div class="ed-shell">
+    <a class="rp-skip" href="#contenido-principal">Saltar al contenido</a>
     <NavMenu />
 
-    <main class="ed-main" id="contenido-principal">
+    <main class="ed-main" id="contenido-principal" tabindex="-1">
         @Body
     </main>
 
@@ -11,7 +12,7 @@
         <div class="ed-container">
             <div class="ed-footer-top">
                 <div class="ed-footer-brand">
-                    <span class="ed-wordmark">REPORTEROS</span>
+                    <img src="@Assets["assets/brand/logos/reporteros-negativo-web.png"]" alt="Reporteros Uruguay" class="rp-brand-logo" width="166" height="60" loading="lazy" />
                     <span class="ed-footer-tagline">El deporte uruguayo tiene quien lo cuente.</span>
                 </div>
                 <nav class="ed-footer-nav" aria-label="Secciones del sitio">
@@ -24,7 +25,7 @@
             </div>
             <div class="ed-footer-bottom">
                 <p class="ed-footer-disclaimer">
-                    Cobertura periodística de fútbol, básquetbol y esports en Uruguay. Los resultados se publican con control de versión y fuente documental verificable. Horarios expresados en hora oficial de Uruguay (UTC-3).
+                    Cobertura de fútbol, básquetbol y esports en Uruguay. Horarios en hora de Uruguay (UTC−3).
                 </p>
                 <span class="ed-footer-copy">© @DateTime.Now.Year REPORTEROS · Montevideo, Uruguay</span>
             </div>
