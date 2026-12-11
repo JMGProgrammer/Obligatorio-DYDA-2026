@@ -32,6 +32,7 @@ namespace Reporteros.Api.Services
                     Nombre = c.Nombre,
                     Ambito = c.Ambito,
                     Formato = c.Formato
+                    ,UrlLogo = c.UrlLogo
                 })
                 .ToListAsync(cancellationToken);
         }
@@ -53,6 +54,7 @@ namespace Reporteros.Api.Services
                     Nombre = c.Nombre,
                     Ambito = c.Ambito,
                     Formato = c.Formato
+                    ,UrlLogo = c.UrlLogo
                 })
                 .FirstOrDefaultAsync(cancellationToken);
         }
@@ -96,6 +98,7 @@ namespace Reporteros.Api.Services
             competicion.Nombre = dto.Nombre.Trim();
             competicion.Ambito = dto.Ambito.Trim();
             competicion.Formato = dto.Formato.Trim().ToLowerInvariant();
+            competicion.UrlLogo = string.IsNullOrWhiteSpace(dto.UrlLogo) ? null : dto.UrlLogo.Trim();
             if (competicion.Id == 0)
                 _contexto.Competiciones.Add(competicion);
             await _contexto.SaveChangesAsync(cancellationToken);

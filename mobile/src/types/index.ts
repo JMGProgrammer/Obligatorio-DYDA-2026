@@ -44,7 +44,7 @@ export interface TemporadaReadDTO {
   fin: string;
   estado: string;
 }
-export interface CompeticionReadDTO { id: number; deporteId: number; deporteNombre: string; nombre: string; ambito: string; formato: string; }
+export interface CompeticionReadDTO { id: number; deporteId: number; deporteNombre: string; nombre: string; ambito: string; formato: string; urlLogo?: string | null; }
 
 export interface PartidoReadDTO {
   id: number;

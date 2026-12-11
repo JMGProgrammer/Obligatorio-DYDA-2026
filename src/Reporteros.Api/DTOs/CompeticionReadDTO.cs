@@ -10,5 +10,6 @@ namespace Reporteros.Api.DTOs
         public string Nombre { get; set; } = string.Empty;
         public string Ambito { get; set; } = string.Empty;
         public string Formato { get; set; } = string.Empty;
+        public string? UrlLogo { get; set; }
     }
 }
