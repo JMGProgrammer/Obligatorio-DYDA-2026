@@ -2,24 +2,24 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ActivityIndicator,
-} from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import LoginScreen from '../screens/LoginScreen';
 import RegistroScreen from '../screens/RegistroScreen';
 import HomeScreen from '../screens/HomeScreen';
 import ArticuloDetalleScreen from '../screens/ArticuloDetalleScreen';
 import PerfilScreen from '../screens/PerfilScreen';
+import NoticiasScreen from '../screens/NoticiasScreen';
+import PartidoDetalleScreen from '../screens/PartidoDetalleScreen';
+import TorneosScreen from '../screens/TorneosScreen';
+import TorneoDetalleScreen from '../screens/TorneoDetalleScreen';
 import { RootStackParamList } from '../types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator();
 
-function PantallasPúblicas() {
+function PantallasPublicas() {
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
       <Stack.Screen name="Login" component={LoginScreen} />
@@ -33,21 +33,13 @@ function PantallasPrivadas() {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         tabBarIcon: ({ focused, color, size }) => {
-          let nombreIcono = '';
-          if (route.name === 'Home') {
-            nombreIcono = 'inicio';
-          } else if (route.name === 'Perfil') {
-            nombreIcono = 'perfil';
-          }
+          const nombre = route.name === 'Home' ? 'home' : route.name === 'Noticias' ? 'newspaper' : route.name === 'Torneos' ? 'trophy' : 'person';
           return (
-            <View style={styles.iconoContenedor}>
-              <Text style={[
-                styles.iconoTexto,
-                { color: focused ? '#2563eb' : '#94a3b8' },
-              ]}>
-                {nombreIcono === 'inicio' ? '🏠' : '👤'}
-              </Text>
-            </View>
+            <Ionicons
+              name={`${nombre}${focused ? '' : '-outline'}` as keyof typeof Ionicons.glyphMap}
+              size={size}
+              color={color}
+            />
           );
         },
         tabBarActiveTintColor: '#2563eb',
@@ -56,6 +48,8 @@ function PantallasPrivadas() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Noticias" component={NoticiasScreen} />
+      <Tab.Screen name="Torneos" component={TorneosScreen} />
       <Tab.Screen name="Perfil" component={PerfilScreen} />
     </Tab.Navigator>
   );
@@ -76,14 +70,13 @@ export default function AppNavigator() {
     <NavigationContainer>
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {!state.isAuthenticated ? (
-          <Stack.Screen name="Auth" component={PantallasPúblicas} />
+          <Stack.Screen name="Auth" component={PantallasPublicas} />
         ) : (
           <>
             <Stack.Screen name="Main" component={PantallasPrivadas} />
-            <Stack.Screen
-              name="ArticuloDetalle"
-              component={ArticuloDetalleScreen}
-            />
+            <Stack.Screen name="ArticuloDetalle" component={ArticuloDetalleScreen} />
+            <Stack.Screen name="PartidoDetalle" component={PartidoDetalleScreen} />
+            <Stack.Screen name="TorneoDetalle" component={TorneoDetalleScreen} />
           </>
         )}
       </Stack.Navigator>
@@ -91,16 +84,10 @@ export default function AppNavigator() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = {
   contenedorCarga: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: 'center' as const,
+    alignItems: 'center' as const,
   },
-  iconoContenedor: {
-    alignItems: 'center',
-  },
-  iconoTexto: {
-    fontSize: 24,
-  },
-});
+};

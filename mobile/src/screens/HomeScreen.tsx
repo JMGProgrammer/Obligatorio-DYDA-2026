@@ -1,125 +1,31 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  FlatList,
-  ActivityIndicator,
-  RefreshControl,
-  StyleSheet,
-  TouchableOpacity,
-  Platform,
-} from 'react-native';
+import { View, Text, Image, FlatList, ActivityIndicator, RefreshControl, StyleSheet, TouchableOpacity } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import { articuloService } from '../services/articuloService';
+import { deportesService } from '../services/deportesService';
 import { ArticuloCard } from '../components/ArticuloCard';
-import { ArticuloReadDTO } from '../types';
+import { ArticuloReadDTO, PartidoReadDTO, StandingsReadDTO, TemporadaReadDTO } from '../types';
 
 export default function HomeScreen({ navigation }: any) {
-  const [articulos, setArticulos] = useState<ArticuloReadDTO[]>([]);
-  const [cargando, setCargando] = useState(true);
-  const [refrescando, setRefrescando] = useState(false);
+  const [articulos, setArticulos] = useState<ArticuloReadDTO[]>([]); const [partidos, setPartidos] = useState<PartidoReadDTO[]>([]);
+  const [tablas, setTablas] = useState<{ temporada: TemporadaReadDTO; filas: StandingsReadDTO[] }[]>([]); const [cargando, setCargando] = useState(true); const [refrescando, setRefrescando] = useState(false);
   const { state: authState, logout } = useAuth();
-
-  const cargarArticulos = async () => {
-    setCargando(true);
-    try {
-      const data = await articuloService.listarPublicados();
-      setArticulos(data);
-    } catch (error: any) {
-      console.error('Error cargando artículos:', error);
-    } finally {
-      setCargando(false);
-      setRefrescando(false);
-    }
-  };
-
-  useEffect(() => {
-    cargarArticulos();
-  }, []);
-
-  const renderItem = ({ item }: { item: ArticuloReadDTO }) => (
-    <ArticuloCard
-      articulo={item}
-      onPress={() => navigation.navigate('ArticuloDetalle', { slug: item.slug })}
-    />
-  );
-
-  if (cargando) {
-    return (
-      <View style={styles.contenedorCarga}>
-        <ActivityIndicator size="large" color="#2563eb" />
-      </View>
-    );
-  }
-
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.titulo}>Reporteros</Text>
-        <TouchableOpacity
-          style={styles.botonSalir}
-          onPress={async () => {
-            await logout();
-          }}
-        >
-          <Text style={styles.botonSalirTexto}>Salir</Text>
-        </TouchableOpacity>
-      </View>
-      <Text style={styles.subtitulo}>
-        {authState.usuario?.nombre ? `Hola, ${authState.usuario.nombre}` : ''}
-      </Text>
-      <FlatList
-        data={articulos}
-        renderItem={renderItem}
-        keyExtractor={(item) => String(item.id)}
-        contentContainerStyle={styles.lista}
-        refreshControl={
-          <RefreshControl refreshing={refrescando} onRefresh={cargarArticulos} />
-        }
-      />
-    </View>
-  );
+  const cargar = async () => { setCargando(true); try { const [noticias, temporadas] = await Promise.all([articuloService.listarPublicados(), deportesService.listarTemporadas()]); setArticulos(noticias); const activas = temporadas.filter((item) => item.estado !== 'finalizada'); const temporada = activas[0] ?? temporadas[0]; setPartidos(temporada ? await deportesService.listarPartidos(temporada.id) : []); setTablas(await Promise.all(activas.map(async (item) => ({ temporada: item, filas: await deportesService.listarTabla(item.id) })))); } catch (error) { console.error('Error cargando portada:', error); } finally { setCargando(false); setRefrescando(false); } };
+  useEffect(() => { cargar(); }, []);
+  if (cargando) return <SafeAreaView style={styles.carga} edges={['top']}><ActivityIndicator size="large" color="#2563eb" /></SafeAreaView>;
+  const grupos = agruparPartidos(partidos);
+  return <SafeAreaView style={styles.container} edges={['top']}><View style={styles.header}><View><Text style={styles.titulo}>Reporteros</Text><Text style={styles.subtitulo}>{authState.usuario?.nombre ? `Hola, ${authState.usuario.nombre}` : 'Toda la actualidad deportiva'}</Text></View><TouchableOpacity onPress={logout}><Text style={styles.salir}>Salir</Text></TouchableOpacity></View><FlatList ListHeaderComponent={<View><Text style={styles.seccion}>Próximos encuentros</Text>{Object.entries(grupos).map(([deporte, campeonatos]) => <View key={deporte}><View style={styles.deporte}><Ionicons name="trophy-outline" size={18} color="#2563eb" /><Text style={styles.deporteTexto}>{deporte}</Text></View>{Object.entries(campeonatos).map(([campeonato, encuentros]) => <Campeonato key={campeonato} nombre={campeonato} partidos={encuentros} navigation={navigation} />)}</View>)}<View style={styles.seccionFila}><Text style={styles.seccion}>Crónicas</Text><TouchableOpacity onPress={() => navigation.navigate('Noticias')}><Text style={styles.verMas}>Ver más</Text></TouchableOpacity></View></View>} data={articulos.slice(0, 3)} renderItem={({ item }) => <ArticuloCard articulo={item} onPress={() => navigation.navigate('ArticuloDetalle', { slug: item.slug })} />} keyExtractor={(item) => String(item.id)} contentContainerStyle={styles.lista} ListFooterComponent={<><Tablas tablas={tablas} /><View style={styles.footer}><Text style={styles.footerMarca}>REPORTEROS</Text><Text style={styles.footerTexto}>Información deportiva y crónicas uruguayas</Text><Text style={styles.copyright}>© {new Date().getFullYear()} Reporteros. Todos los derechos reservados.</Text></View></>} refreshControl={<RefreshControl refreshing={refrescando} onRefresh={() => { setRefrescando(true); cargar(); }} />} /></SafeAreaView>;
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f8fafc',
-    paddingTop: Platform.OS === 'android' ? 24 : 0,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    marginBottom: 16,
-  },
-  titulo: {
-    fontSize: 24,
-    fontWeight: '800',
-    color: '#0f172a',
-  },
-  subtitulo: {
-    fontSize: 16,
-    color: '#64748b',
-    marginHorizontal: 16,
-    marginBottom: 8,
-  },
-  botonSalir: {
-    padding: 8,
-  },
-  botonSalirTexto: {
-    fontSize: 14,
-    color: '#ef4444',
-    fontWeight: '600',
-  },
-  lista: {
-    paddingHorizontal: 4,
-    paddingBottom: 24,
-  },
-  contenedorCarga: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});
+function Campeonato({ nombre, partidos, navigation }: { nombre: string; partidos: PartidoReadDTO[]; navigation: any }) { return <View style={styles.campeonato}><View style={styles.campeonatoHeader}>{logoCampeonato(nombre) ? <Image source={logoCampeonato(nombre)} style={styles.logoCampeonato} resizeMode="contain" /> : <Ionicons name="trophy-outline" size={22} color="#2563eb" />}<View><Text style={styles.campeonatoTexto}>{nombre}</Text><Text style={styles.campeonatoSubtexto}>{partidos.length} partidos próximos</Text></View></View>{partidos.slice(0, 5).map((partido) => <PartidoCard key={partido.id} partido={partido} onPress={() => navigation.navigate('PartidoDetalle', { partidoId: partido.id })} />)}</View>; }
+function PartidoCard({ partido, onPress }: { partido: PartidoReadDTO; onPress: () => void }) { const fecha = new Date(partido.programadoEn); return <TouchableOpacity style={styles.partido} onPress={onPress} activeOpacity={0.75}><View style={styles.horario}><Text style={styles.fecha}>{fecha.toLocaleDateString('es-UY')}</Text><Text style={styles.hora}>{fecha.toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit' })}</Text></View><View style={styles.equipos}>{equipo(partido.equipoLocalNombre)}{equipo(partido.equipoVisitanteNombre)}</View><Ionicons name="chevron-forward" size={18} color="#94a3b8" /></TouchableOpacity>; }
+function equipo(nombre: string) { const logo = logoEquipo(nombre); return <View style={styles.equipo} key={nombre}><View style={styles.escudo}>{logo ? <Image source={logo} style={styles.logo} resizeMode="contain" /> : <Text style={styles.sinLogo}>—</Text>}</View><Text style={styles.nombreEquipo} numberOfLines={1}>{nombre}</Text></View>; }
+function agruparPartidos(partidos: PartidoReadDTO[]) { return partidos.filter((item) => item.estado === 'programado').reduce<Record<string, Record<string, PartidoReadDTO[]>>>((resultado, partido) => { const deporte = partido.deporteNombre || 'Otros deportes'; const campeonato = partido.competicionNombre || 'Sin campeonato'; resultado[deporte] ??= {}; resultado[deporte][campeonato] ??= []; resultado[deporte][campeonato].push(partido); return resultado; }, {}); }
+function logoEquipo(nombre: string) { const slug = normalizar(nombre); const logos: Record<string, any> = { danubio: require('../../assets/teams/football/danubio.png'), penarol: require('../../assets/teams/football/penarol.png'), nacional: require('../../assets/teams/football/nacional.png'), juventud: require('../../assets/teams/football/juventud-lp.png'), 'juventud-de-las-piedras': require('../../assets/teams/football/juventud-lp.png'), 'deportivo-maldonado': require('../../assets/teams/football/dep-maldonado.png'), 'montevideo-city-torque': require('../../assets/teams/football/torque.png'), torque: require('../../assets/teams/football/torque.png'), 'defensor-sporting': require('../../assets/teams/football/defensor-sporting.webp'), liverpool: require('../../assets/teams/football/liverpool.webp'), wanderers: require('../../assets/teams/football/wanderers.webp'), 'penarol-basquetbol': require('../../assets/teams/basketball/penarol-basquetbol.png'), 'nacional-basquetbol': require('../../assets/teams/basketball/nacional-basquetbol.png') }; return logos[slug]; }
+function logoCampeonato(nombre: string) { const slug = normalizar(nombre); const logos: Record<string, any> = { 'campeonato-uruguayo': require('../../assets/competitions/campeonato-uruguayo.png'), 'liga-uruguaya-de-basquetbol': require('../../assets/competitions/liga-uruguaya-basquetbol.png'), 'liga-de-ascenso': require('../../assets/competitions/liga-de-ascenso.png'), dta: require('../../assets/competitions/dta.png') }; return logos[slug]; }
+function normalizar(valor: string) { return valor.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''); }
+function Tablas({ tablas }: { tablas: { temporada: TemporadaReadDTO; filas: StandingsReadDTO[] }[] }) { return <View><Text style={styles.seccion}>Posiciones</Text>{tablas.map(({ temporada, filas }) => <View style={styles.tabla} key={temporada.id}><Text style={styles.tablaTitulo}>{temporada.competicionNombre}</Text><Text style={styles.tablaTemporada}>{temporada.etiqueta}</Text>{filas.slice(0, 3).map((fila, indice) => <View style={styles.filaTabla} key={fila.equipoId}><Text style={styles.posicion}>{indice + 1}</Text><Text style={styles.nombreTabla}>{fila.equipoNombre}</Text><Text style={styles.puntos}>{fila.pts} pts</Text></View>)}</View>)}</View>; }
+
+const styles = StyleSheet.create({ container: { flex: 1, backgroundColor: '#f8fafc' }, carga: { flex: 1, alignItems: 'center', justifyContent: 'center' }, header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: 16, paddingBottom: 8 }, titulo: { color: '#0f172a', fontSize: 28, fontWeight: '800' }, subtitulo: { color: '#64748b', fontSize: 14, marginTop: 2 }, salir: { color: '#dc2626', fontWeight: '700' }, lista: { paddingBottom: 24 }, seccion: { color: '#0f172a', fontSize: 21, fontWeight: '800', margin: 16, marginBottom: 10 }, seccionFila: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginRight: 16 }, verMas: { color: '#2563eb', fontWeight: '700' }, deporte: { flexDirection: 'row', alignItems: 'center', gap: 7, marginHorizontal: 16, marginTop: 7, marginBottom: 7 }, deporteTexto: { color: '#1d4ed8', fontSize: 14, fontWeight: '800', textTransform: 'uppercase' }, campeonato: { backgroundColor: '#fff', borderRadius: 18, marginHorizontal: 12, marginBottom: 14, padding: 14, borderWidth: 1, borderColor: '#e2e8f0' }, campeonatoHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10 }, logoCampeonato: { width: 34, height: 34 }, campeonatoTexto: { color: '#0f172a', fontSize: 16, fontWeight: '800' }, campeonatoSubtexto: { color: '#64748b', fontSize: 12, marginTop: 2 }, partido: { flexDirection: 'row', alignItems: 'center', backgroundColor: '#f8fafc', borderRadius: 12, padding: 11, marginTop: 7 }, horario: { width: 70, alignItems: 'center' }, fecha: { color: '#64748b', fontSize: 10 }, hora: { color: '#0f172a', fontWeight: '800', marginTop: 3 }, equipos: { flex: 1, gap: 6 }, equipo: { flexDirection: 'row', alignItems: 'center', gap: 8 }, escudo: { width: 25, height: 25, alignItems: 'center', justifyContent: 'center' }, logo: { width: 25, height: 25 }, sinLogo: { color: '#94a3b8', fontSize: 18 }, nombreEquipo: { flex: 1, color: '#0f172a', fontSize: 15, fontWeight: '700' }, tabla: { backgroundColor: '#fff', marginHorizontal: 12, marginBottom: 10, borderRadius: 14, padding: 14 }, tablaTitulo: { color: '#0f172a', fontSize: 16, fontWeight: '800' }, tablaTemporada: { color: '#64748b', fontSize: 12, marginBottom: 5 }, filaTabla: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderTopWidth: 1, borderTopColor: '#f1f5f9' }, posicion: { width: 24, color: '#2563eb', fontWeight: '800' }, nombreTabla: { flex: 1, color: '#334155', fontWeight: '600' }, puntos: { color: '#0f172a', fontWeight: '800' }, footer: { alignItems: 'center', borderTopWidth: 1, borderTopColor: '#e2e8f0', marginTop: 20, paddingVertical: 24 }, footerMarca: { color: '#1d4ed8', fontWeight: '900', letterSpacing: 2 }, footerTexto: { color: '#64748b', fontSize: 12, marginTop: 7 }, copyright: { color: '#94a3b8', fontSize: 11, marginTop: 10 } });

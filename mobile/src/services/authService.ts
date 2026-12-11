@@ -15,6 +15,7 @@ export const authService = {
       '/api/v1/auth/login',
       { correo: dto.email, password: dto.password }
     );
+    data.usuario = normalizarUsuario(data.usuario);
     if (data.token) {
       await guardarToken(data.token);
     }
@@ -29,7 +30,7 @@ export const authService = {
       '/api/v1/auth/registro',
       { correo: dto.email, nombreMostrado: dto.nombre, password: dto.password }
     );
-    return data;
+    return normalizarUsuario(data);
   },
 
   /**
@@ -37,7 +38,7 @@ export const authService = {
    */
   async me(): Promise<UsuarioInfoDTO> {
     const { data } = await api.get<UsuarioInfoDTO>('/api/v1/auth/me');
-    return data;
+    return normalizarUsuario(data);
   },
 
   /**
@@ -55,3 +56,7 @@ export const authService = {
     return !!token;
   },
 };
+
+function normalizarUsuario(usuario: any): UsuarioInfoDTO {
+  return { id: usuario.id, nombre: usuario.nombre ?? usuario.nombreMostrado ?? '', email: usuario.email ?? usuario.correo ?? '', rol: usuario.rol ?? '', activo: usuario.activo ?? true };
+}

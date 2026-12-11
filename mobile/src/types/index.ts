@@ -20,6 +20,7 @@ export interface UsuarioInfoDTO {
   nombre: string;
   email: string;
   rol: string;
+  activo: boolean;
 }
 
 export interface ArticuloReadDTO {
@@ -34,6 +35,47 @@ export interface ArticuloReadDTO {
   autorId: number;
 }
 
+export interface TemporadaReadDTO {
+  id: number;
+  competicionId: number;
+  competicionNombre: string;
+  etiqueta: string;
+  inicio: string;
+  fin: string;
+  estado: string;
+}
+export interface CompeticionReadDTO { id: number; deporteId: number; deporteNombre: string; nombre: string; ambito: string; formato: string; }
+
+export interface PartidoReadDTO {
+  id: number;
+  temporadaId: number;
+  competicionNombre: string;
+  deporteNombre: string;
+  equipoLocalNombre: string;
+  equipoVisitanteNombre: string;
+  programadoEn: string;
+  estado: string;
+  puntosLocal: number | null;
+  puntosVisitante: number | null;
+  fuenteTitulo?: string | null;
+  publicadoEn?: string | null;
+  actualizadoEn?: string;
+  version?: number;
+}
+
+export interface StandingsReadDTO {
+  equipoId: number;
+  equipoNombre: string;
+  pj: number;
+  pg: number;
+  pe: number;
+  pp: number;
+  gf: number;
+  gc: number;
+  dg: number;
+  pts: number;
+}
+
 export interface AuthState {
   token: string | null;
   usuario: UsuarioInfoDTO | null;
@@ -46,6 +88,9 @@ export type RootStackParamList = {
   Registro: undefined;
   Home: undefined;
   ArticuloDetalle: { slug: string };
+  PartidoDetalle: { partidoId: number };
+  TorneoDetalle: { competicionId: number };
+  Noticias: undefined;
   Perfil: undefined;
   // Pantallas internas del stack (envueltas en navegadores anidados)
   Auth: undefined;
