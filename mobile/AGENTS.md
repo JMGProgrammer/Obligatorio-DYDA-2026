@@ -41,3 +41,10 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Alcance de autenticación (v1.0)
+
+- No se implementa **Refresh Token** en v1.0. La API de REPORTEROS no expone endpoint de refresh y el JWT tiene expiración de 8 horas.
+- Cuando el token expira, la API responde `401`; el interceptor de `mobile/src/api/index.ts` elimina el token almacenado y dispara el logout. El usuario debe volver a hacer login.
+- La validación local de expiración (`tokenEstaExpirado` en `AuthContext`) evita llamar a `/api/v1/auth/me` con un token claramente vencido, pero no renueva la sesión.
+- Si en el futuro se requiere sesión larga, se debe agregar un endpoint `POST /api/v1/auth/refresh` en la API y su consumo en el móvil.
