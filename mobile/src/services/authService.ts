@@ -1,4 +1,5 @@
 import { api, guardarToken, eliminarToken, obtenerToken } from '../api';
+import { ENDPOINTS } from '../api/endpoints';
 import {
   LoginRequestDTO,
   LoginResponseDTO,
@@ -12,7 +13,7 @@ export const authService = {
    */
   async login(dto: LoginRequestDTO): Promise<LoginResponseDTO> {
     const { data } = await api.post<LoginResponseDTO>(
-      '/api/v1/auth/login',
+      ENDPOINTS.auth.login,
       { correo: dto.email, password: dto.password }
     );
     data.usuario = normalizarUsuario(data.usuario);
@@ -27,7 +28,7 @@ export const authService = {
    */
   async registro(dto: UsuarioRegistroDTO): Promise<UsuarioInfoDTO> {
     const { data } = await api.post<UsuarioInfoDTO>(
-      '/api/v1/auth/registro',
+      ENDPOINTS.auth.registro,
       { correo: dto.email, nombreMostrado: dto.nombre, password: dto.password }
     );
     return normalizarUsuario(data);
@@ -37,7 +38,7 @@ export const authService = {
    * Obtiene el perfil del usuario autenticado.
    */
   async me(): Promise<UsuarioInfoDTO> {
-    const { data } = await api.get<UsuarioInfoDTO>('/api/v1/auth/me');
+    const { data } = await api.get<UsuarioInfoDTO>(ENDPOINTS.auth.me);
     return normalizarUsuario(data);
   },
 

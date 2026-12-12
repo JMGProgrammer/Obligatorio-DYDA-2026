@@ -1,6 +1,7 @@
 import { default as axios, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import * as SecureStore from 'expo-secure-store';
 import { API_BASE_URL } from './endpoints';
+import { Alert } from 'react-native';
 
 const TOKEN_KEY = 'reporteros_token';
 
@@ -50,11 +51,17 @@ api.interceptors.request.use(
 
 /**
  * Interceptor de response: si el token expiró (401), lo elimina y puede disparar logout.
+ * Si hay conflicto de versión (409), notifica al consumidor para que ofrezca reintentar.
  */
 let logoutCallback: (() => void) | null = null;
+let conflictoCallback: (() => void) | null = null;
 
 export const onTokenExpirado = (callback: () => void) => {
   logoutCallback = callback;
+};
+
+export const onConflictoVersion = (callback: () => void) => {
+  conflictoCallback = callback;
 };
 
 api.interceptors.response.use(
@@ -65,7 +72,23 @@ api.interceptors.response.use(
       if (logoutCallback) {
         logoutCallback();
       }
+      return Promise.reject(error);
     }
+
+    if (error.response?.status === 409) {
+      Alert.alert(
+        'Conflicto de versión',
+        'El registro fue modificado por otro usuario. Refrescá la pantalla y volvé a intentar.',
+        [
+          { text: 'OK', style: 'cancel' },
+        ]
+      );
+      if (conflictoCallback) {
+        conflictoCallback();
+      }
+      return Promise.reject(error);
+    }
+
     return Promise.reject(error);
   }
 );

@@ -1,27 +1,28 @@
 import { api } from '../api';
+import { API_BASE_URL, ENDPOINTS } from '../api/endpoints';
 import { CompeticionReadDTO, PartidoReadDTO, StandingsReadDTO, TemporadaReadDTO } from '../types';
 
 export const deportesService = {
-  async listarCompeticiones(): Promise<CompeticionReadDTO[]> { const { data } = await api.get<CompeticionReadDTO[]>('/api/v1/competiciones'); return data; },
+  async listarCompeticiones(): Promise<CompeticionReadDTO[]> {
+    const { data } = await api.get<CompeticionReadDTO[]>(ENDPOINTS.competiciones.listar);
+    return data;
+  },
   async listarTemporadas(): Promise<TemporadaReadDTO[]> {
-    const { data } = await api.get<TemporadaReadDTO[]>('/api/v1/temporadas');
+    const { data } = await api.get<TemporadaReadDTO[]>(ENDPOINTS.temporadas.listar);
     return data;
   },
-
   async listarPartidos(temporadaId: number): Promise<PartidoReadDTO[]> {
-    const { data } = await api.get<PartidoReadDTO[]>(
-      `/api/v1/partidos/por-temporada/${temporadaId}`
-    );
+    const { data } = await api.get<PartidoReadDTO[]>(ENDPOINTS.partidos.porTemporada(temporadaId));
     return data;
   },
-
   async listarTabla(temporadaId: number): Promise<StandingsReadDTO[]> {
-    const { data } = await api.get<StandingsReadDTO[]>(`/api/v1/temporadas/${temporadaId}/clasificacion`);
+    const { data } = await api.get<StandingsReadDTO[]>(ENDPOINTS.temporadas.clasificacion(temporadaId));
     return data;
   },
-
   async obtenerPartido(id: number): Promise<PartidoReadDTO> {
-    const { data } = await api.get<PartidoReadDTO>(`/api/v1/partidos/${id}`);
+    const { data } = await api.get<PartidoReadDTO>(ENDPOINTS.partidos.detalle(id));
     return data;
   },
 };
+
+export { API_BASE_URL };

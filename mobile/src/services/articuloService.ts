@@ -1,4 +1,5 @@
 import { api } from '../api';
+import { ENDPOINTS } from '../api/endpoints';
 import { ArticuloReadDTO } from '../types';
 
 export const articuloService = {
@@ -6,7 +7,7 @@ export const articuloService = {
    * Lista los artículos publicados (público).
    */
   async listarPublicados(): Promise<ArticuloReadDTO[]> {
-    const { data } = await api.get<ArticuloReadDTO[]>('/api/v1/articulos');
+    const { data } = await api.get<ArticuloReadDTO[]>(ENDPOINTS.articulos.listar);
     return data;
   },
 
@@ -14,9 +15,7 @@ export const articuloService = {
    * Obtiene el detalle de un artículo por su slug (público).
    */
   async obtenerPorSlug(slug: string): Promise<ArticuloReadDTO> {
-    const { data } = await api.get<ArticuloReadDTO>(
-      `/api/v1/articulos/${slug}`
-    );
+    const { data } = await api.get<ArticuloReadDTO>(ENDPOINTS.articulos.detalle(slug));
     return data;
   },
 };

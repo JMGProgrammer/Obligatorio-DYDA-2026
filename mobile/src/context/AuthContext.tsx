@@ -6,7 +6,33 @@ import React, {
   ReactNode,
 } from 'react';
 import { authService } from '../services/authService';
+import { obtenerToken, eliminarToken } from '../api';
 import { AuthState } from '../types';
+
+const SEGUNDOS_MARGEN_EXPIRACION = 60;
+
+/**
+ * Decodifica el payload del JWT sin verificar la firma y determina si ya expiró.
+ * Se usa para evitar llamar al servidor con un token claramente vencido.
+ */
+function tokenEstaExpirado(token: string): boolean {
+  try {
+    const payload = token.split('.')[1];
+    if (!payload) return true;
+    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
+    const json = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    const { exp } = JSON.parse(json);
+    if (!exp) return true;
+    return Date.now() / 1000 >= exp - SEGUNDOS_MARGEN_EXPIRACION;
+  } catch {
+    return true;
+  }
+}
 
 const AuthContext = createContext<{
   state: AuthState;
@@ -90,11 +116,19 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const checkAuth = async () => {
     try {
-      const tieneToken = await authService.tieneToken();
-      if (tieneToken) {
+      const token = await obtenerToken();
+      if (token) {
+        if (tokenEstaExpirado(token)) {
+          await eliminarToken();
+          setState({
+            token: null,
+            usuario: null,
+            isAuthenticated: false,
+            isLoading: false,
+          });
+          return;
+        }
         const usuario = await authService.me();
-        const { obtenerToken } = await import('../api');
-        const token = await obtenerToken();
         setState({
           token,
           usuario,
@@ -110,6 +144,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
         });
       }
     } catch {
+      await eliminarToken();
       setState({
         token: null,
         usuario: null,
