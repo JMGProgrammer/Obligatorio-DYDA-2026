@@ -2192,3 +2192,86 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 }
 
 .ed-skel-headlines .ed-skel-group { gap: 0.7rem; }
+
+/* === PÁGINAS DE ERROR (REPORTEROS MARCA) === */
+.rp-error-page {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-4);
+    background-color: var(--bg-canvas);
+}
+
+.rp-error-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+    padding: var(--sp-7);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-md);
+}
+
+.rp-error-brand {
+    margin-bottom: var(--sp-5);
+}
+
+.rp-error-logo {
+    display: block;
+}
+
+.rp-error-title {
+    font-family: var(--font-interface);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    color: var(--ink-primary);
+    margin: 0 0 var(--sp-3) 0;
+    letter-spacing: -0.02em;
+}
+
+.rp-error-message {
+    font-size: 0.95rem;
+    color: var(--ink-secondary);
+    margin: 0 0 var(--sp-6) 0;
+    line-height: 1.6;
+}
+
+.rp-error-actions {
+    display: flex;
+    gap: var(--sp-3);
+    justify-content: center;
+}
+
+.rp-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    font-family: var(--font-interface);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.48rem 0.9rem;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    white-space: nowrap;
+}
+
+.rp-btn-accent {
+    background-color: var(--bg-selected);
+    color: var(--accent-uy);
+    border: 1px solid var(--accent-primary);
+}
+
+.rp-btn-accent:hover {
+    background-color: var(--accent-uy);
+    border-color: var(--accent-primary);
+    color: var(--bg-canvas);
+    transform: translateY(-1px);
+}

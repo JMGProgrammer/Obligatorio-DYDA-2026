@@ -16,7 +16,7 @@ type ArticuloDetalleRouteProp = RouteProp<RootStackParamList, 'ArticuloDetalle'>
 
 export default function ArticuloDetalleScreen() {
   const route = useRoute<ArticuloDetalleRouteProp>();
-  const navigation = useNavigation();
+  const navigation = useNavigation<any>();
   const { slug } = route.params;
 
   const [articulo, setArticulo] = useState<ArticuloReadDTO | null>(null);
@@ -27,14 +27,14 @@ export default function ArticuloDetalleScreen() {
       try {
         const data = await articuloService.obtenerPorSlug(slug);
         setArticulo(data);
-      } catch (error) {
-        console.error('Error cargando artículo:', error);
+      } catch {
+        navigation.navigate('Error', { titulo: 'Artículo no disponible', mensaje: 'No se pudo cargar el artículo. Volvé a intentarlo.' });
       } finally {
         setCargando(false);
       }
     };
     cargar();
-  }, [slug]);
+  }, [slug, navigation]);
 
   if (cargando) {
     return (

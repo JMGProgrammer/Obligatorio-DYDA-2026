@@ -92,6 +92,8 @@ export type RootStackParamList = {
   TorneoDetalle: { competicionId: number };
   Noticias: undefined;
   Perfil: undefined;
+  Error: { mensaje?: string; titulo?: string; onReintentar?: () => void };
+  NotFound: undefined;
   // Pantallas internas del stack (envueltas en navegadores anidados)
   Auth: undefined;
   Main: undefined;

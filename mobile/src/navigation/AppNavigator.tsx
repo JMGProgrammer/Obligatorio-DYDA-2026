@@ -14,6 +14,8 @@ import NoticiasScreen from '../screens/NoticiasScreen';
 import PartidoDetalleScreen from '../screens/PartidoDetalleScreen';
 import TorneosScreen from '../screens/TorneosScreen';
 import TorneoDetalleScreen from '../screens/TorneoDetalleScreen';
+import ErrorScreen from '../screens/ErrorScreen';
+import NotFoundScreen from '../screens/NotFoundScreen';
 import { RootStackParamList } from '../types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -77,6 +79,8 @@ export default function AppNavigator() {
             <Stack.Screen name="ArticuloDetalle" component={ArticuloDetalleScreen} />
             <Stack.Screen name="PartidoDetalle" component={PartidoDetalleScreen} />
             <Stack.Screen name="TorneoDetalle" component={TorneoDetalleScreen} />
+            <Stack.Screen name="Error" component={ErrorScreen} />
+            <Stack.Screen name="NotFound" component={NotFoundScreen} />
           </>
         )}
       </Stack.Navigator>

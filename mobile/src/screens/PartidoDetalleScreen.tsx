@@ -10,9 +10,15 @@ import { logoCampeonato, logoEquipo } from '../constants/sportsAssets';
 
 type Ruta = RouteProp<RootStackParamList, 'PartidoDetalle'>;
 export default function PartidoDetalleScreen() {
-  const route = useRoute<Ruta>(); const navigation = useNavigation();
+  const route = useRoute<Ruta>(); const navigation = useNavigation<any>();
   const [partido, setPartido] = useState<PartidoReadDTO | null>(null); const [cargando, setCargando] = useState(true);
-  useEffect(() => { deportesService.obtenerPartido(route.params.partidoId).then(setPartido).catch(console.error).finally(() => setCargando(false)); }, [route.params.partidoId]);
+  useEffect(() => {
+    deportesService
+      .obtenerPartido(route.params.partidoId)
+      .then(setPartido)
+      .catch(() => navigation.navigate('Error', { titulo: 'Partido no disponible', mensaje: 'No se pudo cargar el partido. Intento de nuevo más tarde.' }))
+      .finally(() => setCargando(false));
+  }, [route.params.partidoId, navigation]);
   if (cargando) return <SafeAreaView style={styles.carga}><ActivityIndicator size="large" color="#2563eb" /></SafeAreaView>;
   if (!partido) return <SafeAreaView style={styles.carga}><Text>No se pudo cargar el partido.</Text></SafeAreaView>;
   const fecha = new Date(partido.programadoEn);

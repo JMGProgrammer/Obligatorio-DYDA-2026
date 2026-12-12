@@ -36,8 +36,10 @@ export default function TorneoDetalleScreen() {
         setTabla(posiciones);
         setPartidos(encuentros);
       }
-    })().catch(console.error).finally(() => setCargando(false));
-  }, [route.params.competicionId]);
+    })()
+      .catch(() => navigation.navigate('Error', { titulo: 'Torneo no disponible', mensaje: 'No se pudo cargar el torneo. Intentalo de nuevo.' }))
+      .finally(() => setCargando(false));
+  }, [route.params.competicionId, navigation]);
 
   if (cargando) return <SafeAreaView style={styles.carga}><ActivityIndicator size="large" color="#2563eb" /></SafeAreaView>;
 
