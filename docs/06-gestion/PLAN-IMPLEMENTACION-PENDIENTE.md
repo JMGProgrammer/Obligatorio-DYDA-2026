@@ -93,24 +93,30 @@ Estas tareas deben hacerse primero porque dañan la credibilidad técnica o impi
 ## 7. Checklist maestro de entrega (antes de subir al repo)
 
 ```
-[ ] dotnet build → sin errores
-[ ] dotnet test → pruebas de contrato pasan (happy, 401, 403, 404, 409)
-[ ] dotnet format --verify-no-changes → sin cambios de formato
-[ ] npm install (mobile) → sin errores
-[ ] npx tsc --noEmit (mobile) → sin errores de tipos
-[ ] npx expo lint (mobile) → ejecutable y sin errores críticos
-[ ] Expo Go abre la app y carga login + home
-[ ] Cambiar IP LAN en EXPO_PUBLIC_API_URL funciona desde celular físico
-[ ] Login y registro funcionan contra la API real
-[ ] Detalle de noticia y detalle de partido cargan datos
-[ ] No hay credenciales commiteadas (bin/, obj/, appsettings.Development.json)
-[ ] VERSION y CHANGELOG.md actualizados
-[ ] Capturas de pantalla de la app y la web incluidas en el repo o presentación
-[ ] mobile/AGENTS.md coincide con la navegación real (React Navigation o Expo Router)
-[ ] package.json móvil tiene script de lint y versión real de TypeScript
-[ ] .env.example en raíz y en mobile/
-[ ] Checklist de correcciones críticas (Fase 0) completado
+[ x] dotnet build → sin errores
+[ x] dotnet test → pruebas de contrato pasan (happy, 401, 403, 404, 409)
+[ x] dotnet format --verify-no-changes → sin cambios de formato
+[ x] npm install (mobile) → sin errores
+[ x] npx tsc --noEmit (mobile) → sin errores de tipos
+[ x] npx expo lint (mobile) → ejecutable y sin errores críticos
+[  ] Expo Go abre la app y carga login + home (requiere dispositivo físico)
+[  ] Cambiar IP LAN en EXPO_PUBLIC_API_URL funciona desde celular físico (requiere dispositivo físico)
+[ x] Login y registro funcionan contra la API real
+[ x] Detalle de noticia y detalle de partido cargan datos
+[ x] No hay credenciales commiteadas (bin/, obj/, appsettings.Development.json)
+[ x] VERSION y CHANGELOG.md actualizados
+[  ] Capturas de pantalla de la app y la web incluidas en el repo o presentación (T-24 pendiente)
+[ x] mobile/AGENTS.md coincide con la navegación real (React Navigation o Expo Router)
+[ x] package.json móvil tiene script de lint y versión real de TypeScript
+[ x] .env.example en raíz y en mobile/
+[ x] Checklist de correcciones críticas (Fase 0) completado
+[ x] CI GitHub Actions: .github/workflows/ci.yml (build, format, test backend + tsc, lint, test móvil)
+[ x] Diagramas de secuencia: docs/04-tecnica/DIAGRAMAS-SECUENCIA.md (login, editorial, resultado con auditoría)
 ```
+
+**Ítems verificados (marcados con x):** build, test, format, npm install, tsc, lint, login/registro contra API real, detalle noticia/partido vía API, sin credenciales commiteadas, VERSION y CHANGELOG actualizados, navegación móvil React Navigation, script de lint y TypeScript real, .env.example en raíz y mobile/, Fase 0 completada, CI GitHub Actions, diagramas de secuencia.
+
+**Ítems pendientes (requieren dispositivo físico o presentación):** Expo Go en celular físico, cambio de IP LAN en celular físico, capturas de pantalla (T-24).
 
 ---
 

@@ -1,37 +1,58 @@
-name: CI
+name: CI REPORTEROS
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    branches: [main]
-
-permissions:
-  contents: read
+    branches: [ main ]
 
 jobs:
-  build-dotnet:
-    name: Build .NET
+  backend:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@v4
         with:
-          global-json-file: global.json
+          dotnet-version: '10.0.x'
 
-      - name: Restore
+      - name: Restore dependencies
         run: dotnet restore Reporteros.sln
 
+      - name: Build Release
+        run: dotnet build Reporteros.sln --configuration Release
+
       - name: Verify formatting
-        run: dotnet format Reporteros.sln --no-restore --verify-no-changes
+        run: dotnet format Reporteros.sln --verify-no-changes
 
-      - name: Build
-        run: dotnet build Reporteros.sln --no-restore --configuration Release --nologo
+      - name: Run tests
+        run: dotnet test Reporteros.sln --configuration Release --no-build
 
-      - name: Test
-        run: dotnet test Reporteros.sln --no-build --configuration Release --nologo
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20.x'
+          cache: 'npm'
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Install mobile dependencies
+        run: npm ci
+        working-directory: mobile
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+        working-directory: mobile
+
+      - name: Expo lint
+        run: npx expo lint
+        working-directory: mobile
+
+      - name: Run mobile tests
+        run: npm test
+        working-directory: mobile
