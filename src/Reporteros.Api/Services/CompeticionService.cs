@@ -32,7 +32,8 @@ namespace Reporteros.Api.Services
                     Nombre = c.Nombre,
                     Ambito = c.Ambito,
                     Formato = c.Formato
-                    ,UrlLogo = c.UrlLogo
+                    ,
+                    UrlLogo = c.UrlLogo
                 })
                 .ToListAsync(cancellationToken);
         }
@@ -54,7 +55,8 @@ namespace Reporteros.Api.Services
                     Nombre = c.Nombre,
                     Ambito = c.Ambito,
                     Formato = c.Formato
-                    ,UrlLogo = c.UrlLogo
+                    ,
+                    UrlLogo = c.UrlLogo
                 })
                 .FirstOrDefaultAsync(cancellationToken);
         }
