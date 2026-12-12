@@ -66,6 +66,17 @@ Pendientes: pruebas Blazor en vivo (`TC-API-01` y `TC-API-02`), checklist manual
 ### Corregido - 2026-12-11
 - Documentación de seguridad: detalle de orígenes CORS permitidos (desarrollo/producción) y plan de rotación de credenciales de base de datos (entorno MySQL local; referencia histórica a Aiven en Git hasta `09d96ca`, el archivo ya no se versiona).
 
+## [v1.0.0] - 2026-12-11
+### Liberado
+- Primera liberación formal de REPORTEROS (Obligatorio DYDA 2026).
+- Stack: ASP.NET Core Web API (.NET 10) + Blazor Web App + cliente móvil Expo + React Native, MySQL local vía EF Core.
+- API: auth JWT (`POST /api/v1/auth/login`, `GET /api/v1/auth/me`), roles `admin`/`editor`/`revisor`/`visitante`, CORS explícito (política `ReporterosClientes` con orígenes permitidos en `Cors:OrígenesPermitidos`), pruebas de contrato (30/30 pruebas verdes: happy path, 401, 403, 404, 409, CORS), migraciones y seed aplicados en MySQL local.
+- Web Blazor: portada, competiciones, partidos, clasificación, noticias, equipos, panel administrativo, autenticación JWT persistida en `sessionStorage`.
+- Móvil (Expo/React Native): login, registro, home, noticias, partidos, torneos, perfiles, endpoints centralizados en `mobile/src/api/endpoints.ts`.
+- VERSION: v1.0.0
+
+## [No liberado]
+
 ## W3 — Noticias, fichas y clasificaciones · 2026-11-16
 ### Añadido
 - Endpoint `GET /api/v1/partidos/{id}` en API (`PartidosController`, `IPartidoService`, `PartidoService`) y método `GetPartidoPorIdAsync` en `ReporterosApiClient`.
