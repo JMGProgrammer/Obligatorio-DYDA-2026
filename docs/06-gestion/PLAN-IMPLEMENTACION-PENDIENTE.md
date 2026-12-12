@@ -110,11 +110,14 @@ Estas tareas deben hacerse primero porque dañan la credibilidad técnica o impi
 [ x] package.json móvil tiene script de lint y versión real de TypeScript
 [ x] .env.example en raíz y en mobile/
 [ x] Checklist de correcciones críticas (Fase 0) completado
-[ x] CI GitHub Actions: .github/workflows/ci.yml (build, format, test backend + tsc, lint, test móvil)
-[ x] Diagramas de secuencia: docs/04-tecnica/DIAGRAMAS-SECUENCIA.md (login, editorial, resultado con auditoría)
+[ x] CI GitHub Actions: .github/workflows/ci.yml (build, format, test backend + tsc, lint, test móvil) (T-21)
+[ x] Diagramas de secuencia: docs/04-tecnica/DIAGRAMAS-SECUENCIA.md (login, editorial, resultado con auditoría) (T-20)
+[ x] Despliegue documentado: docs/04-tecnica/DEPLOYMENT.md (API + móvil, sin despliegue real por contexto académico) (T-21)
+[ x] README móvil: mobile/README.md con pasos para evaluador externo (T-25)
+[  ] Capturas de pantalla de la app y la web incluidas en el repo o presentación (T-24, requiere dispositivo físico)
 ```
 
-**Ítems verificados (marcados con x):** build, test, format, npm install, tsc, lint, login/registro contra API real, detalle noticia/partido vía API, sin credenciales commiteadas, VERSION y CHANGELOG actualizados, navegación móvil React Navigation, script de lint y TypeScript real, .env.example en raíz y mobile/, Fase 0 completada, CI GitHub Actions, diagramas de secuencia.
+**Ítems verificados (marcados con x):** build, test, format, npm install, tsc, lint, login/registro contra API real, detalle noticia/partido vía API, sin credenciales commiteadas, VERSION y CHANGELOG actualizados, navegación móvil React Navigation, script de lint y TypeScript real, .env.example en raíz y mobile/, Fase 0 completada, CI GitHub Actions, diagramas de secuencia, despliegue documentado, README móvil.
 
 **Ítems pendientes (requieren dispositivo físico o presentación):** Expo Go en celular físico, cambio de IP LAN en celular físico, capturas de pantalla (T-24).
 
