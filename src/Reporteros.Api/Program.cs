@@ -34,6 +34,30 @@ builder.Services.AddRateLimiter(options =>
     };
 });
 
+// CORS: Blazor Web (http://localhost:5188 / https://localhost:7189) y el futuro
+// cliente móvil consumen la API desde otros orígenes. La lista explícita de
+// orígenes se configura en Cors:OrígenesPermitidos (appsettings.json o variables
+// de entorno). En desarrollo se usan por defecto los orígenes de Blazor. En
+// producción la lista debe definirse explícitamente; con la lista vacía la API
+// no acepta ningún origen de cliente (failsafe, sin wildcard con credenciales).
+var origenesPermitidos = builder.Configuration
+    .GetSection("Cors:OrígenesPermitidos")
+    .Get<string[]>()
+    ?? (builder.Environment.IsDevelopment()
+        ? new[] { "http://localhost:5188", "https://localhost:7189" }
+        : Array.Empty<string>());
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReporterosClientes", politica =>
+    {
+        politica.WithOrigins(origenesPermitidos)
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 // Autenticacion JWT (para Web y futuro cliente movil).
 if (string.IsNullOrWhiteSpace(builder.Configuration["Jwt:Key"]) && builder.Environment.IsDevelopment())
 {
@@ -116,6 +140,8 @@ else
 
 app.UseHttpsRedirection();
 app.UseRateLimiter();
+
+app.UseCors("ReporterosClientes");
 
 app.UseAuthentication();
 app.UseAuthorization();

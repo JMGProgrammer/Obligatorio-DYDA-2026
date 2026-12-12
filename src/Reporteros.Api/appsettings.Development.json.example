@@ -5,6 +5,12 @@
       "Microsoft.AspNetCore": "Warning"
     }
   },
+  "Cors": {
+    "OrígenesPermitidos": [
+      "http://localhost:5188",
+      "https://localhost:7189"
+    ]
+  },
   "ConnectionStrings": {
     "DefaultConnection": "Server=<HOST_AIVEN>;Port=<PORT>;Database=<DB>;User=<USER>;Password=<PASSWORD>;SslMode=Required;SslCa=<RUTA_LOCAL_AL_CERTIFICADO>"
   },
