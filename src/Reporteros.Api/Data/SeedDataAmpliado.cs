@@ -92,7 +92,6 @@ public static class SeedDataAmpliado
         new() { Id = 12, TemporadaId = 1, EquipoId = 12 },
         new() { Id = 13, TemporadaId = 1, EquipoId = 13 },
         new() { Id = 14, TemporadaId = 1, EquipoId = 14 },
-        new() { Id = 15, TemporadaId = 1, EquipoId = 15 },
         new() { Id = 16, TemporadaId = 1, EquipoId = 16 },
         // Temporada 2 - LUB 2026
         new() { Id = 17, TemporadaId = 2, EquipoId = 17 },
@@ -174,7 +173,6 @@ public static class SeedDataAmpliado
         new() { Id = 10, TemporadaId = 1, EquipoLocalId = 9, EquipoVisitanteId = 10, ProgramadoEn = Fecha(2026, 8, 13, 20), Estado = "finalizado", PuntosLocal = 1, PuntosVisitante = 0, Version = 1, FuenteId = 1, PublicadoEn = Fecha(2026, 8, 13, 22), ActualizadoEn = Fecha(2026, 8, 13, 22) },
         new() { Id = 11, TemporadaId = 1, EquipoLocalId = 11, EquipoVisitanteId = 12, ProgramadoEn = Fecha(2026, 8, 14, 19), Estado = "finalizado", PuntosLocal = 2, PuntosVisitante = 2, Version = 1, FuenteId = 1, PublicadoEn = Fecha(2026, 8, 14, 21), ActualizadoEn = Fecha(2026, 8, 14, 21) },
         new() { Id = 12, TemporadaId = 1, EquipoLocalId = 13, EquipoVisitanteId = 14, ProgramadoEn = Fecha(2026, 8, 15, 16), Estado = "finalizado", PuntosLocal = 0, PuntosVisitante = 1, Version = 1, FuenteId = 1, PublicadoEn = Fecha(2026, 8, 15, 18), ActualizadoEn = Fecha(2026, 8, 15, 18) },
-        new() { Id = 13, TemporadaId = 1, EquipoLocalId = 15, EquipoVisitanteId = 16, ProgramadoEn = Fecha(2026, 8, 16, 18), Estado = "finalizado", PuntosLocal = 3, PuntosVisitante = 1, Version = 1, FuenteId = 1, PublicadoEn = Fecha(2026, 8, 16, 20), ActualizadoEn = Fecha(2026, 8, 16, 20) },
         new() { Id = 14, TemporadaId = 1, EquipoLocalId = 9, EquipoVisitanteId = 3, ProgramadoEn = Fecha(2026, 9, 24, 20), Estado = "programado", Version = 1, ActualizadoEn = Fecha(2026, 8, 20, 10) },
         new() { Id = 15, TemporadaId = 1, EquipoLocalId = 10, EquipoVisitanteId = 4, ProgramadoEn = Fecha(2026, 9, 25, 17), Estado = "programado", Version = 1, ActualizadoEn = Fecha(2026, 8, 20, 10) },
         new() { Id = 16, TemporadaId = 1, EquipoLocalId = 11, EquipoVisitanteId = 13, ProgramadoEn = Fecha(2026, 9, 26, 19), Estado = "suspendido", Version = 1, ActualizadoEn = Fecha(2026, 9, 26, 20) },
@@ -227,7 +225,6 @@ public static class SeedDataAmpliado
         new() { Id = 51, TemporadaId = 13, EquipoLocalId = 24, EquipoVisitanteId = 29, ProgramadoEn = Fecha(2026, 5, 24, 19), Estado = "programado", MejorDe = 3, Version = 1, ActualizadoEn = Fecha(2026, 5, 1, 10) },
         // Casos de borde del plan de pruebas: en juego, cancelado y BO3 invalido (3-1).
         new() { Id = 52, TemporadaId = 10, EquipoLocalId = 8, EquipoVisitanteId = 23, ProgramadoEn = Fecha(2026, 10, 24, 18), Estado = "en_juego", PuntosLocal = 1, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, ActualizadoEn = Fecha(2026, 10, 24, 19) },
-        new() { Id = 53, TemporadaId = 1, EquipoLocalId = 14, EquipoVisitanteId = 15, ProgramadoEn = Fecha(2026, 10, 3, 17), Estado = "cancelado", Version = 1, ActualizadoEn = Fecha(2026, 9, 28, 10) },
         new() { Id = 54, TemporadaId = 10, EquipoLocalId = 25, EquipoVisitanteId = 26, ProgramadoEn = Fecha(2026, 10, 31, 18), Estado = "finalizado", PuntosLocal = 3, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 10, 31, 21), ActualizadoEn = Fecha(2026, 10, 31, 21) }
     ];
 

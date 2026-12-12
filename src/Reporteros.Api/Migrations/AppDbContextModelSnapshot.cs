@@ -479,6 +479,22 @@ namespace Reporteros.Api.Migrations
                             Formato = "liga",
                             JuegoId = 4L,
                             Nombre = "Liga Uruguaya de Valorant"
+                        },
+                        new
+                        {
+                            Id = 10L,
+                            Ambito = "nacional",
+                            DeporteId = 2L,
+                            Formato = "liga",
+                            Nombre = "Liga de Ascenso (LDA)"
+                        },
+                        new
+                        {
+                            Id = 11L,
+                            Ambito = "nacional",
+                            DeporteId = 2L,
+                            Formato = "liga",
+                            Nombre = "Divisional Tercera de Ascenso (DTA)"
                         });
                 });
 
@@ -870,6 +886,174 @@ namespace Reporteros.Api.Migrations
                             Nombre = "Larrañaga",
                             Region = "Montevideo",
                             Slug = "larranaga"
+                        },
+                        new
+                        {
+                            Id = 44L,
+                            Nombre = "25 de Agosto",
+                            Region = "Montevideo",
+                            Slug = "25-de-agosto"
+                        },
+                        new
+                        {
+                            Id = 45L,
+                            Nombre = "Ateneo",
+                            Region = "Montevideo",
+                            Slug = "ateneo"
+                        },
+                        new
+                        {
+                            Id = 46L,
+                            Nombre = "Albatros",
+                            Region = "Montevideo",
+                            Slug = "albatros"
+                        },
+                        new
+                        {
+                            Id = 47L,
+                            Nombre = "Auriblanco",
+                            Region = "Montevideo",
+                            Slug = "auriblanco"
+                        },
+                        new
+                        {
+                            Id = 48L,
+                            Nombre = "Bohemios",
+                            Region = "Montevideo",
+                            Slug = "bohemios"
+                        },
+                        new
+                        {
+                            Id = 49L,
+                            Nombre = "Cader",
+                            Region = "Rocha",
+                            Slug = "cader"
+                        },
+                        new
+                        {
+                            Id = 50L,
+                            Nombre = "Capitol",
+                            Region = "Montevideo",
+                            Slug = "capitol"
+                        },
+                        new
+                        {
+                            Id = 51L,
+                            Nombre = "Capurro",
+                            Region = "Montevideo",
+                            Slug = "capurro"
+                        },
+                        new
+                        {
+                            Id = 52L,
+                            Nombre = "Colón",
+                            Region = "Montevideo",
+                            Slug = "colon-fc"
+                        },
+                        new
+                        {
+                            Id = 53L,
+                            Nombre = "Cordón",
+                            Region = "Montevideo",
+                            Slug = "cordon"
+                        },
+                        new
+                        {
+                            Id = 54L,
+                            Nombre = "Defensores de Maroñas",
+                            Region = "Montevideo",
+                            Slug = "defensores-de-maronas"
+                        },
+                        new
+                        {
+                            Id = 55L,
+                            Nombre = "Lagomar",
+                            Region = "Ciudad de la Costa",
+                            Slug = "lagomar"
+                        },
+                        new
+                        {
+                            Id = 56L,
+                            Nombre = "Larre Borges",
+                            Region = "Montevideo",
+                            Slug = "larreborges"
+                        },
+                        new
+                        {
+                            Id = 57L,
+                            Nombre = "Layva",
+                            Region = "Montevideo",
+                            Slug = "layva"
+                        },
+                        new
+                        {
+                            Id = 58L,
+                            Nombre = "Marne",
+                            Region = "Montevideo",
+                            Slug = "marne"
+                        },
+                        new
+                        {
+                            Id = 59L,
+                            Nombre = "Montevideo BBC",
+                            Region = "Montevideo",
+                            Slug = "montevideo-bbc"
+                        },
+                        new
+                        {
+                            Id = 60L,
+                            Nombre = "Olivol Mundial",
+                            Region = "Montevideo",
+                            Slug = "olivol-mundial"
+                        },
+                        new
+                        {
+                            Id = 61L,
+                            Nombre = "Reducto",
+                            Region = "Montevideo",
+                            Slug = "reducto"
+                        },
+                        new
+                        {
+                            Id = 62L,
+                            Nombre = "San Telmo Rápido Sport",
+                            Region = "Montevideo",
+                            Slug = "san-telmo"
+                        },
+                        new
+                        {
+                            Id = 63L,
+                            Nombre = "Stockolmo",
+                            Region = "Montevideo",
+                            Slug = "stockolmo"
+                        },
+                        new
+                        {
+                            Id = 64L,
+                            Nombre = "Tabaré",
+                            Region = "Montevideo",
+                            Slug = "tabare"
+                        },
+                        new
+                        {
+                            Id = 65L,
+                            Nombre = "Urupan",
+                            Region = "Pando",
+                            Slug = "urupan"
+                        },
+                        new
+                        {
+                            Id = 66L,
+                            Nombre = "Verdirrojo",
+                            Region = "Montevideo",
+                            Slug = "verdirrojo"
+                        },
+                        new
+                        {
+                            Id = 67L,
+                            Nombre = "Yale",
+                            Region = "Montevideo",
+                            Slug = "yale"
                         });
                 });
 
@@ -979,12 +1163,6 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 14L,
                             EquipoId = 14L,
-                            TemporadaId = 1L
-                        },
-                        new
-                        {
-                            Id = 15L,
-                            EquipoId = 15L,
                             TemporadaId = 1L
                         },
                         new
@@ -1436,6 +1614,186 @@ namespace Reporteros.Api.Migrations
                             Id = 90L,
                             EquipoId = 43L,
                             TemporadaId = 2L
+                        },
+                        new
+                        {
+                            Id = 91L,
+                            EquipoId = 44L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 92L,
+                            EquipoId = 45L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 93L,
+                            EquipoId = 50L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 94L,
+                            EquipoId = 51L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 95L,
+                            EquipoId = 52L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 96L,
+                            EquipoId = 53L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 97L,
+                            EquipoId = 55L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 98L,
+                            EquipoId = 43L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 99L,
+                            EquipoId = 56L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 100L,
+                            EquipoId = 20L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 101L,
+                            EquipoId = 59L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 102L,
+                            EquipoId = 63L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 103L,
+                            EquipoId = 66L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 104L,
+                            EquipoId = 67L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 105L,
+                            EquipoId = 22L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 106L,
+                            EquipoId = 40L,
+                            TemporadaId = 14L
+                        },
+                        new
+                        {
+                            Id = 107L,
+                            EquipoId = 46L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 108L,
+                            EquipoId = 47L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 109L,
+                            EquipoId = 48L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 110L,
+                            EquipoId = 42L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 111L,
+                            EquipoId = 49L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 112L,
+                            EquipoId = 54L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 113L,
+                            EquipoId = 57L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 114L,
+                            EquipoId = 58L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 115L,
+                            EquipoId = 60L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 116L,
+                            EquipoId = 61L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 117L,
+                            EquipoId = 62L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 118L,
+                            EquipoId = 64L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 119L,
+                            EquipoId = 65L,
+                            TemporadaId = 15L
+                        },
+                        new
+                        {
+                            Id = 120L,
+                            EquipoId = 67L,
+                            TemporadaId = 15L
                         });
                 });
 
@@ -1969,21 +2327,6 @@ namespace Reporteros.Api.Migrations
                             ProgramadoEn = new DateTime(2026, 8, 15, 16, 0, 0, 0, DateTimeKind.Utc),
                             PublicadoEn = new DateTime(2026, 8, 15, 18, 0, 0, 0, DateTimeKind.Utc),
                             PuntosLocal = 0,
-                            PuntosVisitante = 1,
-                            TemporadaId = 1L,
-                            Version = 1
-                        },
-                        new
-                        {
-                            Id = 13L,
-                            ActualizadoEn = new DateTime(2026, 8, 16, 20, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 15L,
-                            EquipoVisitanteId = 16L,
-                            Estado = "finalizado",
-                            FuenteId = 1L,
-                            ProgramadoEn = new DateTime(2026, 8, 16, 18, 0, 0, 0, DateTimeKind.Utc),
-                            PublicadoEn = new DateTime(2026, 8, 16, 20, 0, 0, 0, DateTimeKind.Utc),
-                            PuntosLocal = 3,
                             PuntosVisitante = 1,
                             TemporadaId = 1L,
                             Version = 1
@@ -2542,17 +2885,6 @@ namespace Reporteros.Api.Migrations
                         },
                         new
                         {
-                            Id = 53L,
-                            ActualizadoEn = new DateTime(2026, 9, 28, 10, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 14L,
-                            EquipoVisitanteId = 15L,
-                            Estado = "cancelado",
-                            ProgramadoEn = new DateTime(2026, 10, 3, 17, 0, 0, 0, DateTimeKind.Utc),
-                            TemporadaId = 1L,
-                            Version = 1
-                        },
-                        new
-                        {
                             Id = 54L,
                             ActualizadoEn = new DateTime(2026, 10, 31, 21, 0, 0, 0, DateTimeKind.Utc),
                             EquipoLocalId = 25L,
@@ -2565,6 +2897,102 @@ namespace Reporteros.Api.Migrations
                             PuntosLocal = 3,
                             PuntosVisitante = 1,
                             TemporadaId = 10L,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 55L,
+                            ActualizadoEn = new DateTime(2026, 8, 12, 22, 0, 0, 0, DateTimeKind.Utc),
+                            EquipoLocalId = 44L,
+                            EquipoVisitanteId = 53L,
+                            Estado = "finalizado",
+                            ProgramadoEn = new DateTime(2026, 8, 12, 20, 0, 0, 0, DateTimeKind.Utc),
+                            PuntosLocal = 82,
+                            PuntosVisitante = 74,
+                            TemporadaId = 14L,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 56L,
+                            ActualizadoEn = new DateTime(2026, 8, 19, 22, 0, 0, 0, DateTimeKind.Utc),
+                            EquipoLocalId = 43L,
+                            EquipoVisitanteId = 20L,
+                            Estado = "finalizado",
+                            ProgramadoEn = new DateTime(2026, 8, 19, 20, 0, 0, 0, DateTimeKind.Utc),
+                            PuntosLocal = 77,
+                            PuntosVisitante = 80,
+                            TemporadaId = 14L,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 57L,
+                            ActualizadoEn = new DateTime(2026, 8, 14, 22, 0, 0, 0, DateTimeKind.Utc),
+                            EquipoLocalId = 46L,
+                            EquipoVisitanteId = 48L,
+                            Estado = "finalizado",
+                            ProgramadoEn = new DateTime(2026, 8, 14, 20, 0, 0, 0, DateTimeKind.Utc),
+                            PuntosLocal = 69,
+                            PuntosVisitante = 61,
+                            TemporadaId = 15L,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 58L,
+                            ActualizadoEn = new DateTime(2026, 8, 21, 22, 0, 0, 0, DateTimeKind.Utc),
+                            EquipoLocalId = 42L,
+                            EquipoVisitanteId = 64L,
+                            Estado = "finalizado",
+                            ProgramadoEn = new DateTime(2026, 8, 21, 20, 0, 0, 0, DateTimeKind.Utc),
+                            PuntosLocal = 72,
+                            PuntosVisitante = 76,
+                            TemporadaId = 15L,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 59L,
+                            ActualizadoEn = new DateTime(2026, 9, 1, 10, 0, 0, 0, DateTimeKind.Utc),
+                            EquipoLocalId = 50L,
+                            EquipoVisitanteId = 55L,
+                            Estado = "programado",
+                            ProgramadoEn = new DateTime(2026, 9, 18, 20, 0, 0, 0, DateTimeKind.Utc),
+                            TemporadaId = 14L,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 60L,
+                            ActualizadoEn = new DateTime(2026, 9, 1, 10, 0, 0, 0, DateTimeKind.Utc),
+                            EquipoLocalId = 56L,
+                            EquipoVisitanteId = 66L,
+                            Estado = "programado",
+                            ProgramadoEn = new DateTime(2026, 9, 25, 20, 0, 0, 0, DateTimeKind.Utc),
+                            TemporadaId = 14L,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 61L,
+                            ActualizadoEn = new DateTime(2026, 9, 1, 10, 0, 0, 0, DateTimeKind.Utc),
+                            EquipoLocalId = 47L,
+                            EquipoVisitanteId = 60L,
+                            Estado = "programado",
+                            ProgramadoEn = new DateTime(2026, 9, 19, 20, 0, 0, 0, DateTimeKind.Utc),
+                            TemporadaId = 15L,
+                            Version = 1
+                        },
+                        new
+                        {
+                            Id = 62L,
+                            ActualizadoEn = new DateTime(2026, 9, 1, 10, 0, 0, 0, DateTimeKind.Utc),
+                            EquipoLocalId = 61L,
+                            EquipoVisitanteId = 65L,
+                            Estado = "programado",
+                            ProgramadoEn = new DateTime(2026, 9, 26, 20, 0, 0, 0, DateTimeKind.Utc),
+                            TemporadaId = 15L,
                             Version = 1
                         });
                 });
@@ -2933,6 +3361,24 @@ namespace Reporteros.Api.Migrations
                             Etiqueta = "2026",
                             Fin = new DateTime(2026, 11, 30, 12, 0, 0, 0, DateTimeKind.Utc),
                             Inicio = new DateTime(2026, 4, 1, 12, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 14L,
+                            CompeticionId = 10L,
+                            Estado = "en_curso",
+                            Etiqueta = "2026",
+                            Fin = new DateTime(2026, 12, 20, 20, 0, 0, 0, DateTimeKind.Utc),
+                            Inicio = new DateTime(2026, 4, 1, 20, 0, 0, 0, DateTimeKind.Utc)
+                        },
+                        new
+                        {
+                            Id = 15L,
+                            CompeticionId = 11L,
+                            Estado = "en_curso",
+                            Etiqueta = "2026",
+                            Fin = new DateTime(2026, 12, 20, 20, 0, 0, 0, DateTimeKind.Utc),
+                            Inicio = new DateTime(2026, 5, 1, 20, 0, 0, 0, DateTimeKind.Utc)
                         });
                 });
 

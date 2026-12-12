@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   View,
   Text,
+  Image,
   TextInput,
   TouchableOpacity,
   StyleSheet,
@@ -59,6 +60,7 @@ export default function RegistroScreen({ navigation }: any) {
       style={styles.container}
     >
       <View style={styles.form}>
+        <Image source={require('../../assets/reporteros-app-web.png')} style={styles.logo} resizeMode="contain" />
         <Text style={styles.titulo}>Reporteros</Text>
         <Text style={styles.subtitulo}>Creá tu cuenta</Text>
 
@@ -128,6 +130,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: 8,
   },
+  logo: { width: 104, height: 104, alignSelf: 'center', marginBottom: 12 },
   subtitulo: {
     fontSize: 16,
     color: '#64748b',

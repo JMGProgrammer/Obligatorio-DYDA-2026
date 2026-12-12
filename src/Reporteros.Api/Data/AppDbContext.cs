@@ -259,6 +259,13 @@ namespace Reporteros.Api.Data
             // Equipos 2026 (16 clubes de Primera y 12 clubes de LUB)
             modelBuilder.Entity<Equipo>().HasData(SeedDataEquipos2026.Equipos);
             modelBuilder.Entity<EquipoTemporada>().HasData(SeedDataEquipos2026.EquiposTemporada);
+
+            // Básquetbol 2026: LDA y DTA se mantienen separadas de la LUB.
+            modelBuilder.Entity<Competicion>().HasData(SeedDataBasquetbol2026.Competiciones);
+            modelBuilder.Entity<Temporada>().HasData(SeedDataBasquetbol2026.Temporadas);
+            modelBuilder.Entity<Equipo>().HasData(SeedDataBasquetbol2026.Equipos);
+            modelBuilder.Entity<EquipoTemporada>().HasData(SeedDataBasquetbol2026.EquiposTemporada);
+            modelBuilder.Entity<Partido>().HasData(SeedDataBasquetbol2026.Partidos);
         }
     }
 }
