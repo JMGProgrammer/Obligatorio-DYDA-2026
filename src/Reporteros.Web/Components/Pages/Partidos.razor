@@ -6,40 +6,41 @@
 
 <PageTitle>Resultados y Agenda — REPORTEROS</PageTitle>
 
-<div class="ed-container rp-page">
-    <header class="rp-page-heading">
-        <div><h1>Resultados y agenda</h1><p>Encuentros por competición y temporada</p></div>
-        @if (temporadas.Count > 0)
-        {
-            <div class="rp-season-actions">
-                <select class="ed-select" aria-label="Seleccionar competición y temporada" @bind="temporadaId" @bind:after="CargarPartidosAsync">
-                    @foreach (var temp in temporadas)
+<RefreshContainer OnRefresh="CargarAsync">
+    <div class="ed-container rp-page">
+        <header class="rp-page-heading">
+            <div><h1>Resultados y agenda</h1><p>Encuentros por competición y temporada</p></div>
+            @if (temporadas.Count > 0)
+            {
+                <div class="rp-season-actions">
+                    <select class="ed-select" aria-label="Seleccionar competición y temporada" @bind="temporadaId" @bind:after="CargarPartidosAsync">
+                        @foreach (var temp in temporadas)
+                        {
+                            <option value="@temp.Id">@temp.CompeticionNombre · @temp.Etiqueta@(EsAdmin && temp.Estado == "finalizada" ? " (Finalizada)" : null)</option>
+                        }
+                    </select>
+                    @if (temporadas.FirstOrDefault(t => t.Id == temporadaId) is { } actual)
                     {
-                        <option value="@temp.Id">@temp.CompeticionNombre · @temp.Etiqueta@(EsAdmin && temp.Estado == "finalizada" ? " (Finalizada)" : null)</option>
+                        <a href="/clasificacion?temporadaId=@temporadaId" class="ed-btn-surface">Posiciones</a>
+                        <a href="/competiciones/@actual.CompeticionId" class="ed-btn-surface">Ficha del torneo</a>
                     }
-                </select>
-                @if (temporadas.FirstOrDefault(t => t.Id == temporadaId) is { } actual)
-                {
-                    <a href="/clasificacion?temporadaId=@temporadaId" class="ed-btn-surface">Posiciones</a>
-                    <a href="/competiciones/@actual.CompeticionId" class="ed-btn-surface">Ficha del torneo</a>
-                }
+                </div>
+            }
+        </header>
+
+        @if (cargando)
+        {
+            <SkeletonRows Rows="6" />
+        }
+        else if (error is not null)
+        {
+            <div class="ed-alert-error" role="alert">
+                <span>No se pudieron cargar los encuentros. @error</span>
+                <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
             </div>
         }
-    </header>
-
-    @if (cargando)
-    {
-        <SkeletonRows Rows="6" />
-    }
-    else if (error is not null)
-    {
-        <div class="ed-alert-error" role="alert">
-            <span>No se pudieron cargar los encuentros. @error</span>
-            <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
-        </div>
-    }
-    else
-    {
+        else
+        {
         var destacado = partidos.FirstOrDefault(p => p.Id == seleccionadoId)
             ?? (Vista == "agenda" ? partidos.Where(p => p.Estado == "programado").MinBy(p => p.ProgramadoEn) : null)
             ?? partidos.FirstOrDefault(p => p.Estado == "en_juego")
@@ -57,6 +58,7 @@
         </div>
     }
 </div>
+</RefreshContainer>
 
 @code {
     [SupplyParameterFromQuery(Name = "temporadaId")] public long? QueryTemporadaId { get; set; }

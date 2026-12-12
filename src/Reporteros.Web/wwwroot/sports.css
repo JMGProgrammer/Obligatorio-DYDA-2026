@@ -210,3 +210,62 @@
     .rp-match-link { grid-template-columns: 71px minmax(0, 1fr); gap: 5px; }
     .rp-favorite { width: 42px; }
 }
+
+/* Pull-to-refresh */
+.refresh-container {
+    position: relative;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    height: 100%;
+    min-height: 100vh;
+}
+
+.refresh-indicator {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 80px;
+    padding-top: env(safe-area-inset-top, 0);
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--rule-subtle);
+    transform: translateY(-80px);
+    pointer-events: none;
+    transition: transform 0.2s ease-out;
+}
+
+.refresh-indicator.ready {
+    transform: translateY(0);
+}
+
+.refresh-spinner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    color: var(--accent-uy);
+}
+
+.refresh-spinner i {
+    font-size: 24px;
+}
+
+.refresh-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+}
+
+.refresh-indicator.ready .refresh-text {
+    color: var(--accent-uy);
+}
+
+.refresh-content {
+    padding-top: 80px; /* espacio para el indicador */
+}

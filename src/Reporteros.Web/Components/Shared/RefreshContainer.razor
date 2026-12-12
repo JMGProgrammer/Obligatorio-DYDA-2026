@@ -1,0 +1,112 @@
+@implements IDisposable
+@inject IJSRuntime JS
+
+<div class="refresh-container" @ref="containerRef" @onscroll="OnScroll">
+    @if (showIndicator)
+    {
+        <div class="refresh-indicator @(pullDistance >= Threshold ? "ready" : "")" style="transform: translateY(@(-Threshold + pullDistance)px)">
+            <div class="refresh-spinner">
+                <i class="bi bi-arrow-clockwise" style="transform: rotate(@(pullDistance / Threshold * 180)deg); transition: transform 0.1s linear;"></i>
+            </div>
+            <span class="refresh-text">@(pullDistance >= Threshold ? "Soltar para actualizar" : "Tirar para actualizar")</span>
+        </div>
+    }
+    <div class="refresh-content" @ref="contentRef">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnRefresh { get; set; }
+    [Parameter] public int Threshold { get; set; } = 80;
+
+    private ElementReference containerRef;
+    private ElementReference contentRef;
+    private double pullDistance = 0;
+    private bool showIndicator = false;
+    private bool isRefreshing = false;
+    private bool isDragging = false;
+    private double startY = 0;
+    private DotNetObjectReference<RefreshContainer>? dotNetRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            dotNetRef = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("initPullToRefresh", containerRef, dotNetRef);
+        }
+    }
+
+    [JSInvokable]
+    public void OnTouchStart(double clientY)
+    {
+        if (isRefreshing) return;
+        isDragging = true;
+        startY = clientY;
+        pullDistance = 0;
+        showIndicator = true;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public void OnTouchMove(double clientY)
+    {
+        if (!isDragging || isRefreshing) return;
+        pullDistance = Math.Max(0, clientY - startY);
+        if (pullDistance > Threshold * 1.5) pullDistance = Threshold * 1.5; // max overscroll
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public async Task OnTouchEndAsync()
+    {
+        if (!isDragging || isRefreshing) return;
+        isDragging = false;
+
+        if (pullDistance >= Threshold)
+        {
+            await TriggerRefreshAsync();
+        }
+        else
+        {
+            // Animar retorno
+            await JS.InvokeVoidAsync("animatePullRelease", containerRef);
+            pullDistance = 0;
+            showIndicator = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task TriggerRefreshAsync()
+    {
+        isRefreshing = true;
+        pullDistance = Threshold; // Mantener en posición "loading"
+        StateHasChanged();
+
+        try
+        {
+            if (OnRefresh.HasDelegate)
+                await OnRefresh.InvokeAsync();
+        }
+        finally
+        {
+            isRefreshing = false;
+            pullDistance = 0;
+            showIndicator = false;
+            StateHasChanged();
+        }
+    }
+
+    private void OnScroll()
+    {
+        // Solo permitir pull-to-refresh si estamos en el top
+        // La lógica real está en JS para mejor performance
+    }
+
+    public void Dispose()
+    {
+        dotNetRef?.Dispose();
+    }
+}

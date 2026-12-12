@@ -6,32 +6,33 @@
 
 <PageTitle>Reporteros Uruguay · Resultados, agenda y crónicas</PageTitle>
 
-<div class="ed-container rp-page">
-    <header class="rp-page-heading">
-        <div>
-            <h1>@(Vista switch { "favoritos" => "Partidos favoritos", "agenda" => "Agenda deportiva", _ => DeporteActual ?? "Deporte uruguayo" })</h1>
-            <p>@(Vista == "favoritos" ? "Encuentros guardados en este navegador" : "Resultados, agenda y crónicas")</p>
-        </div>
-        <time class="rp-page-date" datetime="@Hoy.ToString("yyyy-MM-dd")"><i class="bi bi-calendar3" aria-hidden="true"></i> @Hoy.ToString("dd MMM yyyy", CulturaUy) · UY</time>
-    </header>
+<RefreshContainer OnRefresh="CargarAsync">
+    <div class="ed-container rp-page">
+        <header class="rp-page-heading">
+            <div>
+                <h1>@(Vista switch { "favoritos" => "Partidos favoritos", "agenda" => "Agenda deportiva", _ => DeporteActual ?? "Deporte uruguayo" })</h1>
+                <p>@(Vista == "favoritos" ? "Encuentros guardados en este navegador" : "Resultados, agenda y crónicas")</p>
+            </div>
+            <time class="rp-page-date" datetime="@Hoy.ToString("yyyy-MM-dd")"><i class="bi bi-calendar3" aria-hidden="true"></i> @Hoy.ToString("dd MMM yyyy", CulturaUy) · UY</time>
+        </header>
 
-    @if (cargando)
-    {
-        <div class="rp-board" role="status" aria-label="Cargando portada">
-            <div class="rp-panel"><SkeletonRows Rows="8" /></div>
-            <div class="rp-panel"><SkeletonDetail /></div>
-            <div class="rp-panel rp-rail"><SkeletonRows Rows="4" /></div>
-        </div>
-    }
-    else if (error is not null)
-    {
-        <div class="ed-alert-error" role="alert">
-            <span>No se pudo cargar la portada. @error</span>
-            <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
-        </div>
-    }
-    else
-    {
+        @if (cargando)
+        {
+            <div class="rp-board" role="status" aria-label="Cargando portada">
+                <div class="rp-panel"><SkeletonRows Rows="8" /></div>
+                <div class="rp-panel"><SkeletonDetail /></div>
+                <div class="rp-panel rp-rail"><SkeletonRows Rows="4" /></div>
+            </div>
+        }
+        else if (error is not null)
+        {
+            <div class="ed-alert-error" role="alert">
+                <span>No se pudo cargar la portada. @error</span>
+                <button type="button" class="ed-btn" @onclick="CargarAsync">Reintentar</button>
+            </div>
+        }
+        else
+        {
         var encuentros = PartidosDelDeporte.ToList();
         var principal = articulos.FirstOrDefault(a => !Portada(a).EndsWith(".svg", StringComparison.OrdinalIgnoreCase)) ?? articulos.FirstOrDefault();
         var destacado = encuentros.FirstOrDefault(p => p.Id == seleccionadoId)
@@ -94,6 +95,7 @@
         <AdSlot Placement="rp-ad-banner" />
     }
 </div>
+</RefreshContainer>
 
 @code {
     [SupplyParameterFromQuery(Name = "deporte")] public string? Deporte { get; set; }
