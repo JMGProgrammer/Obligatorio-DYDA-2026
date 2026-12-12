@@ -1,6 +1,6 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import { default as axios, AxiosError, InternalAxiosRequestConfig } from 'axios';
 import * as SecureStore from 'expo-secure-store';
-import { API_BASE_URL, ENDPOINTS } from './endpoints';
+import { API_BASE_URL } from './endpoints';
 
 const TOKEN_KEY = 'reporteros_token';
 

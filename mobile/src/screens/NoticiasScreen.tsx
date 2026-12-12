@@ -22,7 +22,11 @@ export default function NoticiasScreen() {
   const [error, setError] = useState(false);
 
   const cargar = useCallback(async (refresh = false) => {
-    refresh ? setRefrescando(true) : setCargando(true);
+    if (refresh) {
+      setRefrescando(true);
+    } else {
+      setCargando(true);
+    }
     setError(false);
     try {
       const datos = await articuloService.listarPublicados();
@@ -40,7 +44,12 @@ export default function NoticiasScreen() {
     }
   }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => {
+    const init = async () => {
+      await cargar();
+    };
+    void init();
+  }, [cargar]);
 
   if (cargando) {
     return <View style={styles.centrado}><ActivityIndicator size="large" color="#2563eb" /></View>;

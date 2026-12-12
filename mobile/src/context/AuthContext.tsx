@@ -6,7 +6,7 @@ import React, {
   ReactNode,
 } from 'react';
 import { authService } from '../services/authService';
-import { AuthState, UsuarioInfoDTO } from '../types';
+import { AuthState } from '../types';
 
 const AuthContext = createContext<{
   state: AuthState;
@@ -120,7 +120,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
   };
 
   useEffect(() => {
-    checkAuth();
+    const init = async () => {
+      await checkAuth();
+    };
+    void init();
   }, []);
 
   return (

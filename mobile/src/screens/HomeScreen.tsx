@@ -15,7 +15,12 @@ type Tabla = { temporada: TemporadaReadDTO; filas: StandingsReadDTO[]; deporte: 
 export default function HomeScreen({ navigation }: any) {
   const [articulos, setArticulos] = useState<ArticuloReadDTO[]>([]); const [partidos, setPartidos] = useState<PartidoReadDTO[]>([]); const [tablas, setTablas] = useState<Tabla[]>([]); const [deporteSeleccionado, setDeporteSeleccionado] = useState<string | null>(null); const [cargando, setCargando] = useState(true); const [refrescando, setRefrescando] = useState(false); const { state: authState, logout } = useAuth();
   const cargar = async () => { setCargando(true); try { const [noticias, temporadas] = await Promise.all([articuloService.listarPublicados(), deportesService.listarTemporadas()]); const activas = temporadas.filter((temporada) => temporada.estado !== 'finalizada'); const partidosPorTemporada = await Promise.all(activas.map((temporada) => deportesService.listarPartidos(temporada.id))); const partidos = partidosPorTemporada.flat(); setArticulos(noticias); setPartidos(partidos); setTablas(await Promise.all(activas.map(async (temporada, indice) => ({ temporada, filas: await deportesService.listarTabla(temporada.id), deporte: partidosPorTemporada[indice].find((partido) => partido.deporteNombre)?.deporteNombre || 'Otros deportes' })))); } catch (error) { console.error('Error cargando portada:', error); } finally { setCargando(false); setRefrescando(false); } };
-  useEffect(() => { cargar(); }, []);
+  useEffect(() => {
+    const init = async () => {
+      await cargar();
+    };
+    void init();
+  }, []);
   if (cargando) return <SafeAreaView style={styles.carga} edges={['top']}><ActivityIndicator size="large" color="#2563eb" /></SafeAreaView>;
   const grupos = agruparPartidos(partidos); const deportes = ordenarDeportes(Object.keys(grupos)); const deporteActivo = deporteSeleccionado && grupos[deporteSeleccionado] ? deporteSeleccionado : deportes[0]; const campeonatos = deporteActivo ? grupos[deporteActivo] : {};
   // @ts-ignore: el estilo se agrega dinámicamente para mantener este archivo compacto.
