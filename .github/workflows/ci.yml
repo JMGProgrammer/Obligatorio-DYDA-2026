@@ -31,6 +31,7 @@ jobs:
 
   mobile:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
@@ -44,15 +45,23 @@ jobs:
       - name: Install mobile dependencies
         run: npm ci
         working-directory: mobile
+        env:
+          CI: true
 
       - name: TypeScript typecheck
         run: npx tsc --noEmit
         working-directory: mobile
+        env:
+          CI: true
 
       - name: Expo lint
         run: npx expo lint
         working-directory: mobile
+        env:
+          CI: true
 
       - name: Run mobile tests
-        run: npm test
+        run: CI=true npx jest --watchAll=false
         working-directory: mobile
+        env:
+          CI: true
