@@ -1,6 +1,7 @@
 @page "/admin/usuarios"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inherits PaginaAdministrativa
+@inject ToastService ToastService
 
 <PageTitle>Administrar usuarios — REPORTEROS</PageTitle>
 
@@ -25,8 +26,6 @@
                 <RegistroCampos Modelo="nuevo" />
                 <button type="submit" class="ed-btn" disabled="@ocupado">Crear usuario</button>
             </EditForm>
-            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
-            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
         </section>
     }
     else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@ErrorAcceso</p> }
@@ -36,8 +35,6 @@
     private UsuarioRegistroDTO nuevo = new();
     private int registros;
     private bool ocupado;
-    private string? error;
-    private string? mensaje;
 
     protected override Task OnInitializedAsync() => AutorizarAsync("admin");
 
@@ -45,15 +42,14 @@
     {
         if (ocupado) return;
         ocupado = true;
-        error = mensaje = null;
         try
         {
             await Api.CrearUsuarioAsync(nuevo);
-            mensaje = "Cuenta creada. Podés cambiar su rol desde el selector.";
+            ToastService.ShowSuccess("Cuenta creada. Podés cambiar su rol desde el selector.");
             nuevo = new();
             registros++;
         }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
         finally { ocupado = false; }
     }
 }

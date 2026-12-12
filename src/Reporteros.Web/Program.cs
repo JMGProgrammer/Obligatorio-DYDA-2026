@@ -12,6 +12,7 @@ builder.Services.AddRazorComponents()
 builder.Services.AddScoped<TokenStorage>();
 builder.Services.AddScoped<ProtectedSessionStorage>();
 builder.Services.AddScoped<SesionStorage>();
+builder.Services.AddScoped<ToastService>();
 
 var apiBaseUrl = builder.Configuration["Api:BaseUrl"]
     ?? throw new InvalidOperationException("La configuración Api:BaseUrl es obligatoria.");
