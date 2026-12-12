@@ -38,21 +38,25 @@ variables de entorno `Cors__OrígenesPermitidos__0`, …):
 
 El cliente móvil futuro (Expo) se agregará a esta lista cuando se implemente la FASE 2. El contrato de CORS está cubierto por pruebas automatizadas en `tests/Reporteros.Api.IntegrationTests/CorsContractTests.cs`.
 
-## Rotación de credenciales (Aiven)
+## Rotación de credenciales de base de datos
 
-La conexión a Aiven estuvo versionada históricamente en
-`src/Reporteros.Api/appsettings.Development.json` hasta el commit `09d96ca`.
-Ese archivo ya no se versiona (existe solo la plantilla sin secretos
-`appsettings.Development.json.example`), pero la credencial real permanece en el
-historial de Git y debe considerarse comprometida.
+El entorno operativo actual es **MySQL local** (no hay proveedor Aiven activo).
+Históricamente existió un `src/Reporteros.Api/appsettings.Development.json` con
+una cadena de conexión que se removió del versionado en el commit `09d96ca`;
+ahora solo queda la plantilla sin secretos
+`appsettings.Development.json.example`. Ese archivo ya no se trackea y el
+historial de Git puede contener referencias antiguas (por ejemplo, mención a
+Aiven en commits previos); si se confirma que hubo una credencial real expuesta,
+debe rotarse en el correspondiente proveedor/local y, opcionalmente, purgarse
+del historial con `git filter-repo` o BFG Repo-Cleaner solo con acuerdo
+explícito del equipo.
 
-Plan de rotación:
+Acciones de rotación (entorno local MySQL):
 
-1. Rotar la contraseña del usuario de base de datos en el proveedor Aiven (consola o CLI de Aiven).
+1. Rotar la contraseña del usuario de base de datos en MySQL local.
 2. Actualizar el secreto local (`dotnet user-secrets`) y las variables de entorno/CI con la nueva contraseña.
 3. Verificar que `appsettings.Development.json` no esté tracked (`git ls-files` no debe incluirla) y que no exista connection string ni `Jwt:Key` en archivos commiteados.
-4. (Opcional, coordinado con el equipo) Purgar la credencial del historial Git con `git filter-repo` o BFG Repo-Cleaner y hacer force-push solo con acuerdo explícito del equipo.
-5. Rotar también `Jwt:Key` si se sospecha exposición de la clave de firma JWT.
+4. Rotar también `Jwt:Key` si se sospecha exposición de la clave de firma JWT.
 
 ## MySQL
 Cuenta de servicio de privilegios mínimos; base separada de pruebas; backup y restore ensayados; acceso remoto solo cuando sea necesario y protegido; nunca publicar puerto 3306 a Internet por comodidad.

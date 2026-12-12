@@ -64,7 +64,7 @@ Pendientes: pruebas Blazor en vivo (`TC-API-01` y `TC-API-02`), checklist manual
 - Política CORS `ReporterosClientes` en `Program.cs` con orígenes explícitos (`Cors:OrígenesPermitidos`), valores por defecto para Blazor en desarrollo y failsafe de lista vacía en producción; pruebas de contrato de CORS (preflight con origen permitido y ausencia de cabecera con origen no permitido).
 
 ### Corregido - 2026-12-11
-- Documentación de seguridad: detalle de orígenes CORS permitidos (desarrollo/producción) y plan de rotación de credenciales de Aiven (credencial histórica expuesta en Git hasta `09d96ca`; el archivo ya no se versiona).
+- Documentación de seguridad: detalle de orígenes CORS permitidos (desarrollo/producción) y plan de rotación de credenciales de base de datos (entorno MySQL local; referencia histórica a Aiven en Git hasta `09d96ca`, el archivo ya no se versiona).
 
 ## W3 — Noticias, fichas y clasificaciones · 2026-11-16
 ### Añadido
