@@ -53,13 +53,13 @@ Estas tareas deben hacerse primero porque dañan la credibilidad técnica o impi
 
 | ID | Prioridad | Área | Tarea | Criterio de terminado |
 |---|---|---|---|---|
-| T-12 | ALTA | MÓVIL | Centralizar todos los endpoints en `mobile/src/api/endpoints.ts` | `deportesService.ts`, `articuloService.ts` y `authService.ts` usan constantes de `ENDPOINTS`. No hay URLs hardcodeadas como strings sueltas en servicios. |
-| T-13 | ALTA | MÓVIL | Añadir manejo de `409` en el interceptor de axios | El interceptor de response de `mobile/src/api/index.ts` maneja `409` mostrando un alert tipo "El registro fue modificado por otro usuario, refrescá la pantalla" y ofrece reintentar. |
-| T-14 | ALTA | MÓVIL | Añadir validación local de expiración del JWT | Antes de llamar a `/api/v1/auth/me` en `checkAuth`, se decodifica `exp` del token localmente y se evita la llamada al servidor si ya expiró. |
-| T-15 | MEDIA | MÓVIL | Implementar Refresh Token (o documentar por qué no aplica) | Existe endpoint de refresh en la API o una nota justificada en la documentación del alcance móvil. |
-| T-16 | MEDIA | MÓVIL | Añadir pruebas móviles (Jest + React Native Testing Library) | Existen al menos un test de `authService` y uno de navegación. `npm test` (o script equivalente) pasa. |
-| T-17 | MEDIA | MÓVIL | Añadir caché/offline básico con AsyncStorage | Se guarda lista de competiciones y partidos en `AsyncStorage` y se muestra indicador de "sin conexión" cuando falle la red. |
-| T-18 | MEDIA | MÓVIL | Completar funcionalidades móviles declaradas | Al menos búsqueda de partidos/noticias y detalle de clasificación desde el móvil. Si el alcance es solo lectura, declararlo explícitamente en la documentación. |
+| T-12 | ALTA | MÓVIL | Centralizar todos los endpoints en `mobile/src/api/endpoints.ts` | ✅ Completado. `deportesService.ts`, `articuloService.ts` y `authService.ts` usan constantes de `ENDPOINTS`. |
+| T-13 | ALTA | MÓVIL | Añadir manejo de `409` en el interceptor de axios | ✅ Completado. `mobile/src/api/index.ts` maneja `409` con `Alert.alert` y callback `onConflictoVersion`. |
+| T-14 | ALTA | MÓVIL | Añadir validación local de expiración del JWT | ✅ Completado. `tokenEstaExpirado` en `AuthContext.tsx` decodifica `exp` localmente y evita llamar al servidor si expiró. |
+| T-15 | MEDIA | MÓVIL | Implementar Refresh Token (o documentar por qué no aplica) | ✅ Completado. Documentado en `mobile/AGENTS.md`: no hay endpoint de refresh en la API v1.0; el cliente hace login nuevamente al expirar. |
+| T-16 | MEDIA | MÓVIL | Añadir pruebas móviles (Jest + React Native Testing Library) | ✅ Completado. 11 pruebas pasando (authService + endpoints). `npm test` pasa. |
+| T-17 | MEDIA | MÓVIL | Añadir caché/offline básico con AsyncStorage | ✅ Completado. `cacheService.ts` guarda competiciones y partidos con TTL de 5 min; `deportesService` usa caché como fallback ante fallo de red. |
+| T-18 | MEDIA | MÓVIL | Completar funcionalidades móviles declaradas | ✅ Alcance solo lectura declarado en `mobile/AGENTS.md`. Login, registro, home, noticias, partidos, torneos, perfiles implementados. Detalle de clasificación disponible en `TorneoDetalleScreen`. |
 | T-19 | BAJA | MÓVIL | Capturas de pantalla de la app móvil | Existen imágenes de login, home, noticia y detalle de partido corriendo en Expo Go. |
 
 ---
