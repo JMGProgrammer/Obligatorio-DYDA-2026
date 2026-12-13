@@ -81,16 +81,16 @@ public static class SeedDataAmpliado
         new() { Id = 29, Nombre = "Villa Española eSports", Slug = "villa-espanola-esports", Region = "Montevideo" },
         new() { Id = 30, Nombre = "Danubio eSports", Slug = "danubio-esports", Region = "Montevideo" },
         new() { Id = 101, Nombre = "Boston River eSports", Slug = "boston-river-esports", Region = "Montevideo" },
-        new() { Id = 102, Nombre = "De Rebote", Slug = "de-rebote", Region = "Montevideo" },
+        new() { Id = 102, Nombre = "De Rebote eSports", Slug = "de-rebote-esports", Region = "Montevideo" },
         new() { Id = 103, Nombre = "Treinta y Tres eSports", Slug = "treinta-y-tres-esports", Region = "Treinta y Tres" },
         new() { Id = 104, Nombre = "PDA esports EAFC", Slug = "pda-esports-eafc", Region = "Montevideo" },
-        new() { Id = 105, Nombre = "Sportivo Bella Italia", Slug = "sportivo-bella-italia", Region = "Montevideo" },
+        new() { Id = 105, Nombre = "Sportivo Bella Italia eSports", Slug = "sportivo-bella-italia-esports", Region = "Montevideo" },
         new() { Id = 106, Nombre = "Souls Esports", Slug = "souls-esports", Region = "Montevideo" },
-        new() { Id = 107, Nombre = "Snake Eaters", Slug = "snake-eaters", Region = "Montevideo" },
-        new() { Id = 108, Nombre = "Lynx Gaming", Slug = "lynx-gaming", Region = "Montevideo" },
-        new() { Id = 109, Nombre = "Team Evermeet", Slug = "team-evermeet", Region = "Montevideo" },
-        new() { Id = 110, Nombre = "Saihun", Slug = "saihun", Region = "Montevideo" },
-        new() { Id = 111, Nombre = "Ursus", Slug = "ursus", Region = "Montevideo" }
+        new() { Id = 107, Nombre = "Snake Eaters eSports", Slug = "snake-eaters-esports", Region = "Montevideo" },
+        new() { Id = 108, Nombre = "Lynx Gaming eSports", Slug = "lynx-gaming-esports", Region = "Montevideo" },
+        new() { Id = 109, Nombre = "Team Evermeet eSports", Slug = "team-evermeet-esports", Region = "Montevideo" },
+        new() { Id = 110, Nombre = "Saihun eSports", Slug = "saihun-esports", Region = "Montevideo" },
+        new() { Id = 111, Nombre = "Ursus eSports", Slug = "ursus-esports", Region = "Montevideo" }
     ];
 
     public static readonly EquipoTemporada[] EquiposTemporada =

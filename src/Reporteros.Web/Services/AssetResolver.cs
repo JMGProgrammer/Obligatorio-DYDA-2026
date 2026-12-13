@@ -85,25 +85,28 @@ public static class AssetResolver
         ["yale"] = "assets/teams/basketball/yale.png",
 
         // Esports — equipos reales del ecosistema AUDV / FUFV (logos de descargas)
-        ["nacional"] = "assets/teams/esports/nacional.png",
-        ["penarol"] = "assets/teams/esports/penarol.webp",
-        ["racing"] = "assets/teams/esports/racing.webp",
-        ["river-plate"] = "assets/teams/esports/river-plate.webp",
-        ["defensor-sporting"] = "assets/teams/esports/defensor-sporting.png",
-        ["cerrito"] = "assets/teams/esports/cerrito.webp",
-        ["cerrito-xxi"] = "assets/teams/esports/cerrito-xxi.webp",
-        ["villa-espanola"] = "assets/teams/esports/villa-espanola.webp",
-        ["danubio"] = "assets/teams/esports/danubio.webp",
-        ["boston-river"] = "assets/teams/esports/boston-river.webp",
-        ["de-rebote"] = "assets/teams/esports/de-rebote.webp",
-        ["treinta-y-tres"] = "assets/teams/esports/treinta-y-tres.webp",
-        ["lynx-gaming"] = "assets/teams/esports/lynx-gaming.webp",
-        ["souls"] = "assets/teams/esports/souls.webp",
-        ["snake-eatears"] = "assets/teams/esports/snake-eatears.png",
-        ["sportivo-bella-italia"] = "assets/teams/esports/sportivo-bella-italia.webp",
-        ["team-evermeet"] = "assets/teams/esports/team-evermeet.webp",
-        ["saihun"] = "assets/teams/esports/saihun.webp",
-        ["ursus"] = "assets/teams/esports/ursus.webp"
+        // Sufijo "-esports" para diferenciar de equipos de fútbol tradicionales
+        // que comparten nombre (ej. Nacional, Peñarol, Boston River, etc.).
+        ["nacional-esports"] = "assets/teams/esports/nacional-esports.png",
+        ["penarol-esports"] = "assets/teams/esports/penarol-esports.webp",
+        ["racing-esports"] = "assets/teams/esports/racing-esports.webp",
+        ["river-plate-esports"] = "assets/teams/esports/river-plate-esports.webp",
+        ["defensor-sporting-esports"] = "assets/teams/esports/defensor-sporting-esports.png",
+        ["cerrito-esports"] = "assets/teams/esports/cerrito-esports.webp",
+        ["cerrito-xxi-esports"] = "assets/teams/esports/cerrito-xxi-esports.webp",
+        ["villa-espanola-esports"] = "assets/teams/esports/villa-espanola-esports.webp",
+        ["danubio-esports"] = "assets/teams/esports/danubio-esports.webp",
+        ["boston-river-esports"] = "assets/teams/esports/boston-river-esports.webp",
+        ["de-rebote-esports"] = "assets/teams/esports/de-rebote-esports.webp",
+        ["treinta-y-tres-esports"] = "assets/teams/esports/treinta-y-tres-esports.webp",
+        ["lynx-gaming-esports"] = "assets/teams/esports/lynx-gaming-esports.webp",
+        ["souls-esports"] = "assets/teams/esports/souls-esports.webp",
+        ["snake-eaters-esports"] = "assets/teams/esports/snake-eaters-esports.png",
+        ["sportivo-bella-italia-esports"] = "assets/teams/esports/sportivo-bella-italia-esports.webp",
+        ["team-evermeet-esports"] = "assets/teams/esports/team-evermeet-esports.webp",
+        ["saihun-esports"] = "assets/teams/esports/saihun-esports.webp",
+        ["ursus-esports"] = "assets/teams/esports/ursus-esports.webp",
+        ["pda-esports-eafc"] = "assets/teams/esports/pda-esports-eafc.webp"
     };
 
     private static readonly Dictionary<string, string> CompetitionLogos = new(StringComparer.OrdinalIgnoreCase)
