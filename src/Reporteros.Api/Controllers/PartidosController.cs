@@ -17,10 +17,21 @@ namespace Reporteros.Api.Controllers
         }
 
         [HttpGet("por-temporada/{temporadaId:long}")]
-        public async Task<ActionResult<IReadOnlyList<PartidoReadDTO>>> ObtenerPorTemporada(long temporadaId, CancellationToken cancellationToken)
+        public async Task<ActionResult<object>> ObtenerPorTemporada(
+            long temporadaId,
+            [FromQuery] int page = 1,
+            [FromQuery] int pageSize = 20,
+            [FromQuery] bool paginado = false,
+            CancellationToken cancellationToken = default)
         {
-            var resultado = await _servicio.ObtenerPorTemporadaAsync(temporadaId, cancellationToken);
-            return Ok(resultado);
+            if (paginado)
+            {
+                var resultado = await _servicio.ObtenerPorTemporadaPaginadoAsync(temporadaId, page, pageSize, cancellationToken);
+                return Ok(resultado);
+            }
+
+            var lista = await _servicio.ObtenerPorTemporadaAsync(temporadaId, cancellationToken);
+            return Ok(lista);
         }
 
         [HttpGet]

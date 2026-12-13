@@ -269,3 +269,43 @@
 .refresh-content {
     padding-top: 80px; /* espacio para el indicador */
 }
+
+/* Sport filter chips */
+.rp-sport-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.rp-sport-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    background: var(--bg-canvas);
+    border: 1px solid var(--rule-subtle);
+    border-radius: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.rp-sport-chip:hover {
+    color: var(--ink-primary);
+    border-color: var(--accent-uy);
+    background: var(--bg-selected);
+}
+
+.rp-sport-chip.is-active {
+    color: #fff;
+    background: var(--accent-uy);
+    border-color: var(--accent-uy);
+}
+
+.rp-sport-chip img {
+    flex-shrink: 0;
+}

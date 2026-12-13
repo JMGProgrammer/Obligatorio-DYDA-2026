@@ -84,6 +84,14 @@ public sealed class ReporterosApiClient(HttpClient httpClient, TokenStorage toke
     public Task<List<PartidoReadDTO>> GetPartidosPorTemporadaAsync(long temporadaId, CancellationToken cancellationToken = default)
         => LeerListaAsync<PartidoReadDTO>($"api/v1/partidos/por-temporada/{temporadaId}", cancellationToken);
 
+    public async Task<PagedResult<PartidoReadDTO>> GetPartidosPorTemporadaPaginadoAsync(long temporadaId, int page = 1, int pageSize = 20, CancellationToken cancellationToken = default)
+    {
+        using var solicitud = CrearSolicitud(HttpMethod.Get, $"api/v1/partidos/por-temporada/{temporadaId}?page={page}&pageSize={pageSize}");
+        using var respuesta = await EnviarAsync(solicitud, cancellationToken);
+        return await respuesta.Content.ReadFromJsonAsync<PagedResult<PartidoReadDTO>>(cancellationToken)
+               ?? new PagedResult<PartidoReadDTO>([], page, pageSize, 0, 0);
+    }
+
     public Task<List<PartidoReadDTO>> GetPartidosPorFechaAsync(DateTime fecha, long? deporteId = null, CancellationToken cancellationToken = default)
     {
         var url = $"api/v1/partidos?fecha={fecha:yyyy-MM-dd}";
