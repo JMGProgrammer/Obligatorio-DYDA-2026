@@ -1,5 +1,6 @@
 @page "/partidos"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Reporteros.Web.Services
 @inject ReporterosApiClient Api
 @inject TokenStorage Tokens
 @inject SesionStorage Sesion
@@ -185,9 +186,19 @@
             var datos = id == 0 ? [] : await Api.GetPartidosPorTemporadaAsync(id);
             if (temporadaId == id)
             {
-                partidos = datos
-                    .OrderByDescending(p => p.Estado == "en_juego")
-                    .ThenBy(p => p.ProgramadoEn)
+                // Orden tipo Sofascore: en directo primero, luego próximos,
+                // luego resultados recientes y al final postergados (suspendido/cancelado/etc.)
+                var vivos = datos.Where(p => p.Estado == "en_juego").OrderBy(p => p.ProgramadoEn).ToList();
+                var proximos = datos.Where(p => p.Estado == "programado").OrderBy(p => p.ProgramadoEn).ToList();
+                var resultados = datos.Where(p => MatchDisplay.IsFinal(p)).OrderByDescending(p => p.ProgramadoEn).ToList();
+                var postergados = datos
+                    .Where(p => p.Estado != "en_juego" && p.Estado != "programado" && !MatchDisplay.IsFinal(p))
+                    .OrderBy(p => p.ProgramadoEn).ToList();
+
+                partidos = vivos
+                    .Concat(proximos)
+                    .Concat(resultados)
+                    .Concat(postergados)
                     .ToList();
                 temporadaCargada = id;
             }

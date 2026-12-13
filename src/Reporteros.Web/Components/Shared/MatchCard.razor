@@ -1,0 +1,65 @@
+@using Reporteros.Web.Services
+@using Reporteros.Web.DTOs
+
+@if (Match is null) return;
+
+<article class="rp-match-card @(Match.Id == SelectedId ? "is-selected" : null)">
+    <a href="/partidos/@Match.Id" class="rp-match-card-link" aria-label="Ficha de @Match.EquipoLocalNombre vs @Match.EquipoVisitanteNombre">
+        <header class="rp-match-card-header">
+            <img src="@AssetResolver.ResolveCompetitionLogo(Match.CompeticionNombre)" alt="" width="20" height="20" loading="lazy" />
+            <span class="rp-match-card-competicion">@Match.CompeticionNombre</span>
+            <span class="rp-match-card-estado @MatchDisplay.StateClass(Match.Estado)">@MatchDisplay.StateLabel(Match.Estado)</span>
+        </header>
+
+        <div class="rp-match-card-body">
+            <div class="rp-match-card-equipo rp-match-card-local">
+                <img src="@AssetResolver.ResolveTeamLogo(Match.EquipoLocalNombre, Match.DeporteNombre)" alt="@Match.EquipoLocalNombre" width="48" height="48" class="rp-match-card-escudo" />
+                <strong class="rp-match-card-nombre">@Match.EquipoLocalNombre</strong>
+            </div>
+
+            <div class="rp-match-card-marcador">
+                @if (Match.PuntosLocal.HasValue && Match.PuntosVisitante.HasValue)
+                {
+                    <div class="rp-score-row">
+                        <span class="rp-match-card-goles rp-match-card-goles-local @(localGana ? "is-winner" : null)">@Match.PuntosLocal</span>
+                        <span class="rp-match-card-separador">–</span>
+                        <span class="rp-match-card-goles rp-match-card-goles-visita @(visitaGana ? "is-winner" : null)">@Match.PuntosVisitante</span>
+                    </div>
+                    <div class="rp-match-card-fecha">
+                        <time>@MatchDisplay.UruguayTime(Match.ProgramadoEn).ToString("dd/MM/yyyy")</time>
+                        <span>@MatchDisplay.UruguayTime(Match.ProgramadoEn).ToString("HH:mm") UY</span>
+                    </div>
+                }
+                else
+                {
+                    <div class="rp-score-row">
+                        <span class="rp-match-card-hora">@MatchDisplay.UruguayTime(Match.ProgramadoEn).ToString("HH:mm")</span>
+                    </div>
+                    <div class="rp-match-card-fecha">
+                        <time>@MatchDisplay.UruguayTime(Match.ProgramadoEn).ToString("dd/MM/yyyy")</time>
+                    </div>
+                }
+            </div>
+
+            <div class="rp-match-card-equipo rp-match-card-visitante">
+                <strong class="rp-match-card-nombre">@Match.EquipoVisitanteNombre</strong>
+                <img src="@AssetResolver.ResolveTeamLogo(Match.EquipoVisitanteNombre, Match.DeporteNombre)" alt="@Match.EquipoVisitanteNombre" width="48" height="48" class="rp-match-card-escudo" />
+            </div>
+        </div>
+
+        <footer class="rp-match-card-footer">
+            @if (!string.IsNullOrWhiteSpace(Match.FuenteTitulo))
+            {
+                <span class="rp-match-card-fuente">@Match.FuenteTitulo</span>
+            }
+        </footer>
+    </a>
+</article>
+
+@code {
+    [Parameter, EditorRequired] public PartidoReadDTO Match { get; set; } = default!;
+    [Parameter] public long? SelectedId { get; set; }
+
+    private bool localGana => MatchDisplay.IsFinal(Match) && Match.PuntosLocal > Match.PuntosVisitante;
+    private bool visitaGana => MatchDisplay.IsFinal(Match) && Match.PuntosVisitante > Match.PuntosLocal;
+}
