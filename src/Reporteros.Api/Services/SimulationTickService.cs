@@ -66,6 +66,54 @@ namespace Reporteros.Api.Services
             return await ProcesarEnFechaAsync(estado, ct);
         }
 
+        public async Task<SimulacionTickResultDTO> ReiniciarAsync(CancellationToken ct = default)
+        {
+            var ahora = DateTime.SpecifyKind(DateTime.UtcNow, DateTimeKind.Utc);
+            var estado = await ObtenerOCrearEstadoAsync(ct);
+            estado.FechaSimuladaActual = ahora;
+            estado.UltimaEjecucionReal = ahora;
+
+            // 1. Finalizar partidos del pasado que aún estén pendientes (programado / en_juego / provisional)
+            var partidosPasados = await _db.Partidos
+                .Where(p => p.FuenteId == _options.FuenteSimulacionId &&
+                            p.ProgramadoEn < ahora &&
+                            (p.Estado == "programado" || p.Estado == "en_juego" || p.Estado == "provisional"))
+                .ToListAsync(ct);
+
+            var finalizados = 0;
+            foreach (var p in partidosPasados)
+            {
+                p.Estado = "finalizado";
+                p.PublicadoEn = ahora;
+                p.ActualizadoEn = ahora;
+                p.Version++;
+                finalizados++;
+            }
+
+            estado.TotalPartidosSimulados += finalizados;
+
+            // 2. Regenerar fixtures para temporadas en_curso a partir de ahora (fechas futuras)
+            var fixturesGenerados = 0;
+            var temporadasActivas = await _db.Temporadas
+                .Where(t => t.Estado == "en_curso")
+                .ToListAsync(ct);
+
+            foreach (var temporada in temporadasActivas)
+            {
+                fixturesGenerados += await _fixtureGenerator.GenerarFixtureTemporadaAsync(
+                    temporada.Id, ahora, 2, ct);
+            }
+
+            await _db.SaveChangesAsync(ct);
+
+            return new SimulacionTickResultDTO
+            {
+                FechaSimuladaActual = estado.FechaSimuladaActual,
+                PartidosFinalizados = finalizados,
+                FixturesGenerados = fixturesGenerados
+            };
+        }
+
         public async Task<SimulacionTickResultDTO> ProcesarTickAutomaticoAsync(CancellationToken ct = default)
         {
             var estado = await ObtenerOCrearEstadoAsync(ct);

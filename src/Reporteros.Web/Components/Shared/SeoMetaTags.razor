@@ -1,0 +1,28 @@
+@implements IDisposable
+@inject SeoService Seo
+
+<HeadContent>
+    <title>@Seo.Title</title>
+    <meta name="description" content="@Seo.Description" />
+    <meta property="og:title" content="@Seo.Title" />
+    <meta property="og:description" content="@Seo.Description" />
+    <meta property="og:image" content="@Seo.ImageUrl" />
+    <meta property="og:url" content="@Seo.Url" />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="@Seo.Title" />
+    <meta name="twitter:description" content="@Seo.Description" />
+    <meta name="twitter:image" content="@Seo.ImageUrl" />
+</HeadContent>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Seo.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Seo.OnChange -= StateHasChanged;
+    }
+}

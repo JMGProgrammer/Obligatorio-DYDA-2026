@@ -2,6 +2,7 @@
 @page "/admin/publicar-resultado"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inherits PaginaAdministrativa
+@inject ToastService ToastService
 
 <PageTitle>Gestionar resultado — REPORTEROS</PageTitle>
 
@@ -10,8 +11,6 @@
     {
         <section class="ed-form-sheet ed-form-sheet-wide">
             <h1 class="ed-form-title">@(Puede("editor") ? "Enviar resultado provisional" : "Publicar o rectificar marcador")</h1>
-            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
-            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
             <div class="ed-field">
                 <label for="resultado-temporada">Temporada</label>
                 <select id="resultado-temporada" class="form-control" @bind="temporada" @bind:after="CargarAsync" disabled="@ocupado">
@@ -41,6 +40,8 @@
                     var rectifica = MatchDisplay.IsFinal(encuentro);
                     <p class="ed-audit-notice">Versión actual: @encuentro.Version</p>
                     <EditForm Model="modelo" OnValidSubmit="GuardarAsync" class="ed-form">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger" />
                         <div class="row g-3">
                             <div class="ed-field col-6"><label for="marcador-local">@encuentro.EquipoLocalNombre</label><InputNumber id="marcador-local" class="form-control" @bind-Value="modelo.PuntosLocal" min="0" required /></div>
                             <div class="ed-field col-6"><label for="marcador-visitante">@encuentro.EquipoVisitanteNombre</label><InputNumber id="marcador-visitante" class="form-control" @bind-Value="modelo.PuntosVisitante" min="0" required /></div>
@@ -63,15 +64,13 @@
     private PartidoReadDTO? Actual => partidos.FirstOrDefault(p => p.Id == partidoId);
     private PartidoResultadoDTO modelo = new();
     private bool ocupado;
-    private string? error;
-    private string? mensaje;
 
     protected override async Task OnInitializedAsync()
     {
         if (!await AutorizarAsync("admin", "editor", "revisor"))
             return;
         try { temporadas = await Api.GetTemporadasAsync(); }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
     }
 
     private async Task CargarAsync()
@@ -84,7 +83,7 @@
                 .OrderByDescending(p => p.Estado == "provisional").ThenByDescending(p => p.ProgramadoEn).ToList();
             Seleccionar();
         }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
         finally { ocupado = false; }
     }
 
@@ -102,19 +101,21 @@
         if (ocupado || Actual is null)
             return;
         ocupado = true;
-        error = mensaje = null;
         try
         {
             var actualizado = await Api.PublicarResultadoAsync(partidoId, modelo);
-            mensaje = $"{MatchDisplay.StateLabel(actualizado.Estado)}: {actualizado.PuntosLocal}–{actualizado.PuntosVisitante} · versión {actualizado.Version}";
+            ToastService.ShowSuccess(
+                $"{MatchDisplay.StateLabel(actualizado.Estado)}: {actualizado.PuntosLocal}–{actualizado.PuntosVisitante} · versión {actualizado.Version}",
+                "Resultado guardado"
+            );
             await CargarAsync();
         }
         catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
         {
-            error = ErroresApi.Describir(ex);
+            ToastService.ShowError(ErroresApi.Describir(ex), "Conflicto de versión");
             await CargarAsync();
         }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
         finally { ocupado = false; }
     }
 }

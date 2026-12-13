@@ -1,34 +1,38 @@
 @page "/noticias"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
+@inject SeoService Seo
+@inject NavigationManager NavigationManager
 
 <PageTitle>Crónicas — REPORTEROS</PageTitle>
+<SeoMetaTags />
 
-<div class="ed-container py-4">
-    <header class="ed-page-header">
-        <div>
-            <h1 class="ed-page-title">Crónicas y Cobertura</h1>
-        </div>
-        <div class="ed-toolbar-right">
-            <input type="search"
-                   class="ed-search-input"
-                   aria-label="Buscar crónica o autor"
-                   placeholder="Buscar crónica o autor..."
-                   @bind="busqueda"
-                   @bind:event="oninput" />
-        </div>
-    </header>
+<RefreshContainer OnRefresh="CargarAsync">
+    <div class="ed-container py-4">
+        <header class="ed-page-header">
+            <div>
+                <h1 class="ed-page-title">Crónicas y Cobertura</h1>
+            </div>
+            <div class="ed-toolbar-right">
+                <input type="search"
+                       class="ed-search-input"
+                       aria-label="Buscar crónica o autor"
+                       placeholder="Buscar crónica o autor..."
+                       @bind="busqueda"
+                       @bind:event="oninput" />
+            </div>
+        </header>
 
-    @if (cargando)
-    {
-        <SkeletonRows Rows="5" />
-    }
-    else if (error is not null)
-    {
-        <div class="ed-alert-error">Error: @error</div>
-    }
-    else if (ArticulosFiltrados.Count == 0)
-    {
+        @if (cargando)
+        {
+            <SkeletonRows Rows="5" />
+        }
+        else if (error is not null)
+        {
+            <div class="ed-alert-error">Error: @error</div>
+        }
+        else if (ArticulosFiltrados.Count == 0)
+        {
         <div class="ed-empty-block">
             <p class="ed-empty-heading">No hay crónicas que coincidan con la búsqueda.</p>
             @if (!string.IsNullOrWhiteSpace(busqueda))
@@ -86,6 +90,7 @@
         }
     }
 </div>
+</RefreshContainer>
 
 @code {
     private List<ArticuloReadDTO>? articulos;
@@ -103,11 +108,20 @@
                             a.AutorNombre.Contains(busqueda, StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
-    protected override async Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync() => await CargarAsync();
+
+    private async Task CargarAsync()
     {
+        cargando = true;
+        error = null;
         try
         {
             articulos = await Api.GetArticulosAsync();
+            Seo.SetMeta(
+                "Reporteros Uruguay · Crónicas y cobertura",
+                "Crónicas, cobertura y análisis del deporte uruguayo: fútbol, básquetbol y esports.",
+                url: NavigationManager.Uri
+            );
         }
         catch (Exception ex)
         {

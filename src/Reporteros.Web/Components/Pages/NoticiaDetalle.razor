@@ -1,7 +1,10 @@
 @page "/noticias/{slug}"
 @inject ReporterosApiClient Api
+@inject SeoService Seo
+@inject NavigationManager NavigationManager
 
 <PageTitle>@(articulo?.Titulo ?? "Crónica") — REPORTEROS</PageTitle>
+<SeoMetaTags />
 
 <div class="ed-container py-4">
     <nav class="ed-breadcrumb" aria-label="Migas de pan">
@@ -70,6 +73,14 @@
         try
         {
             articulo = await Api.GetArticuloPorSlugAsync(slug);
+
+            if (articulo is not null)
+            {
+                var titulo = $"{articulo.Titulo} — Crónica";
+                var descripcion = articulo.Resumen;
+                var imagen = AssetResolver.ResolveArticleCover(articulo.Slug, articulo.Titulo, articulo.Resumen);
+                Seo.SetMeta(titulo, descripcion, imagen, NavigationManager.Uri);
+            }
         }
         catch (Exception ex)
         {

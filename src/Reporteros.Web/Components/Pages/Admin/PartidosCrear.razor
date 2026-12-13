@@ -1,6 +1,7 @@
 @page "/admin/partidos/crear"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inherits PaginaAdministrativa
+@inject ToastService ToastService
 
 <PageTitle>Programar encuentro — REPORTEROS</PageTitle>
 
@@ -9,8 +10,6 @@
     {
         <section class="ed-form-sheet ed-form-sheet-wide">
             <h1 class="ed-form-title">Programar encuentro</h1>
-            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
-            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
             <div class="ed-field">
                 <label for="agenda-temporada">Competición y temporada</label>
                 <select class="form-control" id="agenda-temporada" @bind="temporada" @bind:after="CargarTemporadaAsync" disabled="@ocupado">
@@ -33,6 +32,8 @@
                 }
                 @if (equipos.Count < 2) { <p class="ed-muted-note">La temporada necesita dos equipos inscritos para programar un encuentro.</p> }
                 <EditForm Model="modelo" OnValidSubmit="GuardarAsync" class="ed-form">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" />
                     <div class="row g-3">
                         <div class="ed-field col-md-6"><label for="agenda-local">Local</label><InputSelect id="agenda-local" class="form-control" @bind-Value="modelo.EquipoLocalId"><option value="0">Elegí equipo</option>@foreach (var e in equipos) { <option value="@e.Id">@e.Nombre</option> }</InputSelect></div>
                         <div class="ed-field col-md-6"><label for="agenda-visita">Visitante</label><InputSelect id="agenda-visita" class="form-control" @bind-Value="modelo.EquipoVisitanteId"><option value="0">Elegí equipo</option>@foreach (var e in equipos) { <option value="@e.Id">@e.Nombre</option> }</InputSelect></div>
@@ -74,8 +75,6 @@
     private DateTime fecha = MatchDisplay.UruguayTime(DateTime.UtcNow).AddDays(1);
     private bool ocupado;
     private bool confirmar;
-    private string? error;
-    private string? mensaje;
     private bool EsEsports => temporadas.FirstOrDefault(t => t.Id == temporada) is { } t &&
         competiciones.Any(c => c.Id == t.CompeticionId && c.JuegoId.HasValue);
 
@@ -89,7 +88,7 @@
             competiciones = await Api.GetCompeticionesAsync();
             fuentes = await Api.GetFuentesAsync();
         }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
     }
 
     private async Task CargarTemporadaAsync()
@@ -103,7 +102,7 @@
             partidoId = 0;
             Seleccionar();
         }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
         finally { ocupado = false; }
     }
 
@@ -133,9 +132,8 @@
         if (ocupado)
             return;
         ocupado = true;
-        error = mensaje = null;
-        try { await operacion(); mensaje = confirmacion; await CargarTemporadaAsync(); }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        try { await operacion(); ToastService.ShowSuccess(confirmacion); await CargarTemporadaAsync(); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
         finally { ocupado = false; }
     }
 }

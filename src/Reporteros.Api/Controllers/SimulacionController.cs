@@ -54,6 +54,14 @@ namespace Reporteros.Api.Controllers
             return Ok(resultado);
         }
 
+        [HttpPost("reiniciar")]
+        [Authorize(Roles = "admin")]
+        public async Task<ActionResult<SimulacionTickResultDTO>> Reiniciar(CancellationToken ct)
+        {
+            var resultado = await _simulationService.ReiniciarAsync(ct);
+            return Ok(resultado);
+        }
+
         [HttpPost("generar-fixture/{temporadaId:long}")]
         [Authorize(Roles = "admin,editor")]
         public async Task<ActionResult<object>> GenerarFixture(

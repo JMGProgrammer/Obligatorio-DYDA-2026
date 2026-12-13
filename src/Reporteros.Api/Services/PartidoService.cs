@@ -59,6 +59,27 @@ namespace Reporteros.Api.Services
             return partidos.Select(p => Mapear(p)).ToList();
         }
 
+        public async Task<PagedResult<PartidoReadDTO>> ObtenerPorTemporadaPaginadoAsync(long temporadaId, int page, int pageSize, CancellationToken cancellationToken = default)
+        {
+            page = Math.Max(1, page);
+            pageSize = Math.Clamp(pageSize, 1, 100);
+
+            var query = ConsultaBase().Where(p => p.TemporadaId == temporadaId).OrderBy(p => p.ProgramadoEn);
+            var totalItems = await query.CountAsync(cancellationToken);
+            var totalPages = (int)Math.Ceiling((double)totalItems / pageSize);
+            var skip = (page - 1) * pageSize;
+
+            var partidos = await query.Skip(skip).Take(pageSize).ToListAsync(cancellationToken);
+
+            return new PagedResult<PartidoReadDTO>(
+                partidos.Select(p => Mapear(p)).ToList(),
+                page,
+                pageSize,
+                totalItems,
+                totalPages
+            );
+        }
+
         public async Task<IReadOnlyList<PartidoReadDTO>> ObtenerPorFechaAsync(DateTime fecha, long? deporteId, CancellationToken cancellationToken = default)
         {
             if (fecha.Year < 1000 || fecha.Date == DateTime.MaxValue.Date || deporteId is <= 0)

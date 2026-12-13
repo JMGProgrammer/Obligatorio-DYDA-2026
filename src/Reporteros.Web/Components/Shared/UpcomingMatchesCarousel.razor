@@ -1,0 +1,57 @@
+@inject IJSRuntime JS
+
+<div class="upcoming-carousel" role="region" aria-label="Proximos encuentros">
+    <div class="upcoming-carousel-header">
+        <h2 class="upcoming-carousel-title">Proximos encuentros</h2>
+        <a href="/?vista=agenda" class="upcoming-carousel-link">
+            Ver agenda completa <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+        </a>
+    </div>
+
+    @if (Matches.Count == 0)
+    {
+        <p class="rp-empty upcoming-empty">Sin proximos encuentros.</p>
+    }
+    else
+    {
+        <div class="upcoming-carousel-track">
+            @foreach (var match in Matches.Where(m => m.Estado == "programado" || m.Estado == "en_juego").OrderBy(m => m.ProgramadoEn).Take(8))
+            {
+                var hora = MatchDisplay.UruguayTime(match.ProgramadoEn);
+                var isLive = match.Estado == "en_juego";
+                <a href="/partidos/@match.Id" class="upcoming-carousel-card">
+                    <div class="upcoming-carousel-badge" style="background-color: @GetBadgeColor(match.CompeticionNombre);">
+                        <img src="@AssetResolver.ResolveCompetitionLogo(match.CompeticionNombre)" alt="" width="14" height="14" loading="lazy" />
+                        <span>@match.CompeticionNombre</span>
+                    </div>
+                    <div class="upcoming-carousel-teams">
+                        <img src="@AssetResolver.ResolveTeamLogo(match.EquipoLocalNombre, match.DeporteNombre)" alt="@match.EquipoLocalNombre" width="24" height="24" loading="lazy" />
+                        <span class="upcoming-carousel-vs">vs</span>
+                        <img src="@AssetResolver.ResolveTeamLogo(match.EquipoVisitanteNombre, match.DeporteNombre)" alt="@match.EquipoVisitanteNombre" width="24" height="24" loading="lazy" />
+                    </div>
+                    <div class="upcoming-carousel-info">
+                        <time datetime="@match.ProgramadoEn.ToString("yyyy-MM-ddTHH:mm:ss")">
+                            <i class="bi bi-clock" aria-hidden="true"></i>
+                            @hora.ToString("dd/MM · HH:mm")
+                        </time>
+                        @if (isLive)
+                        {
+                            <span class="upcoming-carousel-live">EN VIVO</span>
+                        }
+                    </div>
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<PartidoReadDTO> Matches { get; set; } = [];
+
+    private string GetBadgeColor(string competitionName)
+    {
+        var hash = competitionName.GetHashCode();
+        var hue = Math.Abs(hash) % 360;
+        return $"hsl({hue}, 70%, 45%)";
+    }
+}

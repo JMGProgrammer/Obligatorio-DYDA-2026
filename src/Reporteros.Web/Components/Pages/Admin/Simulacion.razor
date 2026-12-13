@@ -3,6 +3,7 @@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 
 @inherits PaginaAdministrativa
+@inject ToastService ToastService
 
 <PageTitle>Control de Simulación — REPORTEROS</PageTitle>
 
@@ -16,7 +17,7 @@
     <p class="ed-form-sub">Controla el reloj oficial simulado, la velocidad de avance y la generación automática de fixtures y crónicas.</p>
 </header>
 
-@if (estado is null && error is null)
+@if (estado is null)
 {
     <SkeletonRows Rows="4" />
 }
@@ -77,9 +78,6 @@ else if (estado is not null)
         <button class="ed-btn-quiet" @onclick="@(() => Avanzar(0, 7))" disabled="@ocupado">+7 días</button>
     </div>
 }
-
-@if (mensaje is not null) { <div class="ed-alert-ok mt-3">@mensaje</div> }
-@if (error is not null) { <div class="ed-alert-error mt-3">Error: @error</div> }
 </div>
 }
 else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@ErrorAcceso</p> }
@@ -92,8 +90,6 @@ else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@Erro
     private bool autoFixtures = true;
     private bool autoNoticias = true;
     private bool ocupado;
-    private string? mensaje;
-    private string? error;
 
     protected override async Task OnInitializedAsync()
     {
@@ -103,7 +99,7 @@ else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@Erro
     private async Task CargarAsync()
     {
         estado = await Api.GetEstadoSimulacionAsync();
-        if (estado is null) error = "No se pudo consultar el estado de la simulación.";
+        if (estado is null) ToastService.ShowError("No se pudo consultar el estado de la simulación.");
         if (estado is not null)
         {
             velocidadSeleccionada = estado.VelocidadMultiplicador;
@@ -116,8 +112,6 @@ else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@Erro
     private async Task GuardarConfig()
     {
         ocupado = true;
-        error = null;
-        mensaje = null;
         try
         {
             estado = await Api.ActualizarSimulacionAsync(new SimulacionConfigUpdateDTO
@@ -127,11 +121,11 @@ else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@Erro
                 AutoGenerarFixtures = autoFixtures,
                 AutoPublicarNoticias = autoNoticias
             });
-            mensaje = "Configuración actualizada.";
+            ToastService.ShowSuccess("Configuración actualizada.");
         }
         catch (Exception ex)
         {
-            error = ErroresApi.Describir(ex);
+            ToastService.ShowError(ErroresApi.Describir(ex));
         }
         finally
         {
@@ -142,19 +136,20 @@ else if (ErrorAcceso is not null) { <p class="ed-alert-error" role="alert">@Erro
     private async Task Avanzar(int horas, int dias)
     {
         ocupado = true;
-        error = null;
-        mensaje = null;
         try
         {
             var res = await Api.AvanzarSimulacionAsync(new SimulacionAvanceDTO { Horas = horas, Dias = dias });
             await CargarAsync();
-            mensaje = $"Avance completado ({res.FechaSimuladaActual.AddHours(-3):dd/MM/yyyy HH:mm} UY): " +
-                      $"+{res.PartidosIniciados} iniciados, +{res.PartidosFinalizados} finalizados, " +
-                      $"+{res.FixturesGenerados} fixtures, +{res.NoticiasGeneradas} noticias.";
+            ToastService.ShowSuccess(
+                $"Avance completado ({res.FechaSimuladaActual.AddHours(-3):dd/MM/yyyy HH:mm} UY): " +
+                $"+{res.PartidosIniciados} iniciados, +{res.PartidosFinalizados} finalizados, " +
+                $"+{res.FixturesGenerados} fixtures, +{res.NoticiasGeneradas} noticias.",
+                "Simulación avanzada"
+            );
         }
         catch (Exception ex)
         {
-            error = ErroresApi.Describir(ex);
+            ToastService.ShowError(ErroresApi.Describir(ex));
         }
         finally
         {

@@ -2,6 +2,7 @@
 @page "/admin/articulos/crear"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inherits PaginaAdministrativa
+@inject ToastService ToastService
 
 <PageTitle>Mesa editorial — REPORTEROS</PageTitle>
 
@@ -10,8 +11,6 @@
     {
         <section class="ed-form-sheet ed-form-sheet-wide">
             <h1 class="ed-form-title">Mesa editorial</h1>
-            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
-            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
             @if (cargando)
             {
                 <SkeletonRows Rows="4" />
@@ -112,8 +111,6 @@
     private bool guardando;
     private bool confirmarArchivo;
     private string? motivo;
-    private string? mensaje;
-    private string? error;
 
     protected override async Task OnInitializedAsync()
     {
@@ -124,7 +121,7 @@
             deportes = await Api.GetDeportesAsync();
             articulos = await Api.GetMesaAsync();
         }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
         finally { cargando = false; }
     }
 
@@ -178,22 +175,21 @@
         if (guardando)
             return;
         guardando = true;
-        error = mensaje = null;
         try
         {
             await accion();
             articulos = await Api.GetMesaAsync();
             seleccion = id ?? seleccion;
             Seleccionar();
-            mensaje = confirmacion;
+            ToastService.ShowSuccess(confirmacion);
         }
         catch (ApiException ex) when (ex.StatusCode == System.Net.HttpStatusCode.Conflict)
         {
-            error = ErroresApi.Describir(ex);
+            ToastService.ShowError(ErroresApi.Describir(ex), "Conflicto de versión");
             try { articulos = await Api.GetMesaAsync(); Seleccionar(); }
-            catch (Exception carga) { error = ErroresApi.Describir(carga); }
+            catch (Exception carga) { ToastService.ShowError(ErroresApi.Describir(carga)); }
         }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
         finally { guardando = false; }
     }
 

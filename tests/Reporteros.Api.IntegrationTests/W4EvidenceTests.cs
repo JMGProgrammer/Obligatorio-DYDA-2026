@@ -39,7 +39,8 @@ public class W4EvidenceTests(ITestOutputHelper output) : IAsyncLifetime
         using var partidoJson = JsonDocument.Parse(antes.Body);
         var version = partidoJson.RootElement.GetProperty("version").GetInt32();
         var datos = new { puntosLocal = 4, puntosVisitante = 2, estado = "finalizado", motivo = "Prueba W4" };
-        var obsoleto = JsonSerializer.Serialize(new { datos.puntosLocal, datos.puntosVisitante, datos.estado, datos.motivo, version = version - 1 });
+        // Usar version + 1 (futura/inexistente) para que pase validación Range(1,∞) pero falle concurrencia
+        var obsoleto = JsonSerializer.Serialize(new { datos.puntosLocal, datos.puntosVisitante, datos.estado, datos.motivo, version = version + 1 });
         var vigente = JsonSerializer.Serialize(new { datos.puntosLocal, datos.puntosVisitante, datos.estado, datos.motivo, version });
 
         var prohibido = await CurlAsync("PUT", resultado, visitante, obsoleto);

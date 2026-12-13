@@ -3,8 +3,11 @@
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
 @inject Reporteros.Web.Services.SesionStorage Sesion
+@inject SeoService Seo
+@inject NavigationManager NavigationManager
 
 <PageTitle>@(perfil?.Nombre ?? "Perfil de equipo") — REPORTEROS</PageTitle>
+<SeoMetaTags />
 
 <div class="ed-container py-4">
     <nav class="ed-breadcrumb" aria-label="Migas de pan">
@@ -179,6 +182,14 @@
             }
 
             perfil = await Api.GetEquipoPerfilAsync(id);
+
+            if (perfil is not null)
+            {
+                var titulo = $"{perfil.Nombre} — Perfil, palmarés y partidos";
+                var descripcion = $"Perfil de {perfil.Nombre}: palmarés, temporadas, partidos y estadísticas.";
+                var imagen = AssetResolver.ResolveTeamLogo(perfil.Slug);
+                Seo.SetMeta(titulo, descripcion, imagen, NavigationManager.Uri);
+            }
         }
         catch (Exception ex)
         {

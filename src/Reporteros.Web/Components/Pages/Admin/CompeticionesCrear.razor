@@ -2,6 +2,7 @@
 @page "/admin/catalogos"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inherits PaginaAdministrativa
+@inject ToastService ToastService
 
 <PageTitle>Administrar catálogos — REPORTEROS</PageTitle>
 
@@ -10,8 +11,6 @@
     {
         <section class="ed-form-sheet ed-form-sheet-wide">
             <h1 class="ed-form-title">Catálogos deportivos</h1>
-            @if (error is not null) { <p class="ed-alert-error" role="alert">@error</p> }
-            @if (mensaje is not null) { <p class="ed-alert-ok" role="status">@mensaje</p> }
             <div class="ed-inline-filters my-3" role="group" aria-label="Catálogo a editar">
                 @foreach (var opcion in Opciones)
                 {
@@ -128,8 +127,6 @@
     private long temporadaId;
     private long equipoId;
     private bool ocupado;
-    private string? error;
-    private string? mensaje;
 
     protected override async Task OnInitializedAsync()
     {
@@ -139,7 +136,6 @@
     private async Task AbrirAsync(string opcion)
     {
         ocupado = true;
-        error = mensaje = null;
         try
         {
             pestaña = opcion;
@@ -153,7 +149,7 @@
                 await CargarInscripcionesAsync();
             }
         }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
         finally { ocupado = false; }
     }
 
@@ -167,22 +163,21 @@
     {
         equipoId = 0;
         try { inscritos = temporadaId == 0 ? [] : await Api.GetEquiposInscritosAsync(temporadaId); }
-        catch (Exception ex) { inscritos = []; error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { inscritos = []; ToastService.ShowError(ErroresApi.Describir(ex)); }
     }
 
     private async Task CambiarInscripcionAsync(long id, bool agregar)
     {
         if (ocupado) return;
         ocupado = true;
-        error = mensaje = null;
         try
         {
             if (agregar) await Api.InscribirEquipoAsync(temporadaId, id);
             else await Api.RetirarEquipoAsync(temporadaId, id);
-            mensaje = agregar ? "Equipo inscrito." : "Equipo retirado.";
+            ToastService.ShowSuccess(agregar ? "Equipo inscrito." : "Equipo retirado.");
             await CargarInscripcionesAsync();
         }
-        catch (Exception ex) { error = ErroresApi.Describir(ex); }
+        catch (Exception ex) { ToastService.ShowError(ErroresApi.Describir(ex)); }
         finally { ocupado = false; }
     }
 }
