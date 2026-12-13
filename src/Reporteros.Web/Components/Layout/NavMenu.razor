@@ -21,6 +21,7 @@
             </nav>
 
         <div class="ed-header-right">
+            <span class="ed-header-date rp-header-date"><i class="bi bi-calendar3" aria-hidden="true"></i> @MatchDisplay.UruguayTime(DateTime.UtcNow).ToString("dd MMM yyyy", new System.Globalization.CultureInfo("es-UY")) · UY</span>
             <form method="get" action="/buscar" role="search" class="rp-search-form">
                 <input type="search" name="q" aria-label="Buscar en Reporteros" placeholder="Buscar…" required maxlength="80" />
                 <button type="submit" aria-label="Buscar"><i class="bi bi-search" aria-hidden="true"></i></button>

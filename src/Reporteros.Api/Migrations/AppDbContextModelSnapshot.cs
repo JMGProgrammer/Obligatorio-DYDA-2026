@@ -686,13 +686,6 @@ namespace Reporteros.Api.Migrations
                         },
                         new
                         {
-                            Id = 15L,
-                            Nombre = "Miramar Misiones",
-                            Region = "Montevideo",
-                            Slug = "miramar-misiones"
-                        },
-                        new
-                        {
                             Id = 16L,
                             Nombre = "Progreso",
                             Region = "Montevideo",

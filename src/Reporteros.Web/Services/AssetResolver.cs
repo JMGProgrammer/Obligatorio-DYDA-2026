@@ -8,6 +8,7 @@ namespace Reporteros.Web.Services;
 /// </summary>
 public static class AssetResolver
 {
+    private static string PublicPath(string path) => path.StartsWith("/", StringComparison.Ordinal) ? path : "/" + path;
     private static readonly Dictionary<string, string> TeamLogos = new(StringComparer.OrdinalIgnoreCase)
     {
         // Fútbol (1era - Campeonato Uruguayo)
@@ -169,45 +170,51 @@ public static class AssetResolver
         if (sportSlug.Contains("basquet"))
         {
             if (slug == "defensor-sporting")
-                return "assets/teams/basketball/defensor-sporting.webp";
+                return PublicPath("assets/teams/basketball/defensor-sporting.webp");
             if (slug == "juventud" || slug == "juventud-lp" || slug == "juventud-de-las-piedras")
-                return "assets/teams/basketball/juventud-lp.png";
+                return PublicPath("assets/teams/basketball/juventud-lp.png");
             if (slug == "nacional")
-                return "assets/teams/basketball/nacional-basquetbol.png";
+                return PublicPath("assets/teams/basketball/nacional-basquetbol.png");
             if (slug == "penarol")
-                return "assets/teams/basketball/penarol-basquetbol.png";
+                return PublicPath("assets/teams/basketball/penarol-basquetbol.png");
         }
 
         if (TeamLogos.TryGetValue(slug, out var logoPath))
-            return logoPath;
+            return PublicPath(logoPath);
 
         if (sportSlug.Contains("basquet"))
-            return "assets/placeholders/team-basquetbol-placeholder.svg";
+            return PublicPath("assets/placeholders/team-basquetbol-placeholder.svg");
         if (sportSlug.Contains("esport"))
-            return "assets/placeholders/team-esports-placeholder.svg";
+            return PublicPath("assets/placeholders/team-esports-placeholder.svg");
         if (sportSlug.Contains("futbol"))
-            return "assets/placeholders/team-futbol-placeholder.svg";
+            return PublicPath("assets/placeholders/team-futbol-placeholder.svg");
 
-        return "assets/placeholders/team-placeholder.svg";
+        return PublicPath("assets/placeholders/team-placeholder.svg");
     }
 
     public static string ResolveCompetitionLogo(string? competitionName)
     {
         var slug = Slugify(competitionName);
         if (CompetitionLogos.TryGetValue(slug, out var logoPath))
-            return logoPath;
+            return PublicPath(logoPath);
+        if (slug.Contains("divisional-tercera") || slug.EndsWith("dta", StringComparison.OrdinalIgnoreCase))
+            return PublicPath("assets/competitions/dta.png");
+        if (slug.Contains("liga-de-ascenso") || slug.EndsWith("lda", StringComparison.OrdinalIgnoreCase))
+            return PublicPath("assets/competitions/liga-de-ascenso.png");
+        if (slug.Contains("liga-uruguaya-de-basquetbol"))
+            return PublicPath("assets/competitions/liga-uruguaya-basquetbol.png");
 
-        return "assets/placeholders/competition-placeholder.svg";
+        return PublicPath("assets/placeholders/competition-placeholder.svg");
     }
 
     public static string ResolveDisciplineIcon(string? sportName)
     {
         var slug = Slugify(sportName);
         if (slug.Contains("basquet"))
-            return "assets/disciplines/basquetbol.svg";
+            return PublicPath("assets/disciplines/basquetbol.svg");
         if (slug.Contains("esport"))
-            return "assets/disciplines/esports.svg";
-        return "assets/disciplines/futbol.svg";
+            return PublicPath("assets/disciplines/esports.svg");
+        return PublicPath("assets/disciplines/futbol.svg");
     }
 
     public static string ResolveArticleCover(string? slug, string? titulo = null, string? resumen = null)
@@ -217,30 +224,30 @@ public static class AssetResolver
 
         var combined = Slugify($"{titulo} {resumen} {slug}");
         if (combined.Contains("albatros"))
-            return "assets/news/basketball/noticia-ascenso-albatros.webp";
+            return PublicPath("assets/news/basketball/noticia-ascenso-albatros.webp");
         if (combined.Contains("penarol") && combined.Contains("aguada"))
-            return "assets/news/basketball/noticia-penarol-aguada.webp";
+            return PublicPath("assets/news/basketball/noticia-penarol-aguada.webp");
         if (combined.Contains("nacional") && combined.Contains("aguada"))
-            return "assets/news/basketball/noticia-nacional-aguada.avif";
+            return PublicPath("assets/news/basketball/noticia-nacional-aguada.avif");
         if (combined.Contains("nacional") && combined.Contains("malvin"))
-            return "assets/news/basketball/noticia-nacional-malvin.jpeg";
+            return PublicPath("assets/news/basketball/noticia-nacional-malvin.jpeg");
         if (combined.Contains("olimpia"))
-            return "assets/news/basketball/noticia-olimpia.webp";
+            return PublicPath("assets/news/basketball/noticia-olimpia.webp");
         if (combined.Contains("basquet") || combined.Contains("lub") || combined.Contains("lda") || combined.Contains("dta"))
         {
             if (combined.Contains("penarol"))
-                return "assets/news/basketball/noticia-penarol-basket.webp";
+                return PublicPath("assets/news/basketball/noticia-penarol-basket.webp");
             if (combined.Contains("nacional"))
-                return "assets/news/basketball/noticia-nacional-basket.webp";
+                return PublicPath("assets/news/basketball/noticia-nacional-basket.webp");
             if (combined.Contains("seleccion") || combined.Contains("sele-uruguaya"))
-                return "assets/news/basketball/noticia-sele-uruguaya-basket.jpg";
-            return "assets/news/basketball/noticia-nacional-aguada.avif";
+                return PublicPath("assets/news/basketball/noticia-sele-uruguaya-basket.jpg");
+            return PublicPath("assets/news/basketball/noticia-nacional-aguada.avif");
         }
         if (combined.Contains("esport") || combined.Contains("valorant") || combined.Contains("cs2") || combined.Contains("lol") || combined.Contains("ea-sports"))
-            return "assets/news/esports/teros-campeones-lol.svg";
+            return PublicPath("assets/news/esports/teros-campeones-lol.svg");
         if (combined.Contains("clasico") || combined.Contains("copa") || combined.Contains("supercopa") || combined.Contains("futbol"))
-            return "assets/news/football/clasico-segundo-semestre.svg";
+            return PublicPath("assets/news/football/clasico-segundo-semestre.svg");
 
-        return "assets/placeholders/news-placeholder.svg";
+        return PublicPath("assets/placeholders/news-placeholder.svg");
     }
 }

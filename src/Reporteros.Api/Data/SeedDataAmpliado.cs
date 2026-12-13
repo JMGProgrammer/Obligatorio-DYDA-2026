@@ -65,7 +65,6 @@ public static class SeedDataAmpliado
         new() { Id = 12, Nombre = "Racing", Slug = "racing", Region = "Montevideo" },
         new() { Id = 13, Nombre = "Wanderers", Slug = "wanderers", Region = "Montevideo" },
         new() { Id = 14, Nombre = "Danubio", Slug = "danubio", Region = "Montevideo" },
-        new() { Id = 15, Nombre = "Miramar Misiones", Slug = "miramar-misiones", Region = "Montevideo" },
         new() { Id = 16, Nombre = "Progreso", Slug = "progreso", Region = "Montevideo" },
         new() { Id = 17, Nombre = "Nacional Básquetbol", Slug = "nacional-basquetbol", Region = "Montevideo" },
         new() { Id = 18, Nombre = "Peñarol Básquetbol", Slug = "penarol-basquetbol", Region = "Montevideo" },

@@ -73,3 +73,4 @@ function animatePullRelease(container) {
         }, 50);
     }
 }
+window.reporterosScrollCarousel = (element, amount) => element?.scrollBy({ left: amount, behavior: 'smooth' });
