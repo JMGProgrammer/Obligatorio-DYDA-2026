@@ -526,7 +526,8 @@ namespace Reporteros.Api.Migrations
                             LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
                             Nombre = "Liga Uruguaya de League of Legends",
                             SourceStatus = "listado",
-                            SourceUrl = "https://audv.uy/tournaments"
+                            SourceUrl = "https://audv.uy/tournaments",
+                            UrlLogo = "/assets/competitions/lpu/lpu-logo.png"
                         },
                         new
                         {

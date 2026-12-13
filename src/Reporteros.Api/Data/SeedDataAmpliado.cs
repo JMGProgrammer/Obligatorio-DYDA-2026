@@ -41,7 +41,7 @@ public static class SeedDataAmpliado
         new() { Id = 7, DeporteId = 3, JuegoId = 3, Nombre = "eLiga FUFV", Ambito = "nacional", Formato = "liga", UrlLogo = "/assets/competitions/eliga-fufv/eliga-fufv-logo.webp", SourceUrl = "https://audv.uy/tournaments", SourceStatus = "listado", EditorialStatus = "unconfirmed", LastVerifiedAt = Fecha(2026, 12, 13) },
         new() { Id = 8, DeporteId = 3, JuegoId = 3, Nombre = "SuperLiga FUFV", Ambito = "nacional", Formato = "liga", UrlLogo = "/assets/competitions/superliga-fufv/superliga-fufv-logo.webp", SourceUrl = "https://audv.uy/tournaments", SourceStatus = "listado", EditorialStatus = "unconfirmed", LastVerifiedAt = Fecha(2026, 12, 13) },
         new() { Id = 9, DeporteId = 3, JuegoId = 3, Nombre = "Copa Uruguay FUFV", Ambito = "nacional", Formato = "copa", UrlLogo = "/assets/competitions/copa-uy-fufv/copa-uy-fufv-logo.png", SourceUrl = "https://audv.uy/tournaments", SourceStatus = "listado", EditorialStatus = "unconfirmed", LastVerifiedAt = Fecha(2026, 12, 13) },
-        new() { Id = 20, DeporteId = 3, JuegoId = 1, Nombre = "Liga Uruguaya de League of Legends", Ambito = "nacional", Formato = "liga", UrlLogo = null, SourceUrl = "https://audv.uy/tournaments", SourceStatus = "listado", EditorialStatus = "unconfirmed", LastVerifiedAt = Fecha(2026, 12, 13) }
+        new() { Id = 20, DeporteId = 3, JuegoId = 1, Nombre = "Liga Uruguaya de League of Legends", Ambito = "nacional", Formato = "liga", UrlLogo = "/assets/competitions/lpu/lpu-logo.png", SourceUrl = "https://audv.uy/tournaments", SourceStatus = "listado", EditorialStatus = "unconfirmed", LastVerifiedAt = Fecha(2026, 12, 13) }
     ];
 
     public static readonly Temporada[] Temporadas =
