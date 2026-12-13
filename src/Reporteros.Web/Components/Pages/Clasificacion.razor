@@ -3,8 +3,11 @@
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
 @inject Reporteros.Web.Services.SesionStorage Sesion
+@inject SeoService Seo
+@inject NavigationManager NavigationManager
 
 <PageTitle>Posiciones — REPORTEROS</PageTitle>
+<SeoMetaTags />
 
 <div class="ed-container py-4">
     <header class="ed-page-header">
@@ -116,6 +119,23 @@
             error = ErroresApi.Describir(ex);
         }
         await Cargar();
+
+        var temporadaSel = temporadas.FirstOrDefault(t => t.Id == temporadaId);
+        if (temporadaSel is not null)
+        {
+            var titulo = $"Posiciones {temporadaSel.CompeticionNombre} {temporadaSel.Etiqueta} — Tabla de clasificación";
+            var descripcion = $"Tabla de posiciones de {temporadaSel.CompeticionNombre} temporada {temporadaSel.Etiqueta}: puntos, partidos, goles y diferencia de goles.";
+            var imagen = AssetResolver.ResolveCompetitionLogo(temporadaSel.CompeticionNombre);
+            Seo.SetMeta(titulo, descripcion, imagen, NavigationManager.Uri);
+        }
+        else
+        {
+            Seo.SetMeta(
+                "Posiciones — REPORTEROS",
+                "Tablas de posiciones de las competiciones de fútbol, básquetbol y esports uruguayos.",
+                url: NavigationManager.Uri
+            );
+        }
     }
 
     private async Task OnTemporadaSelectChanged(ChangeEventArgs e)

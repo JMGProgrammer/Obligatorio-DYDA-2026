@@ -1,8 +1,11 @@
 @page "/noticias"
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inject ReporterosApiClient Api
+@inject SeoService Seo
+@inject NavigationManager NavigationManager
 
 <PageTitle>Crónicas — REPORTEROS</PageTitle>
+<SeoMetaTags />
 
 <RefreshContainer OnRefresh="CargarAsync">
     <div class="ed-container py-4">
@@ -114,6 +117,11 @@
         try
         {
             articulos = await Api.GetArticulosAsync();
+            Seo.SetMeta(
+                "Reporteros Uruguay · Crónicas y cobertura",
+                "Crónicas, cobertura y análisis del deporte uruguayo: fútbol, básquetbol y esports.",
+                url: NavigationManager.Uri
+            );
         }
         catch (Exception ex)
         {

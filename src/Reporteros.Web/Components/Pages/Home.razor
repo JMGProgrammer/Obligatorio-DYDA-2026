@@ -3,8 +3,11 @@
 @inject ReporterosApiClient Api
 @inject TokenStorage Tokens
 @inject SesionStorage Sesion
+@inject SeoService Seo
+@inject NavigationManager NavigationManager
 
 <PageTitle>Reporteros Uruguay · Resultados, agenda y crónicas</PageTitle>
+<SeoMetaTags />
 
 <RefreshContainer OnRefresh="CargarAsync">
     <div class="ed-container rp-page">
@@ -141,6 +144,12 @@
                 .SelectMany(lista => lista).DistinctBy(p => p.Id)
                 .OrderByDescending(p => p.Estado == "en_juego")
                 .ThenBy(p => (p.ProgramadoEn - ahora).Duration()).ToList();
+
+            var titulo = DeporteActual is { } d ? $"Reporteros Uruguay · {d}" : "REPORTEROS · Deportes Uruguayos";
+            var descripcion = DeporteActual is { } d2
+                ? $"Resultados, agenda y crónicas de {d2.ToLower()} uruguayo."
+                : "Resultados, posiciones, agenda y crónicas del fútbol, básquetbol y esports uruguayos.";
+            Seo.SetMeta(titulo, descripcion, url: NavigationManager.Uri);
         }
         catch (Exception ex)
         {

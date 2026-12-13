@@ -3,8 +3,11 @@
 @inject ReporterosApiClient Api
 @inject Reporteros.Web.Services.TokenStorage Tokens
 @inject Reporteros.Web.Services.SesionStorage Sesion
+@inject SeoService Seo
+@inject NavigationManager NavigationManager
 
 <PageTitle>@(competicion?.Nombre ?? "Competición") — REPORTEROS</PageTitle>
+<SeoMetaTags />
 
 <div class="ed-container py-4">
     <nav class="ed-breadcrumb" aria-label="Migas de pan">
@@ -191,6 +194,11 @@
             competicion = await Api.GetCompeticionPorIdAsync(id);
             if (competicion is not null)
             {
+                var titulo = $"{competicion.Nombre} — Competición, temporadas y fixture";
+                var descripcion = $"{competicion.Nombre} ({competicion.DeporteNombre}): temporadas, equipos, fixture y posiciones.";
+                var imagen = AssetResolver.ResolveCompetitionLogo(competicion.Nombre);
+                Seo.SetMeta(titulo, descripcion, imagen, NavigationManager.Uri);
+
                 var todas = await Api.GetTemporadasPorCompeticionAsync(id);
                 temporadas = EsAdmin
                     ? todas

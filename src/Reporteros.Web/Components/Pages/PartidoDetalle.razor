@@ -1,7 +1,10 @@
 @page "/partidos/{id:long}"
 @inject ReporterosApiClient Api
+@inject SeoService Seo
+@inject NavigationManager NavigationManager
 
 <PageTitle>@(partido is not null ? $"{partido.EquipoLocalNombre} vs {partido.EquipoVisitanteNombre}" : "Ficha del encuentro") — REPORTEROS</PageTitle>
+<SeoMetaTags />
 
 <div class="ed-container rp-page">
     <header class="rp-page-heading">
@@ -49,6 +52,13 @@
         try
         {
             partido = await Api.GetPartidoPorIdAsync(id);
+
+            if (partido is not null)
+            {
+                var titulo = $"{partido.EquipoLocalNombre} vs {partido.EquipoVisitanteNombre} — Ficha del encuentro";
+                var descripcion = $"{partido.EquipoLocalNombre} – {partido.EquipoVisitanteNombre}: {MatchDisplay.StateLabel(partido.Estado)} en {partido.CompeticionNombre}.";
+                Seo.SetMeta(titulo, descripcion, url: NavigationManager.Uri);
+            }
         }
         catch (Exception ex)
         {
