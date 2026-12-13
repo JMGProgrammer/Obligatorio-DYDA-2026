@@ -42,6 +42,12 @@
             ?? (Vista == "agenda" ? encuentros.Where(p => p.Estado == "programado").MinBy(p => p.ProgramadoEn) : null)
             ?? encuentros.FirstOrDefault(p => p.Estado == "en_juego")
             ?? encuentros.FirstOrDefault();
+
+        <!-- Carrusel de próximos partidos globales -->
+        <div class="mb-4">
+            <UpcomingMatchesCarousel Matches="@partidos" MaxMatchesPerGroup="4" AutoPlay="true" AutoPlayIntervalMs="6000" />
+        </div>
+
         <div class="rp-board">
             <section class="rp-panel rp-results" aria-labelledby="rp-results-title">
                 <div class="rp-panel-heading rp-results-heading">
