@@ -1,0 +1,126 @@
+@namespace Reporteros.Web.Components.Shared
+
+<div class="page-skeleton" role="status" aria-label="Cargando página" aria-busy="true">
+    <!-- Header skeleton -->
+    <header class="skeleton-header">
+        <div class="skeleton-title skeleton-wave"></div>
+        <div class="skeleton-subtitle skeleton-wave"></div>
+        <div class="skeleton-date skeleton-wave"></div>
+    </header>
+
+    <!-- Main board skeleton (3-column layout) -->
+    <div class="skeleton-board">
+        <!-- Left panel: Results/Matches -->
+        <section class="skeleton-panel" aria-labelledby="skel-results-title">
+            <div class="skeleton-panel-heading">
+                <div class="skeleton-heading skeleton-wave"></div>
+                <div class="skeleton-link skeleton-wave"></div>
+            </div>
+            <div class="skeleton-match-list">
+                @for (var i = 0; i < 6; i++)
+                {
+                    <div class="skeleton-match-row skeleton-wave">
+                        <div class="skeleton-match-time">
+                            <div class="skeleton-time-line"></div>
+                            <div class="skeleton-time-line strong"></div>
+                        </div>
+                        <div class="skeleton-teams">
+                            <div class="skeleton-team">
+                                <div class="skeleton-crest"></div>
+                                <div class="skeleton-team-name"></div>
+                                <div class="skeleton-score"></div>
+                            </div>
+                            <div class="skeleton-team">
+                                <div class="skeleton-crest"></div>
+                                <div class="skeleton-team-name"></div>
+                                <div class="skeleton-score"></div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <!-- Center panel: Match detail / Editorial -->
+        <div class="skeleton-panel" aria-labelledby="skel-editorial-title">
+            <div class="skeleton-panel-heading">
+                <div class="skeleton-heading skeleton-wave"></div>
+                <div class="skeleton-link skeleton-wave"></div>
+            </div>
+
+            <!-- Lead article skeleton -->
+            <article class="skeleton-article skeleton-wave">
+                <div class="skeleton-image"></div>
+                <div class="skeleton-article-title"></div>
+                <div class="skeleton-article-summary"></div>
+                <div class="skeleton-byline"></div>
+            </article>
+
+            <!-- Secondary articles -->
+            <div class="skeleton-secondary skeleton-wave">
+                <div class="skeleton-secondary-title"></div>
+            </div>
+            <div class="skeleton-secondary skeleton-wave">
+                <div class="skeleton-secondary-title"></div>
+            </div>
+            <div class="skeleton-secondary skeleton-wave">
+                <div class="skeleton-secondary-title"></div>
+            </div>
+        </div>
+
+        <!-- Right rail: Upcoming matches + Ads + Competitions -->
+        <aside class="skeleton-rail" aria-label="Agenda y publicidad">
+            <!-- Upcoming matches -->
+            <section class="skeleton-panel" aria-labelledby="skel-upcoming-title">
+                <div class="skeleton-panel-heading">
+                    <div class="skeleton-heading skeleton-wave"></div>
+                </div>
+                @for (var i = 0; i < 3; i++)
+                {
+                    <div class="skeleton-match-row skeleton-wave" style="min-height: 48px; padding: 8px 10px;">
+                        <div class="skeleton-match-time">
+                            <div class="skeleton-time-line" style="width: 50px; height: 10px;"></div>
+                            <div class="skeleton-time-line strong" style="width: 60px; height: 12px;"></div>
+                        </div>
+                        <div class="skeleton-teams">
+                            <div class="skeleton-team">
+                                <div class="skeleton-crest"></div>
+                                <div class="skeleton-team-name" style="width: 70%;"></div>
+                            </div>
+                            <div class="skeleton-team">
+                                <div class="skeleton-crest"></div>
+                                <div class="skeleton-team-name" style="width: 70%;"></div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </section>
+
+            <!-- Ad slot -->
+            <div class="skeleton-panel skeleton-wave" style="aspect-ratio: 300 / 250; max-width: 300px; justify-self: center;">
+            </div>
+
+            <!-- Competitions -->
+            <section class="skeleton-panel" aria-labelledby="skel-tournaments-title">
+                <div class="skeleton-panel-heading">
+                    <div class="skeleton-heading skeleton-wave"></div>
+                </div>
+                <ul class="rp-upcoming-list" style="padding: 0; margin: 0; list-style: none;">
+                    @for (var i = 0; i < 5; i++)
+                    {
+                        <li class="skeleton-wave" style="border-top: 1px solid var(--rule-subtle); padding: 8px 10px; min-height: 48px; display: flex; align-items: center; gap: 8px;">
+                            <div class="skeleton-crest" style="width: 24px; height: 24px;"></div>
+                            <div class="flex-1">
+                                <div class="skeleton-secondary-title" style="width: 80%; height: 16px;"></div>
+                                <div class="skeleton-time-line" style="width: 60%; height: 10px;"></div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            </section>
+        </aside>
+    </div>
+
+    <!-- Banner ad -->
+    <div class="skeleton-panel skeleton-wave" style="width: min(100%, 970px); height: 90px; margin: 16px auto 0;"></div>
+</div>

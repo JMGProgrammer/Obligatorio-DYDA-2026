@@ -3,6 +3,11 @@
     color-scheme: dark;
     --font-interface: Roboto, "Segoe UI", Arial, sans-serif;
     --font-scores: "Roboto Condensed", Roboto, "Segoe UI", sans-serif;
+    /* Transitions */
+    --transition-fast: 120ms ease-out;
+    --transition-normal: 200ms ease-out;
+    --transition-slow: 300ms ease-out;
+    --transition-page: 250ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .ed-shell :is(button, input, select, textarea, .btn, .card, .dropdown-menu, .ed-directory-row, .ed-news-lead-wrap, .ed-table-container) { border-radius: 0; }
@@ -308,4 +313,465 @@
 
 .rp-sport-chip img {
     flex-shrink: 0;
+}
+
+/* ===== PAGE TRANSITIONS ===== */
+.page-transition {
+    animation: pageEnter var(--transition-page) forwards;
+}
+
+@keyframes pageEnter {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.page-transition-exit {
+    animation: pageExit var(--transition-fast) forwards;
+}
+
+@keyframes pageExit {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+/* Smooth section transitions */
+.section-fade {
+    transition: opacity var(--transition-normal), transform var(--transition-normal);
+}
+
+.section-fade.enter {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+.section-fade.enter-active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.section-fade.exit {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.section-fade.exit-active {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+/* Staggered list animations */
+.stagger-list > * {
+    opacity: 0;
+    transform: translateY(12px);
+    animation: staggerIn var(--transition-normal) forwards;
+}
+
+.stagger-list > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-list > *:nth-child(2) { animation-delay: 40ms; }
+.stagger-list > *:nth-child(3) { animation-delay: 80ms; }
+.stagger-list > *:nth-child(4) { animation-delay: 120ms; }
+.stagger-list > *:nth-child(5) { animation-delay: 160ms; }
+.stagger-list > *:nth-child(6) { animation-delay: 200ms; }
+.stagger-list > *:nth-child(7) { animation-delay: 240ms; }
+.stagger-list > *:nth-child(8) { animation-delay: 280ms; }
+.stagger-list > *:nth-child(9) { animation-delay: 320ms; }
+.stagger-list > *:nth-child(10) { animation-delay: 360ms; }
+
+@keyframes staggerIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ===== ENHANCED SKELETON SYSTEM ===== */
+.skeleton-wave {
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-canvas);
+}
+
+.skeleton-wave::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -150%;
+    width: 150%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--bg-selected),
+        transparent
+    );
+    animation: skeletonWave 1.5s ease-in-out infinite;
+}
+
+@keyframes skeletonWave {
+    0% { left: -150%; }
+    100% { left: 100%; }
+}
+
+/* Page skeleton - mimics actual page structure */
+.page-skeleton {
+    display: grid;
+    gap: 16px;
+}
+
+.page-skeleton .skeleton-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule-subtle);
+}
+
+.page-skeleton .skeleton-title {
+    width: 40%;
+    height: 28px;
+    border-radius: 4px;
+}
+
+.page-skeleton .skeleton-subtitle {
+    width: 60%;
+    height: 16px;
+    border-radius: 4px;
+    margin-top: 4px;
+}
+
+.page-skeleton .skeleton-date {
+    width: 100px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.page-skeleton .skeleton-board {
+    display: grid;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 38fr) minmax(0, 22fr);
+    gap: 14px;
+}
+
+.page-skeleton .skeleton-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--rule-subtle);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.page-skeleton .skeleton-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 42px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--rule-subtle);
+}
+
+.page-skeleton .skeleton-heading {
+    width: 120px;
+    height: 20px;
+    border-radius: 4px;
+}
+
+.page-skeleton .skeleton-link {
+    width: 80px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+.page-skeleton .skeleton-match-row {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 7px 5px 7px 11px;
+    min-height: 62px;
+    border-top: 1px solid var(--rule-subtle);
+}
+
+.page-skeleton .skeleton-match-time {
+    display: grid;
+    gap: 3px;
+}
+
+.page-skeleton .skeleton-time-line {
+    height: 11px;
+    width: 60px;
+    border-radius: 3px;
+}
+
+.page-skeleton .skeleton-time-line.strong {
+    height: 12px;
+    width: 70px;
+}
+
+.page-skeleton .skeleton-teams {
+    display: grid;
+    gap: 2px;
+}
+
+.page-skeleton .skeleton-team {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) minmax(24px, auto);
+    align-items: center;
+    gap: 6px;
+}
+
+.page-skeleton .skeleton-crest {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
+.page-skeleton .skeleton-team-name {
+    height: 14px;
+    width: 80%;
+    border-radius: 3px;
+}
+
+.page-skeleton .skeleton-score {
+    width: 24px;
+    height: 17px;
+    border-radius: 3px;
+}
+
+.page-skeleton .skeleton-rail {
+    display: grid;
+    gap: 14px;
+}
+
+.page-skeleton .skeleton-article {
+    display: grid;
+    grid-template-columns: minmax(112px, 38%) minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px 12px;
+}
+
+.page-skeleton .skeleton-image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 4px;
+}
+
+.page-skeleton .skeleton-article-title {
+    height: 24px;
+    width: 90%;
+    border-radius: 4px;
+}
+
+.page-skeleton .skeleton-article-summary {
+    height: 13px;
+    width: 100%;
+    border-radius: 3px;
+    margin-top: 6px;
+}
+
+.page-skeleton .skeleton-byline {
+    height: 11px;
+    width: 60%;
+    border-radius: 3px;
+    margin-top: 6px;
+}
+
+.page-skeleton .skeleton-secondary {
+    padding: 8px 12px;
+    border-top: 1px solid var(--rule-subtle);
+}
+
+.page-skeleton .skeleton-secondary-title {
+    height: 15px;
+    width: 70%;
+    border-radius: 3px;
+}
+
+/* Responsive page skeleton */
+@media (max-width: 1179px) {
+    .page-skeleton .skeleton-board {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .page-skeleton .skeleton-rail {
+        grid-column: 1 / -1;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    }
+}
+
+@media (max-width: 660px) {
+    .page-skeleton .skeleton-board,
+    .page-skeleton .skeleton-rail {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .page-skeleton .skeleton-title {
+        width: 100%;
+    }
+    .page-skeleton .skeleton-subtitle {
+        width: 100%;
+    }
+}
+
+/* ===== ENHANCED COMPONENT TRANSITIONS ===== */
+.rp-panel,
+.rp-match-row,
+.ed-secondary-item,
+.ed-archive-item,
+.rp-upcoming-list li,
+.rp-competition summary,
+.ed-form-sheet,
+.ed-form-field,
+.btn,
+.ed-btn,
+.rp-sport-link,
+.rp-chip,
+.ed-filter-btn {
+    transition: background-color var(--transition-fast),
+                border-color var(--transition-fast),
+                color var(--transition-fast),
+                transform var(--transition-fast),
+                box-shadow var(--transition-fast);
+}
+
+.rp-match-row:hover,
+.ed-secondary-item:hover,
+.ed-archive-item:hover,
+.rp-upcoming-list li:hover a,
+.rp-competition summary:hover,
+.rp-sport-link:hover,
+.rp-chip:hover,
+.ed-filter-btn:hover {
+    transform: translateY(-1px);
+}
+
+.rp-match-row:active,
+.ed-secondary-item:active,
+.ed-archive-item:active {
+    transform: translateY(0);
+}
+
+/* Focus visible transitions */
+*:focus-visible {
+    transition: outline-offset var(--transition-fast),
+                outline-color var(--transition-fast);
+}
+
+/* Smooth image loading */
+img {
+    transition: opacity var(--transition-normal);
+}
+
+img[loading="lazy"] {
+    opacity: 0;
+}
+
+img[loading="lazy"].loaded {
+    opacity: 1;
+}
+
+/* Toast transitions already exist, ensure they're smooth */
+.toast {
+    animation: toastIn var(--transition-normal) forwards;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateX(100%) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0) translateY(0);
+    }
+}
+
+.toast.removing {
+    animation: toastOut var(--transition-fast) forwards;
+}
+
+@keyframes toastOut {
+    to {
+        opacity: 0;
+        transform: translateX(100%) translateY(-20px);
+    }
+}
+
+/* Refresh indicator smoother */
+.refresh-indicator {
+    transition: transform var(--transition-normal) cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.refresh-spinner i {
+    transition: transform var(--transition-fast) linear;
+}
+
+/* Form validation transitions */
+.validation-message {
+    animation: validationIn var(--transition-fast) forwards;
+}
+
+@keyframes validationIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Select/filter transitions */
+.ed-select,
+.rp-date-controls select,
+.rp-date-controls input,
+.rp-chip,
+.rp-sport-chip {
+    transition: all var(--transition-fast);
+}
+
+/* Card hover lift */
+.rp-panel,
+.ed-form-sheet,
+.ed-form-sheet-wide,
+.ed-empty-block,
+.ed-news-lead-wrap,
+.rp-full-match {
+    transition: box-shadow var(--transition-normal),
+                transform var(--transition-normal);
+}
+
+.rp-panel:hover,
+.ed-form-sheet:hover,
+.ed-form-sheet-wide:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+/* Navigation link transitions */
+.ed-nav-link,
+.rp-sport-link,
+.rp-competition-link,
+.rp-preview-link {
+    transition: color var(--transition-fast),
+                background-color var(--transition-fast),
+                border-color var(--transition-fast);
+}
+
+/* Modal/overlay transitions */
+.ed-subbar,
+.rp-sport-bar {
+    transition: background-color var(--transition-normal),
+                border-color var(--transition-normal);
 }

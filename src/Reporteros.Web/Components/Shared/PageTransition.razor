@@ -1,0 +1,85 @@
+@implements IDisposable
+@inject NavigationManager NavigationManager
+
+<div class="page-transition-wrapper" @ref="wrapperRef">
+    @if (isTransitioning)
+    {
+        <div class="page-transition-exit">
+            @previousContent
+        </div>
+    }
+    <div class="@pageClass">
+        @currentContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public bool UseSkeleton { get; set; } = true;
+
+    private ElementReference wrapperRef;
+    private bool isTransitioning = false;
+    private RenderFragment? previousContent;
+    private RenderFragment? currentContent;
+    private string pageClass = "page-transition";
+    private CancellationTokenSource? transitionCts;
+
+    protected override void OnInitialized()
+    {
+        NavigationManager.LocationChanged += OnLocationChanged;
+        currentContent = BuildContent();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        if (!e.IsNavigationIntercepted)
+        {
+            StartTransition();
+        }
+    }
+
+    private void StartTransition()
+    {
+        transitionCts?.Cancel();
+        transitionCts = new CancellationTokenSource();
+        var token = transitionCts.Token;
+
+        // Capture current content as previous
+        previousContent = currentContent;
+        isTransitioning = true;
+        pageClass = "page-transition-exit";
+        StateHasChanged();
+
+        // After exit animation, switch content
+        _ = Task.Delay(150, token).ContinueWith(_ =>
+        {
+            if (!token.IsCancellationRequested)
+            {
+                isTransitioning = false;
+                pageClass = "page-transition";
+                currentContent = BuildContent();
+                InvokeAsync(StateHasChanged);
+            }
+        }, TaskScheduler.Default);
+    }
+
+    private RenderFragment BuildContent() => builder =>
+    {
+        if (UseSkeleton && ChildContent == null)
+        {
+            builder.OpenComponent<PageSkeleton>(0);
+            builder.CloseComponent();
+        }
+        else
+        {
+            builder.AddContent(0, ChildContent);
+        }
+    };
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+        transitionCts?.Cancel();
+        transitionCts?.Dispose();
+    }
+}

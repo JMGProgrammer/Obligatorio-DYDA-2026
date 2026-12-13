@@ -1,9 +1,9 @@
 @namespace Reporteros.Web.Components.Shared
 
-<div class="ed-skel-rows" role="status" aria-label="Cargando contenido">
+<div class="ed-skel-rows stagger-list" role="status" aria-label="Cargando contenido">
     @for (var i = 0; i < Rows; i++)
     {
-        <div class="ed-skel-row" aria-hidden="true">
+        <div class="ed-skel-row skeleton-wave" aria-hidden="true">
             <div class="ed-skeleton ed-skel-crest"></div>
             <div class="ed-skel-group">
                 <div class="ed-skeleton ed-skel-line ed-skel-w-50"></div>
