@@ -24,5 +24,6 @@ namespace Reporteros.Api.Interfaces
         Task<EstadoSimulacionReadDTO> ActualizarConfigAsync(SimulacionConfigUpdateDTO dto, CancellationToken ct = default);
         Task<SimulacionTickResultDTO> AvanzarAsync(TimeSpan delta, CancellationToken ct = default);
         Task<SimulacionTickResultDTO> ProcesarTickAutomaticoAsync(CancellationToken ct = default);
+        Task<SimulacionTickResultDTO> ReiniciarAsync(CancellationToken ct = default);
     }
 }
