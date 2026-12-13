@@ -11,7 +11,7 @@
 
 <RefreshContainer OnRefresh="CargarAsync">
     <div class="ed-container rp-page">
-        <header class="rp-page-heading">
+        <header class="rp-page-heading rp-page-heading-compact">
             <div>
                 <h1>@(Vista switch { "favoritos" => "Partidos favoritos", "agenda" => "Agenda deportiva", _ => DeporteActual ?? "Resultados y agenda" })</h1>
                 <p>Encuentros por competición y temporada</p>
@@ -20,14 +20,14 @@
             {
                 <div class="rp-season-actions">
                     <select class="ed-select" aria-label="Seleccionar competición y temporada" @bind="temporadaId" @bind:after="CargarPartidosAsync">
-                        @foreach (var temp in temporadas)
+                        @foreach (var temp in TemporadasFiltradas)
                         {
                             <option value="@temp.Id">@temp.CompeticionNombre · @temp.Etiqueta@(EsAdmin && temp.Estado == "finalizada" ? " (Finalizada)" : null)</option>
                         }
                     </select>
-                    @if (temporadas.FirstOrDefault(t => t.Id == temporadaId) is { } actual)
+                    @if (TemporadasFiltradas.FirstOrDefault() is { } actual)
                     {
-                        <a href="/clasificacion?temporadaId=@temporadaId" class="ed-btn-surface">Posiciones</a>
+                        <a href="/clasificacion?temporadaId=@actual.Id" class="ed-btn-surface">Posiciones</a>
                         <a href="/competiciones/@actual.CompeticionId" class="ed-btn-surface">Ficha del torneo</a>
                     }
                 </div>
@@ -64,30 +64,26 @@
         }
         else
         {
-        var filtrados = PartidosFiltrados.ToList();
-        var destacado = filtrados.FirstOrDefault(p => p.Id == seleccionadoId)
-            ?? (Vista == "agenda" ? filtrados.Where(p => p.Estado == "programado").MinBy(p => p.ProgramadoEn) : null)
-            ?? filtrados.FirstOrDefault(p => p.Estado == "en_juego")
-            ?? filtrados.FirstOrDefault();
+            var filtrados = PartidosFiltrados.ToList();
 
-        <!-- Carrusel de próximos partidos (todas las competiciones) -->
-        <div class="mb-4">
-            <UpcomingMatchesCarousel Matches="@partidos" MaxMatchesPerGroup="4" AutoPlay="true" AutoPlayIntervalMs="6000" />
-        </div>
-
-        <div class="rp-board">
             <section class="rp-panel rp-results" aria-label="Encuentros de la temporada">
                 <div class="rp-panel-heading"><h2>Encuentros</h2></div>
-                <MatchBrowser @key="(temporadaId, Vista, Deporte)" Matches="filtrados" SelectedId="destacado?.Id" OnSelect="SeleccionarAsync" InitialView="@Vista" ShowTeamSearch="true" />
+                @if (filtrados.Count == 0)
+                {
+                    <p class="rp-empty">No hay encuentros para esta selección.</p>
+                }
+                else
+                {
+                    <div class="rp-match-cards">
+                        @foreach (var p in filtrados)
+                        {
+                            <MatchCard Match="p" />
+                        }
+                    </div>
+                }
             </section>
-            <MatchCenter @ref="centro" Match="destacado" SelectedByUser="@(destacado is not null && destacado.Id == seleccionadoId)" />
-            <aside class="rp-rail" aria-label="Agenda y publicidad">
-                <UpcomingMatches Matches="@(filtrados.Where(p => p.Estado == "programado").OrderBy(p => p.ProgramadoEn).Take(3).ToList())" />
-                <AdSlot />
-            </aside>
-        </div>
-    }
-</div>
+        }
+    </div>
 </RefreshContainer>
 
 @code {
@@ -99,15 +95,21 @@
     private long temporadaId;
     private long? temporadaCargada;
     private IReadOnlyList<TemporadaReadDTO> temporadas = [];
+    private IReadOnlyList<CompeticionReadDTO> competiciones = [];
+    private Dictionary<long, string> competicionesDict = new();
     private IReadOnlyList<PartidoReadDTO> partidos = [];
     private IReadOnlyList<DeporteReadDTO> deportesDisponibles = [];
-    private long? seleccionadoId;
-    private MatchCenter? centro;
     private bool cargando = true;
     private string? error;
     private bool EsAdmin => Tokens.EstaAutenticado && Tokens.Rol == "admin";
 
     private string? DeporteActual => deportesDisponibles.FirstOrDefault(d => d.Slug == Deporte)?.Nombre;
+
+    private IEnumerable<TemporadaReadDTO> TemporadasFiltradas =>
+        DeporteActual is null
+            ? temporadas
+            : temporadas.Where(t => competicionesDict.TryGetValue(t.CompeticionId, out var d) && d == DeporteActual);
+
     private IEnumerable<PartidoReadDTO> PartidosFiltrados => string.IsNullOrEmpty(Deporte)
         ? partidos
         : partidos.Where(p => p.DeporteNombre == DeporteActual);
@@ -128,11 +130,31 @@
                 deportesDisponibles = await Api.GetDeportesAsync();
             }
 
-            var temporada = temporadas.FirstOrDefault(t => t.Id == QueryTemporadaId)
-                ?? temporadas.Where(t => t.CompeticionId == QueryCompeticionId).OrderByDescending(t => t.Estado == "en_curso").FirstOrDefault()
-                ?? temporadas.FirstOrDefault();
-            if (temporada is not null && (temporadaCargada is null || QueryTemporadaId is not null || QueryCompeticionId is not null))
+            // Competiciones se cargan aparte para no bloquear el resto si fallan
+            if (competiciones.Count == 0)
+            {
+                try
+                {
+                    competiciones = await Api.GetCompeticionesAsync();
+                    competicionesDict = competiciones.ToDictionary(c => c.Id, c => c.DeporteNombre);
+                }
+                catch
+                {
+                    competiciones = [];
+                    competicionesDict = new();
+                }
+            }
+
+            var temporadasDelDeporte = TemporadasFiltradas.ToList();
+            var temporada = temporadasDelDeporte.FirstOrDefault(t => t.Id == QueryTemporadaId)
+                ?? temporadasDelDeporte.Where(t => competicionesDict.TryGetValue(t.CompeticionId, out var d) && d == DeporteActual).OrderByDescending(t => t.Estado == "en_curso").FirstOrDefault()
+                ?? temporadasDelDeporte.FirstOrDefault();
+            if (temporada is not null && (temporadaCargada is null || QueryTemporadaId is not null || QueryCompeticionId is not null || Deporte is not null))
                 temporadaId = temporada.Id;
+            else if (temporadasDelDeporte.Count > 0)
+                temporadaId = temporadasDelDeporte.First().Id;
+            else
+                temporadaId = 0;
 
             if (temporadaId != temporadaCargada)
                 await CargarPartidosAsync();
@@ -158,13 +180,15 @@
         var id = temporadaId;
         cargando = true;
         error = null;
-        seleccionadoId = null;
         try
         {
             var datos = id == 0 ? [] : await Api.GetPartidosPorTemporadaAsync(id);
             if (temporadaId == id)
             {
-                partidos = datos.OrderByDescending(p => p.ProgramadoEn).ToList();
+                partidos = datos
+                    .OrderByDescending(p => p.Estado == "en_juego")
+                    .ThenBy(p => p.ProgramadoEn)
+                    .ToList();
                 temporadaCargada = id;
             }
         }
@@ -183,6 +207,8 @@
     private void SetDeporte(string? slug)
     {
         Deporte = slug;
+        temporadaId = 0;
+        temporadaCargada = null;
         var uri = NavigationManager.GetUriWithQueryParameters(NavigationManager.Uri, new Dictionary<string, object?>
         {
             ["temporadaId"] = QueryTemporadaId,
@@ -191,12 +217,5 @@
             ["deporte"] = slug
         });
         NavigationManager.NavigateTo(uri);
-    }
-
-    private async Task SeleccionarAsync(PartidoReadDTO partido)
-    {
-        seleccionadoId = partido.Id;
-        if (centro is not null)
-            await centro.FocusAsync();
     }
 }
