@@ -480,11 +480,12 @@ namespace Reporteros.Api.Migrations
                             DeporteId = 3L,
                             EditorialStatus = "unconfirmed",
                             Formato = "liga",
-                            JuegoId = 2L,
+                            JuegoId = 3L,
                             LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
-                            Nombre = "Liga Uruguaya de CS2",
+                            Nombre = "eLiga FUFV",
                             SourceStatus = "listado",
-                            SourceUrl = "https://audv.uy/tournaments"
+                            SourceUrl = "https://audv.uy/tournaments",
+                            UrlLogo = "/assets/competitions/eliga-fufv/eliga-fufv-logo.webp"
                         },
                         new
                         {
@@ -492,12 +493,13 @@ namespace Reporteros.Api.Migrations
                             Ambito = "nacional",
                             DeporteId = 3L,
                             EditorialStatus = "unconfirmed",
-                            Formato = "copa",
+                            Formato = "liga",
                             JuegoId = 3L,
                             LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
-                            Nombre = "Copa EA Sports FC",
+                            Nombre = "SuperLiga FUFV",
                             SourceStatus = "listado",
-                            SourceUrl = "https://audv.uy/tournaments"
+                            SourceUrl = "https://audv.uy/tournaments",
+                            UrlLogo = "/assets/competitions/superliga-fufv/superliga-fufv-logo.webp"
                         },
                         new
                         {
@@ -505,10 +507,24 @@ namespace Reporteros.Api.Migrations
                             Ambito = "nacional",
                             DeporteId = 3L,
                             EditorialStatus = "unconfirmed",
-                            Formato = "liga",
-                            JuegoId = 4L,
+                            Formato = "copa",
+                            JuegoId = 3L,
                             LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
-                            Nombre = "Liga Uruguaya de Valorant",
+                            Nombre = "Copa Uruguay FUFV",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments",
+                            UrlLogo = "/assets/competitions/copa-uy-fufv/copa-uy-fufv-logo.png"
+                        },
+                        new
+                        {
+                            Id = 20L,
+                            Ambito = "nacional",
+                            DeporteId = 3L,
+                            EditorialStatus = "unconfirmed",
+                            Formato = "liga",
+                            JuegoId = 1L,
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Nombre = "Liga Uruguaya de League of Legends",
                             SourceStatus = "listado",
                             SourceUrl = "https://audv.uy/tournaments"
                         },
@@ -831,9 +847,9 @@ namespace Reporteros.Api.Migrations
                         new
                         {
                             Id = 102L,
-                            Nombre = "De Rebote",
+                            Nombre = "De Rebote eSports",
                             Region = "Montevideo",
-                            Slug = "de-rebote"
+                            Slug = "de-rebote-esports"
                         },
                         new
                         {
@@ -852,9 +868,9 @@ namespace Reporteros.Api.Migrations
                         new
                         {
                             Id = 105L,
-                            Nombre = "Sportivo Bella Italia",
+                            Nombre = "Sportivo Bella Italia eSports",
                             Region = "Montevideo",
-                            Slug = "sportivo-bella-italia"
+                            Slug = "sportivo-bella-italia-esports"
                         },
                         new
                         {
@@ -866,37 +882,37 @@ namespace Reporteros.Api.Migrations
                         new
                         {
                             Id = 107L,
-                            Nombre = "Snake Eaters",
+                            Nombre = "Snake Eaters eSports",
                             Region = "Montevideo",
-                            Slug = "snake-eaters"
+                            Slug = "snake-eaters-esports"
                         },
                         new
                         {
                             Id = 108L,
-                            Nombre = "Lynx Gaming",
+                            Nombre = "Lynx Gaming eSports",
                             Region = "Montevideo",
-                            Slug = "lynx-gaming"
+                            Slug = "lynx-gaming-esports"
                         },
                         new
                         {
                             Id = 109L,
-                            Nombre = "Team Evermeet",
+                            Nombre = "Team Evermeet eSports",
                             Region = "Montevideo",
-                            Slug = "team-evermeet"
+                            Slug = "team-evermeet-esports"
                         },
                         new
                         {
                             Id = 110L,
-                            Nombre = "Saihun",
+                            Nombre = "Saihun eSports",
                             Region = "Montevideo",
-                            Slug = "saihun"
+                            Slug = "saihun-esports"
                         },
                         new
                         {
                             Id = 111L,
-                            Nombre = "Ursus",
+                            Nombre = "Ursus eSports",
                             Region = "Montevideo",
-                            Slug = "ursus"
+                            Slug = "ursus-esports"
                         },
                         new
                         {
@@ -3478,42 +3494,123 @@ namespace Reporteros.Api.Migrations
                             Id = 11L,
                             CompeticionId = 7L,
                             EditorialStatus = "unconfirmed",
-                            Estado = "en_curso",
-                            Etiqueta = "2026",
+                            Estado = "historical",
+                            Etiqueta = "eLiga FUFV T32 - Apertura",
                             Fin = new DateTime(2026, 12, 15, 12, 0, 0, 0, DateTimeKind.Utc),
                             Inicio = new DateTime(2026, 3, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                             LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
-                            SeasonCode = "T-1",
+                            SeasonCode = "T32",
                             SourceStatus = "listado",
                             SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {
                             Id = 12L,
-                            CompeticionId = 8L,
+                            CompeticionId = 7L,
                             EditorialStatus = "unconfirmed",
-                            Estado = "en_curso",
-                            Etiqueta = "2026",
+                            Estado = "historical",
+                            Etiqueta = "eLiga FUFV T32 - Clausura",
                             Fin = new DateTime(2026, 10, 31, 12, 0, 0, 0, DateTimeKind.Utc),
                             Inicio = new DateTime(2026, 5, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                             LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
-                            SeasonCode = "T-1",
+                            SeasonCode = "T32",
                             SourceStatus = "listado",
                             SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {
                             Id = 13L,
-                            CompeticionId = 9L,
+                            CompeticionId = 7L,
                             EditorialStatus = "unconfirmed",
-                            Estado = "en_curso",
-                            Etiqueta = "2026",
+                            Estado = "historical",
+                            Etiqueta = "eLiga FUFV T31 - Apertura",
                             Fin = new DateTime(2026, 11, 30, 12, 0, 0, 0, DateTimeKind.Utc),
                             Inicio = new DateTime(2026, 4, 1, 12, 0, 0, 0, DateTimeKind.Utc),
                             LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
-                            SeasonCode = "T-1",
+                            SeasonCode = "T31",
                             SourceStatus = "listado",
                             SourceUrl = "https://audv.uy/tournaments"
+                        },
+                        new
+                        {
+                            Id = 20L,
+                            CompeticionId = 7L,
+                            EditorialStatus = "unconfirmed",
+                            Estado = "historical",
+                            Etiqueta = "eLiga FUFV T31 - Clausura",
+                            Fin = new DateTime(2026, 12, 20, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Inicio = new DateTime(2026, 8, 1, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SeasonCode = "T31",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
+                        },
+                        new
+                        {
+                            Id = 21L,
+                            CompeticionId = 9L,
+                            EditorialStatus = "unconfirmed",
+                            Estado = "historical",
+                            Etiqueta = "Copa Uruguay FUFV T30 - Grupo A",
+                            Fin = new DateTime(2026, 11, 30, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Inicio = new DateTime(2026, 7, 1, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SeasonCode = "T30",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments/68"
+                        },
+                        new
+                        {
+                            Id = 22L,
+                            CompeticionId = 8L,
+                            EditorialStatus = "unconfirmed",
+                            Estado = "historical",
+                            Etiqueta = "SuperLiga FUFV - Edición histórica",
+                            Fin = new DateTime(2026, 12, 15, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Inicio = new DateTime(2026, 3, 1, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
+                        },
+                        new
+                        {
+                            Id = 23L,
+                            CompeticionId = 20L,
+                            EditorialStatus = "unconfirmed",
+                            Estado = "historical",
+                            Etiqueta = "LPU Season 1",
+                            Fin = new DateTime(2026, 12, 15, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Inicio = new DateTime(2026, 10, 1, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SourceStatus = "listado",
+                            SourceUrl = "https://blog.audv.uy/2022/10/penarol-campeon-en-la-season-1-lpu-league-of-legends/"
+                        },
+                        new
+                        {
+                            Id = 24L,
+                            CompeticionId = 20L,
+                            EditorialStatus = "unconfirmed",
+                            Estado = "historical",
+                            Etiqueta = "LPU Season 2",
+                            Fin = new DateTime(2026, 5, 15, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Inicio = new DateTime(2026, 2, 1, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SourceStatus = "listado",
+                            SourceUrl = "https://blog.audv.uy/2023/02/final-presencial-lpu-en-lifecinemas/"
+                        },
+                        new
+                        {
+                            Id = 25L,
+                            CompeticionId = 20L,
+                            EditorialStatus = "unconfirmed",
+                            Estado = "historical",
+                            Etiqueta = "LPU T-7",
+                            Fin = new DateTime(2026, 12, 31, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Inicio = new DateTime(2026, 6, 28, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SeasonCode = "T-7",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments/80"
                         },
                         new
                         {
