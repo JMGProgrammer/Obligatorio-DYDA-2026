@@ -1,0 +1,80 @@
+@page "/esports"
+@rendermode InteractiveServer
+@inject Reporteros.Web.Services.ApiClients.ReporterosApiClient Api
+@using Reporteros.Web.DTOs
+
+<PageTitle>Esports - REPORTEROS</PageTitle>
+
+<div class="ed-container rp-esports-page">
+    <header class="rp-page-header">
+        <h1><img src="@Reporteros.Web.Services.AssetResolver.ResolveDisciplineIcon("Esports")" alt="" width="24" height="24" /> Esports</h1>
+        <p>Cobertura de competiciones de esports uruguayos con datos de AUDV y fuentes verificables.</p>
+    </header>
+
+    @if (cargando)
+    {
+        <SkeletonRows Count="6" />
+    }
+    else if (error is not null)
+    {
+        <div class="rp-alert rp-alert-error">No se pudieron cargar las competiciones de esports: @error</div>
+    }
+    else if (competiciones is null || competiciones.Count == 0)
+    {
+        <div class="rp-empty">
+            <p>No hay competiciones de esports disponibles.</p>
+        </div>
+    }
+    else
+    {
+        <div class="rp-grid rp-grid-competitions">
+            @foreach (var comp in competiciones)
+            {
+                <a href="/esports/competiciones/@comp.Id" class="rp-card rp-card-competition">
+                    <div class="rp-card-header">
+                        @if (!string.IsNullOrWhiteSpace(comp.UrlLogo))
+                        {
+                            <img src="@comp.UrlLogo" alt="@comp.Nombre" class="rp-comp-logo" />
+                        }
+                        else
+                        {
+                            <div class="rp-comp-logo-placeholder">@comp.Nombre.Substring(0, 1).ToUpper()</div>
+                        }
+                        <span class="rp-badge rp-badge-@(comp.EditorialStatus ?? "unconfirmed")">@comp.EditorialStatus ?? "sin confirmar"</span>
+                    </div>
+                    <h3 class="rp-card-title">@comp.Nombre</h3>
+                    <p class="rp-card-game">@comp.JuegoNombre</p>
+                    <p class="rp-card-format">@comp.Formato · @comp.Ambito</p>
+                    @if (comp.LastVerifiedAt.HasValue)
+                    {
+                        <p class="rp-card-source">Última verificación: @comp.LastVerifiedAt.Value.ToString("dd/MM/yyyy")</p>
+                    }
+                    <span class="rp-card-link">Ver ediciones ›</span>
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<EsportCompetitionDto> competiciones = [];
+    private bool cargando = true;
+    private string? error = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            cargando = true;
+            competiciones = (await Api.GetEsportCompetitionsAsync()).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

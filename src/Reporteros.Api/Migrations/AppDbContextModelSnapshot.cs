@@ -379,6 +379,10 @@ namespace Reporteros.Api.Migrations
                     b.Property<long>("DeporteId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("EditorialStatus")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
                     b.Property<string>("Formato")
                         .IsRequired()
                         .HasMaxLength(40)
@@ -387,13 +391,25 @@ namespace Reporteros.Api.Migrations
                     b.Property<long?>("JuegoId")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTime?>("LastVerifiedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("varchar(120)");
 
+                    b.Property<string>("SourceStatus")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<string>("UrlLogo")
-                        .HasColumnType("longtext");
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)");
 
                     b.HasKey("Id");
 
@@ -425,9 +441,13 @@ namespace Reporteros.Api.Migrations
                             Id = 3L,
                             Ambito = "nacional",
                             DeporteId = 3L,
+                            EditorialStatus = "unconfirmed",
                             Formato = "liga",
                             JuegoId = 1L,
-                            Nombre = "Liga Uruguaya de LoL"
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Utc),
+                            Nombre = "Liga Uruguaya de LoL",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {
@@ -458,27 +478,39 @@ namespace Reporteros.Api.Migrations
                             Id = 7L,
                             Ambito = "nacional",
                             DeporteId = 3L,
+                            EditorialStatus = "unconfirmed",
                             Formato = "liga",
                             JuegoId = 2L,
-                            Nombre = "Liga Uruguaya de CS2"
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Nombre = "Liga Uruguaya de CS2",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {
                             Id = 8L,
                             Ambito = "nacional",
                             DeporteId = 3L,
+                            EditorialStatus = "unconfirmed",
                             Formato = "copa",
                             JuegoId = 3L,
-                            Nombre = "Copa EA Sports FC"
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Nombre = "Copa EA Sports FC",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {
                             Id = 9L,
                             Ambito = "nacional",
                             DeporteId = 3L,
+                            EditorialStatus = "unconfirmed",
                             Formato = "liga",
                             JuegoId = 4L,
-                            Nombre = "Liga Uruguaya de Valorant"
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            Nombre = "Liga Uruguaya de Valorant",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {
@@ -736,58 +768,135 @@ namespace Reporteros.Api.Migrations
                         new
                         {
                             Id = 23L,
-                            Nombre = "Teros Gaming",
+                            Nombre = "Nacional eSports",
                             Region = "Montevideo",
-                            Slug = "teros-gaming"
+                            Slug = "nacional-esports"
                         },
                         new
                         {
                             Id = 24L,
-                            Nombre = "Rojos eSports",
+                            Nombre = "Peñarol eSports",
                             Region = "Montevideo",
-                            Slug = "rojos-esports"
+                            Slug = "penarol-esports"
                         },
                         new
                         {
                             Id = 25L,
-                            Nombre = "Cielo Azul",
-                            Region = "Paysandú",
-                            Slug = "cielo-azul"
+                            Nombre = "Racing eSports",
+                            Region = "Montevideo",
+                            Slug = "racing-esports"
                         },
                         new
                         {
                             Id = 26L,
-                            Nombre = "Sur Team",
-                            Region = "Maldonado",
-                            Slug = "sur-team"
+                            Nombre = "River Plate eSports",
+                            Region = "Montevideo",
+                            Slug = "river-plate-esports"
                         },
                         new
                         {
                             Id = 27L,
-                            Nombre = "Montevideo Kings",
+                            Nombre = "Defensor Sporting eSports",
                             Region = "Montevideo",
-                            Slug = "montevideo-kings"
+                            Slug = "defensor-sporting-esports"
                         },
                         new
                         {
                             Id = 28L,
-                            Nombre = "Charrúa GG",
+                            Nombre = "Cerrito eSports",
                             Region = "Montevideo",
-                            Slug = "charrua-gg"
+                            Slug = "cerrito-esports"
                         },
                         new
                         {
                             Id = 29L,
-                            Nombre = "Punta Gaming",
-                            Region = "Punta del Este",
-                            Slug = "punta-gaming"
+                            Nombre = "Villa Española eSports",
+                            Region = "Montevideo",
+                            Slug = "villa-espanola-esports"
                         },
                         new
                         {
                             Id = 30L,
-                            Nombre = "Ribeira Crew",
-                            Region = "Rivera",
-                            Slug = "ribeira-crew"
+                            Nombre = "Danubio eSports",
+                            Region = "Montevideo",
+                            Slug = "danubio-esports"
+                        },
+                        new
+                        {
+                            Id = 101L,
+                            Nombre = "Boston River eSports",
+                            Region = "Montevideo",
+                            Slug = "boston-river-esports"
+                        },
+                        new
+                        {
+                            Id = 102L,
+                            Nombre = "De Rebote",
+                            Region = "Montevideo",
+                            Slug = "de-rebote"
+                        },
+                        new
+                        {
+                            Id = 103L,
+                            Nombre = "Treinta y Tres eSports",
+                            Region = "Treinta y Tres",
+                            Slug = "treinta-y-tres-esports"
+                        },
+                        new
+                        {
+                            Id = 104L,
+                            Nombre = "PDA esports EAFC",
+                            Region = "Montevideo",
+                            Slug = "pda-esports-eafc"
+                        },
+                        new
+                        {
+                            Id = 105L,
+                            Nombre = "Sportivo Bella Italia",
+                            Region = "Montevideo",
+                            Slug = "sportivo-bella-italia"
+                        },
+                        new
+                        {
+                            Id = 106L,
+                            Nombre = "Souls Esports",
+                            Region = "Montevideo",
+                            Slug = "souls-esports"
+                        },
+                        new
+                        {
+                            Id = 107L,
+                            Nombre = "Snake Eaters",
+                            Region = "Montevideo",
+                            Slug = "snake-eaters"
+                        },
+                        new
+                        {
+                            Id = 108L,
+                            Nombre = "Lynx Gaming",
+                            Region = "Montevideo",
+                            Slug = "lynx-gaming"
+                        },
+                        new
+                        {
+                            Id = 109L,
+                            Nombre = "Team Evermeet",
+                            Region = "Montevideo",
+                            Slug = "team-evermeet"
+                        },
+                        new
+                        {
+                            Id = 110L,
+                            Nombre = "Saihun",
+                            Region = "Montevideo",
+                            Slug = "saihun"
+                        },
+                        new
+                        {
+                            Id = 111L,
+                            Nombre = "Ursus",
+                            Region = "Montevideo",
+                            Slug = "ursus"
                         },
                         new
                         {
@@ -1226,6 +1335,18 @@ namespace Reporteros.Api.Migrations
                         },
                         new
                         {
+                            Id = 191L,
+                            EquipoId = 27L,
+                            TemporadaId = 3L
+                        },
+                        new
+                        {
+                            Id = 192L,
+                            EquipoId = 28L,
+                            TemporadaId = 3L
+                        },
+                        new
+                        {
                             Id = 27L,
                             EquipoId = 1L,
                             TemporadaId = 4L
@@ -1371,61 +1492,61 @@ namespace Reporteros.Api.Migrations
                         new
                         {
                             Id = 51L,
-                            EquipoId = 7L,
+                            EquipoId = 23L,
                             TemporadaId = 9L
                         },
                         new
                         {
                             Id = 52L,
-                            EquipoId = 8L,
+                            EquipoId = 24L,
                             TemporadaId = 9L
                         },
                         new
                         {
                             Id = 53L,
-                            EquipoId = 23L,
+                            EquipoId = 25L,
                             TemporadaId = 9L
                         },
                         new
                         {
                             Id = 54L,
-                            EquipoId = 24L,
+                            EquipoId = 26L,
                             TemporadaId = 9L
                         },
                         new
                         {
                             Id = 55L,
-                            EquipoId = 7L,
-                            TemporadaId = 10L
-                        },
-                        new
-                        {
-                            Id = 56L,
-                            EquipoId = 8L,
-                            TemporadaId = 10L
-                        },
-                        new
-                        {
-                            Id = 57L,
                             EquipoId = 23L,
                             TemporadaId = 10L
                         },
                         new
                         {
-                            Id = 58L,
+                            Id = 56L,
                             EquipoId = 24L,
                             TemporadaId = 10L
                         },
                         new
                         {
-                            Id = 59L,
+                            Id = 57L,
                             EquipoId = 25L,
                             TemporadaId = 10L
                         },
                         new
                         {
-                            Id = 60L,
+                            Id = 58L,
                             EquipoId = 26L,
+                            TemporadaId = 10L
+                        },
+                        new
+                        {
+                            Id = 59L,
+                            EquipoId = 27L,
+                            TemporadaId = 10L
+                        },
+                        new
+                        {
+                            Id = 60L,
+                            EquipoId = 28L,
                             TemporadaId = 10L
                         },
                         new
@@ -1467,25 +1588,25 @@ namespace Reporteros.Api.Migrations
                         new
                         {
                             Id = 67L,
-                            EquipoId = 7L,
-                            TemporadaId = 12L
-                        },
-                        new
-                        {
-                            Id = 68L,
-                            EquipoId = 8L,
-                            TemporadaId = 12L
-                        },
-                        new
-                        {
-                            Id = 69L,
                             EquipoId = 29L,
                             TemporadaId = 12L
                         },
                         new
                         {
-                            Id = 70L,
+                            Id = 68L,
                             EquipoId = 30L,
+                            TemporadaId = 12L
+                        },
+                        new
+                        {
+                            Id = 69L,
+                            EquipoId = 101L,
+                            TemporadaId = 12L
+                        },
+                        new
+                        {
+                            Id = 70L,
+                            EquipoId = 102L,
                             TemporadaId = 12L
                         },
                         new
@@ -2474,8 +2595,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 25L,
                             ActualizadoEn = new DateTime(2026, 7, 8, 21, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 7L,
-                            EquipoVisitanteId = 23L,
+                            EquipoLocalId = 27L,
+                            EquipoVisitanteId = 28L,
                             Estado = "publicado",
                             FuenteId = 4L,
                             MejorDe = 3,
@@ -2490,8 +2611,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 26L,
                             ActualizadoEn = new DateTime(2026, 6, 20, 10, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 8L,
-                            EquipoVisitanteId = 25L,
+                            EquipoLocalId = 29L,
+                            EquipoVisitanteId = 30L,
                             Estado = "programado",
                             MejorDe = 3,
                             ProgramadoEn = new DateTime(2026, 7, 15, 18, 0, 0, 0, DateTimeKind.Utc),
@@ -2715,8 +2836,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 42L,
                             ActualizadoEn = new DateTime(2025, 9, 20, 21, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 7L,
-                            EquipoVisitanteId = 23L,
+                            EquipoLocalId = 27L,
+                            EquipoVisitanteId = 28L,
                             Estado = "finalizado",
                             FuenteId = 4L,
                             MejorDe = 3,
@@ -2731,8 +2852,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 43L,
                             ActualizadoEn = new DateTime(2025, 10, 4, 21, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 8L,
-                            EquipoVisitanteId = 24L,
+                            EquipoLocalId = 29L,
+                            EquipoVisitanteId = 30L,
                             Estado = "finalizado",
                             FuenteId = 4L,
                             MejorDe = 3,
@@ -2747,8 +2868,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 44L,
                             ActualizadoEn = new DateTime(2026, 10, 10, 21, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 7L,
-                            EquipoVisitanteId = 25L,
+                            EquipoLocalId = 101L,
+                            EquipoVisitanteId = 102L,
                             Estado = "finalizado",
                             FuenteId = 4L,
                             MejorDe = 3,
@@ -2763,8 +2884,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 45L,
                             ActualizadoEn = new DateTime(2026, 9, 20, 10, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 8L,
-                            EquipoVisitanteId = 26L,
+                            EquipoLocalId = 103L,
+                            EquipoVisitanteId = 104L,
                             Estado = "programado",
                             MejorDe = 3,
                             ProgramadoEn = new DateTime(2026, 10, 17, 18, 0, 0, 0, DateTimeKind.Utc),
@@ -2807,8 +2928,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 48L,
                             ActualizadoEn = new DateTime(2026, 6, 7, 20, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 7L,
-                            EquipoVisitanteId = 29L,
+                            EquipoLocalId = 105L,
+                            EquipoVisitanteId = 106L,
                             Estado = "finalizado",
                             FuenteId = 5L,
                             ProgramadoEn = new DateTime(2026, 6, 7, 18, 0, 0, 0, DateTimeKind.Utc),
@@ -2822,8 +2943,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 49L,
                             ActualizadoEn = new DateTime(2026, 6, 14, 20, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 8L,
-                            EquipoVisitanteId = 30L,
+                            EquipoLocalId = 107L,
+                            EquipoVisitanteId = 108L,
                             Estado = "finalizado",
                             FuenteId = 5L,
                             ProgramadoEn = new DateTime(2026, 6, 14, 18, 0, 0, 0, DateTimeKind.Utc),
@@ -2865,8 +2986,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 52L,
                             ActualizadoEn = new DateTime(2026, 10, 24, 19, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 8L,
-                            EquipoVisitanteId = 23L,
+                            EquipoLocalId = 109L,
+                            EquipoVisitanteId = 110L,
                             Estado = "en_juego",
                             FuenteId = 4L,
                             MejorDe = 3,
@@ -2880,8 +3001,8 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 54L,
                             ActualizadoEn = new DateTime(2026, 10, 31, 21, 0, 0, 0, DateTimeKind.Utc),
-                            EquipoLocalId = 25L,
-                            EquipoVisitanteId = 26L,
+                            EquipoLocalId = 111L,
+                            EquipoVisitanteId = 105L,
                             Estado = "finalizado",
                             FuenteId = 4L,
                             MejorDe = 3,
@@ -3212,6 +3333,10 @@ namespace Reporteros.Api.Migrations
                     b.Property<long>("CompeticionId")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("EditorialStatus")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -3228,8 +3353,23 @@ namespace Reporteros.Api.Migrations
                     b.Property<DateTime>("Inicio")
                         .HasColumnType("datetime(6)");
 
+                    b.Property<DateTime?>("LastVerifiedAt")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("ReglasJson")
                         .HasColumnType("longtext");
+
+                    b.Property<string>("SeasonCode")
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)");
+
+                    b.Property<string>("SourceStatus")
+                        .HasMaxLength(40)
+                        .HasColumnType("varchar(40)");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
 
                     b.HasKey("Id");
 
@@ -3260,10 +3400,15 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 3L,
                             CompeticionId = 3L,
+                            EditorialStatus = "unconfirmed",
                             Estado = "en_curso",
                             Etiqueta = "2026 Split 1",
                             Fin = new DateTime(2026, 8, 31, 0, 0, 0, 0, DateTimeKind.Utc),
-                            Inicio = new DateTime(2026, 5, 1, 0, 0, 0, 0, DateTimeKind.Utc)
+                            Inicio = new DateTime(2026, 5, 1, 0, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 0, 0, 0, 0, DateTimeKind.Utc),
+                            SeasonCode = "T-1",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {
@@ -3332,28 +3477,43 @@ namespace Reporteros.Api.Migrations
                         {
                             Id = 11L,
                             CompeticionId = 7L,
+                            EditorialStatus = "unconfirmed",
                             Estado = "en_curso",
                             Etiqueta = "2026",
                             Fin = new DateTime(2026, 12, 15, 12, 0, 0, 0, DateTimeKind.Utc),
-                            Inicio = new DateTime(2026, 3, 1, 12, 0, 0, 0, DateTimeKind.Utc)
+                            Inicio = new DateTime(2026, 3, 1, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SeasonCode = "T-1",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {
                             Id = 12L,
                             CompeticionId = 8L,
+                            EditorialStatus = "unconfirmed",
                             Estado = "en_curso",
                             Etiqueta = "2026",
                             Fin = new DateTime(2026, 10, 31, 12, 0, 0, 0, DateTimeKind.Utc),
-                            Inicio = new DateTime(2026, 5, 1, 12, 0, 0, 0, DateTimeKind.Utc)
+                            Inicio = new DateTime(2026, 5, 1, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SeasonCode = "T-1",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {
                             Id = 13L,
                             CompeticionId = 9L,
+                            EditorialStatus = "unconfirmed",
                             Estado = "en_curso",
                             Etiqueta = "2026",
                             Fin = new DateTime(2026, 11, 30, 12, 0, 0, 0, DateTimeKind.Utc),
-                            Inicio = new DateTime(2026, 4, 1, 12, 0, 0, 0, DateTimeKind.Utc)
+                            Inicio = new DateTime(2026, 4, 1, 12, 0, 0, 0, DateTimeKind.Utc),
+                            LastVerifiedAt = new DateTime(2026, 12, 13, 12, 0, 0, 0, DateTimeKind.Utc),
+                            SeasonCode = "T-1",
+                            SourceStatus = "listado",
+                            SourceUrl = "https://audv.uy/tournaments"
                         },
                         new
                         {

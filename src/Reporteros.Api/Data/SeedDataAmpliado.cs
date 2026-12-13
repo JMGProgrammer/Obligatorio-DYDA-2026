@@ -38,9 +38,9 @@ public static class SeedDataAmpliado
         new() { Id = 4, DeporteId = 1, Nombre = "Copa AUF Uruguay", Ambito = "nacional", Formato = "copa" },
         new() { Id = 5, DeporteId = 1, Nombre = "Supercopa Uruguaya", Ambito = "nacional", Formato = "copa" },
         new() { Id = 6, DeporteId = 2, Nombre = "Copa Uruguaya de Básquetbol", Ambito = "nacional", Formato = "copa" },
-        new() { Id = 7, DeporteId = 3, JuegoId = 2, Nombre = "Liga Uruguaya de CS2", Ambito = "nacional", Formato = "liga" },
-        new() { Id = 8, DeporteId = 3, JuegoId = 3, Nombre = "Copa EA Sports FC", Ambito = "nacional", Formato = "copa" },
-        new() { Id = 9, DeporteId = 3, JuegoId = 4, Nombre = "Liga Uruguaya de Valorant", Ambito = "nacional", Formato = "liga" }
+        new() { Id = 7, DeporteId = 3, JuegoId = 2, Nombre = "Liga Uruguaya de CS2", Ambito = "nacional", Formato = "liga", SourceUrl = "https://audv.uy/tournaments", SourceStatus = "listado", EditorialStatus = "unconfirmed", LastVerifiedAt = Fecha(2026, 12, 13) },
+        new() { Id = 8, DeporteId = 3, JuegoId = 3, Nombre = "Copa EA Sports FC", Ambito = "nacional", Formato = "copa", SourceUrl = "https://audv.uy/tournaments", SourceStatus = "listado", EditorialStatus = "unconfirmed", LastVerifiedAt = Fecha(2026, 12, 13) },
+        new() { Id = 9, DeporteId = 3, JuegoId = 4, Nombre = "Liga Uruguaya de Valorant", Ambito = "nacional", Formato = "liga", SourceUrl = "https://audv.uy/tournaments", SourceStatus = "listado", EditorialStatus = "unconfirmed", LastVerifiedAt = Fecha(2026, 12, 13) }
     ];
 
     public static readonly Temporada[] Temporadas =
@@ -52,9 +52,9 @@ public static class SeedDataAmpliado
         new() { Id = 8, CompeticionId = 6, Etiqueta = "2026", Inicio = Fecha(2026, 7, 1), Fin = Fecha(2026, 11, 30), Estado = "en_curso" },
         new() { Id = 9, CompeticionId = 3, Etiqueta = "2025 Split 2", Inicio = Fecha(2025, 8, 1), Fin = Fecha(2025, 12, 20), Estado = "finalizada" },
         new() { Id = 10, CompeticionId = 3, Etiqueta = "2026 Split 2", Inicio = Fecha(2026, 9, 1), Fin = Fecha(2026, 12, 20), Estado = "en_curso" },
-        new() { Id = 11, CompeticionId = 7, Etiqueta = "2026", Inicio = Fecha(2026, 3, 1), Fin = Fecha(2026, 12, 15), Estado = "en_curso" },
-        new() { Id = 12, CompeticionId = 8, Etiqueta = "2026", Inicio = Fecha(2026, 5, 1), Fin = Fecha(2026, 10, 31), Estado = "en_curso" },
-        new() { Id = 13, CompeticionId = 9, Etiqueta = "2026", Inicio = Fecha(2026, 4, 1), Fin = Fecha(2026, 11, 30), Estado = "en_curso" }
+        new() { Id = 11, CompeticionId = 7, Etiqueta = "2026", SeasonCode = "T-1", Inicio = Fecha(2026, 3, 1), Fin = Fecha(2026, 12, 15), Estado = "en_curso", SourceStatus = "listado", EditorialStatus = "unconfirmed", SourceUrl = "https://audv.uy/tournaments", LastVerifiedAt = Fecha(2026, 12, 13) },
+        new() { Id = 12, CompeticionId = 8, Etiqueta = "2026", SeasonCode = "T-1", Inicio = Fecha(2026, 5, 1), Fin = Fecha(2026, 10, 31), Estado = "en_curso", SourceStatus = "listado", EditorialStatus = "unconfirmed", SourceUrl = "https://audv.uy/tournaments", LastVerifiedAt = Fecha(2026, 12, 13) },
+        new() { Id = 13, CompeticionId = 9, Etiqueta = "2026", SeasonCode = "T-1", Inicio = Fecha(2026, 4, 1), Fin = Fecha(2026, 11, 30), Estado = "en_curso", SourceStatus = "listado", EditorialStatus = "unconfirmed", SourceUrl = "https://audv.uy/tournaments", LastVerifiedAt = Fecha(2026, 12, 13) }
     ];
 
     public static readonly Equipo[] Equipos =
@@ -72,14 +72,25 @@ public static class SeedDataAmpliado
         new() { Id = 20, Nombre = "Sayago", Slug = "sayago", Region = "Montevideo" },
         new() { Id = 21, Nombre = "Trouville", Slug = "trouville", Region = "Montevideo" },
         new() { Id = 22, Nombre = "Welcome", Slug = "welcome", Region = "Montevideo" },
-        new() { Id = 23, Nombre = "Teros Gaming", Slug = "teros-gaming", Region = "Montevideo" },
-        new() { Id = 24, Nombre = "Rojos eSports", Slug = "rojos-esports", Region = "Montevideo" },
-        new() { Id = 25, Nombre = "Cielo Azul", Slug = "cielo-azul", Region = "Paysandú" },
-        new() { Id = 26, Nombre = "Sur Team", Slug = "sur-team", Region = "Maldonado" },
-        new() { Id = 27, Nombre = "Montevideo Kings", Slug = "montevideo-kings", Region = "Montevideo" },
-        new() { Id = 28, Nombre = "Charrúa GG", Slug = "charrua-gg", Region = "Montevideo" },
-        new() { Id = 29, Nombre = "Punta Gaming", Slug = "punta-gaming", Region = "Punta del Este" },
-        new() { Id = 30, Nombre = "Ribeira Crew", Slug = "ribeira-crew", Region = "Rivera" }
+        new() { Id = 23, Nombre = "Nacional eSports", Slug = "nacional-esports", Region = "Montevideo" },
+        new() { Id = 24, Nombre = "Peñarol eSports", Slug = "penarol-esports", Region = "Montevideo" },
+        new() { Id = 25, Nombre = "Racing eSports", Slug = "racing-esports", Region = "Montevideo" },
+        new() { Id = 26, Nombre = "River Plate eSports", Slug = "river-plate-esports", Region = "Montevideo" },
+        new() { Id = 27, Nombre = "Defensor Sporting eSports", Slug = "defensor-sporting-esports", Region = "Montevideo" },
+        new() { Id = 28, Nombre = "Cerrito eSports", Slug = "cerrito-esports", Region = "Montevideo" },
+        new() { Id = 29, Nombre = "Villa Española eSports", Slug = "villa-espanola-esports", Region = "Montevideo" },
+        new() { Id = 30, Nombre = "Danubio eSports", Slug = "danubio-esports", Region = "Montevideo" },
+        new() { Id = 101, Nombre = "Boston River eSports", Slug = "boston-river-esports", Region = "Montevideo" },
+        new() { Id = 102, Nombre = "De Rebote", Slug = "de-rebote", Region = "Montevideo" },
+        new() { Id = 103, Nombre = "Treinta y Tres eSports", Slug = "treinta-y-tres-esports", Region = "Treinta y Tres" },
+        new() { Id = 104, Nombre = "PDA esports EAFC", Slug = "pda-esports-eafc", Region = "Montevideo" },
+        new() { Id = 105, Nombre = "Sportivo Bella Italia", Slug = "sportivo-bella-italia", Region = "Montevideo" },
+        new() { Id = 106, Nombre = "Souls Esports", Slug = "souls-esports", Region = "Montevideo" },
+        new() { Id = 107, Nombre = "Snake Eaters", Slug = "snake-eaters", Region = "Montevideo" },
+        new() { Id = 108, Nombre = "Lynx Gaming", Slug = "lynx-gaming", Region = "Montevideo" },
+        new() { Id = 109, Nombre = "Team Evermeet", Slug = "team-evermeet", Region = "Montevideo" },
+        new() { Id = 110, Nombre = "Saihun", Slug = "saihun", Region = "Montevideo" },
+        new() { Id = 111, Nombre = "Ursus", Slug = "ursus", Region = "Montevideo" }
     ];
 
     public static readonly EquipoTemporada[] EquiposTemporada =
@@ -104,6 +115,8 @@ public static class SeedDataAmpliado
         new() { Id = 24, TemporadaId = 3, EquipoId = 24 },
         new() { Id = 25, TemporadaId = 3, EquipoId = 25 },
         new() { Id = 26, TemporadaId = 3, EquipoId = 26 },
+        new() { Id = 191, TemporadaId = 3, EquipoId = 27 },
+        new() { Id = 192, TemporadaId = 3, EquipoId = 28 },
         // Temporada 4 - Campeonato Uruguayo 2025
         new() { Id = 27, TemporadaId = 4, EquipoId = 1 },
         new() { Id = 28, TemporadaId = 4, EquipoId = 2 },
@@ -134,17 +147,17 @@ public static class SeedDataAmpliado
         new() { Id = 49, TemporadaId = 8, EquipoId = 21 },
         new() { Id = 50, TemporadaId = 8, EquipoId = 22 },
         // Temporada 9 - LoL 2025 Split 2
-        new() { Id = 51, TemporadaId = 9, EquipoId = 7 },
-        new() { Id = 52, TemporadaId = 9, EquipoId = 8 },
-        new() { Id = 53, TemporadaId = 9, EquipoId = 23 },
-        new() { Id = 54, TemporadaId = 9, EquipoId = 24 },
+        new() { Id = 51, TemporadaId = 9, EquipoId = 23 },
+        new() { Id = 52, TemporadaId = 9, EquipoId = 24 },
+        new() { Id = 53, TemporadaId = 9, EquipoId = 25 },
+        new() { Id = 54, TemporadaId = 9, EquipoId = 26 },
         // Temporada 10 - LoL 2026 Split 2
-        new() { Id = 55, TemporadaId = 10, EquipoId = 7 },
-        new() { Id = 56, TemporadaId = 10, EquipoId = 8 },
-        new() { Id = 57, TemporadaId = 10, EquipoId = 23 },
-        new() { Id = 58, TemporadaId = 10, EquipoId = 24 },
-        new() { Id = 59, TemporadaId = 10, EquipoId = 25 },
-        new() { Id = 60, TemporadaId = 10, EquipoId = 26 },
+        new() { Id = 55, TemporadaId = 10, EquipoId = 23 },
+        new() { Id = 56, TemporadaId = 10, EquipoId = 24 },
+        new() { Id = 57, TemporadaId = 10, EquipoId = 25 },
+        new() { Id = 58, TemporadaId = 10, EquipoId = 26 },
+        new() { Id = 59, TemporadaId = 10, EquipoId = 27 },
+        new() { Id = 60, TemporadaId = 10, EquipoId = 28 },
         // Temporada 11 - CS2 2026
         new() { Id = 61, TemporadaId = 11, EquipoId = 23 },
         new() { Id = 62, TemporadaId = 11, EquipoId = 24 },
@@ -153,10 +166,10 @@ public static class SeedDataAmpliado
         new() { Id = 65, TemporadaId = 11, EquipoId = 27 },
         new() { Id = 66, TemporadaId = 11, EquipoId = 28 },
         // Temporada 12 - EA Sports FC 2026
-        new() { Id = 67, TemporadaId = 12, EquipoId = 7 },
-        new() { Id = 68, TemporadaId = 12, EquipoId = 8 },
-        new() { Id = 69, TemporadaId = 12, EquipoId = 29 },
-        new() { Id = 70, TemporadaId = 12, EquipoId = 30 },
+        new() { Id = 67, TemporadaId = 12, EquipoId = 29 },
+        new() { Id = 68, TemporadaId = 12, EquipoId = 30 },
+        new() { Id = 69, TemporadaId = 12, EquipoId = 101 },
+        new() { Id = 70, TemporadaId = 12, EquipoId = 102 },
         // Temporada 13 - Valorant 2026
         new() { Id = 71, TemporadaId = 13, EquipoId = 23 },
         new() { Id = 72, TemporadaId = 13, EquipoId = 24 },
@@ -185,8 +198,8 @@ public static class SeedDataAmpliado
         // LoL 2026 Split 1
         new() { Id = 23, TemporadaId = 3, EquipoLocalId = 23, EquipoVisitanteId = 24, ProgramadoEn = Fecha(2026, 6, 24, 18), Estado = "finalizado", PuntosLocal = 2, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 6, 24, 21), ActualizadoEn = Fecha(2026, 6, 24, 21) },
         new() { Id = 24, TemporadaId = 3, EquipoLocalId = 25, EquipoVisitanteId = 26, ProgramadoEn = Fecha(2026, 7, 1, 18), Estado = "finalizado", PuntosLocal = 0, PuntosVisitante = 2, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 7, 1, 21), ActualizadoEn = Fecha(2026, 7, 1, 21) },
-        new() { Id = 25, TemporadaId = 3, EquipoLocalId = 7, EquipoVisitanteId = 23, ProgramadoEn = Fecha(2026, 7, 8, 18), Estado = "publicado", PuntosLocal = 2, PuntosVisitante = 0, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 7, 8, 21), ActualizadoEn = Fecha(2026, 7, 8, 21) },
-        new() { Id = 26, TemporadaId = 3, EquipoLocalId = 8, EquipoVisitanteId = 25, ProgramadoEn = Fecha(2026, 7, 15, 18), Estado = "programado", MejorDe = 3, Version = 1, ActualizadoEn = Fecha(2026, 6, 20, 10) },
+        new() { Id = 25, TemporadaId = 3, EquipoLocalId = 27, EquipoVisitanteId = 28, ProgramadoEn = Fecha(2026, 7, 8, 18), Estado = "publicado", PuntosLocal = 2, PuntosVisitante = 0, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 7, 8, 21), ActualizadoEn = Fecha(2026, 7, 8, 21) },
+        new() { Id = 26, TemporadaId = 3, EquipoLocalId = 29, EquipoVisitanteId = 30, ProgramadoEn = Fecha(2026, 7, 15, 18), Estado = "programado", MejorDe = 3, Version = 1, ActualizadoEn = Fecha(2026, 6, 20, 10) },
         // Campeonato Uruguayo 2025
         new() { Id = 27, TemporadaId = 4, EquipoLocalId = 1, EquipoVisitanteId = 2, ProgramadoEn = Fecha(2025, 9, 14, 20), Estado = "finalizado", PuntosLocal = 2, PuntosVisitante = 1, Version = 1, FuenteId = 1, PublicadoEn = Fecha(2025, 9, 14, 22), ActualizadoEn = Fecha(2025, 9, 14, 22) },
         new() { Id = 28, TemporadaId = 4, EquipoLocalId = 3, EquipoVisitanteId = 4, ProgramadoEn = Fecha(2025, 9, 21, 19), Estado = "finalizado", PuntosLocal = 1, PuntosVisitante = 1, Version = 1, FuenteId = 1, PublicadoEn = Fecha(2025, 9, 21, 21), ActualizadoEn = Fecha(2025, 9, 21, 21) },
@@ -208,23 +221,23 @@ public static class SeedDataAmpliado
         new() { Id = 40, TemporadaId = 8, EquipoLocalId = 6, EquipoVisitanteId = 20, ProgramadoEn = Fecha(2026, 8, 23, 21), Estado = "finalizado", PuntosLocal = 102, PuntosVisitante = 96, Version = 1, FuenteId = 3, PublicadoEn = Fecha(2026, 8, 23, 23), ActualizadoEn = Fecha(2026, 8, 23, 23) },
         new() { Id = 41, TemporadaId = 8, EquipoLocalId = 21, EquipoVisitanteId = 22, ProgramadoEn = Fecha(2026, 9, 6, 19), Estado = "programado", Version = 1, ActualizadoEn = Fecha(2026, 8, 1, 10) },
         // LoL 2025 Split 2
-        new() { Id = 42, TemporadaId = 9, EquipoLocalId = 7, EquipoVisitanteId = 23, ProgramadoEn = Fecha(2025, 9, 20, 18), Estado = "finalizado", PuntosLocal = 2, PuntosVisitante = 0, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2025, 9, 20, 21), ActualizadoEn = Fecha(2025, 9, 20, 21) },
-        new() { Id = 43, TemporadaId = 9, EquipoLocalId = 8, EquipoVisitanteId = 24, ProgramadoEn = Fecha(2025, 10, 4, 18), Estado = "finalizado", PuntosLocal = 1, PuntosVisitante = 2, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2025, 10, 4, 21), ActualizadoEn = Fecha(2025, 10, 4, 21) },
+        new() { Id = 42, TemporadaId = 9, EquipoLocalId = 27, EquipoVisitanteId = 28, ProgramadoEn = Fecha(2025, 9, 20, 18), Estado = "finalizado", PuntosLocal = 2, PuntosVisitante = 0, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2025, 9, 20, 21), ActualizadoEn = Fecha(2025, 9, 20, 21) },
+        new() { Id = 43, TemporadaId = 9, EquipoLocalId = 29, EquipoVisitanteId = 30, ProgramadoEn = Fecha(2025, 10, 4, 18), Estado = "finalizado", PuntosLocal = 1, PuntosVisitante = 2, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2025, 10, 4, 21), ActualizadoEn = Fecha(2025, 10, 4, 21) },
         // LoL 2026 Split 2
-        new() { Id = 44, TemporadaId = 10, EquipoLocalId = 7, EquipoVisitanteId = 25, ProgramadoEn = Fecha(2026, 10, 10, 18), Estado = "finalizado", PuntosLocal = 2, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 10, 10, 21), ActualizadoEn = Fecha(2026, 10, 10, 21) },
-        new() { Id = 45, TemporadaId = 10, EquipoLocalId = 8, EquipoVisitanteId = 26, ProgramadoEn = Fecha(2026, 10, 17, 18), Estado = "programado", MejorDe = 3, Version = 1, ActualizadoEn = Fecha(2026, 9, 20, 10) },
+        new() { Id = 44, TemporadaId = 10, EquipoLocalId = 101, EquipoVisitanteId = 102, ProgramadoEn = Fecha(2026, 10, 10, 18), Estado = "finalizado", PuntosLocal = 2, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 10, 10, 21), ActualizadoEn = Fecha(2026, 10, 10, 21) },
+        new() { Id = 45, TemporadaId = 10, EquipoLocalId = 103, EquipoVisitanteId = 104, ProgramadoEn = Fecha(2026, 10, 17, 18), Estado = "programado", MejorDe = 3, Version = 1, ActualizadoEn = Fecha(2026, 9, 20, 10) },
         // CS2 2026
         new() { Id = 46, TemporadaId = 11, EquipoLocalId = 23, EquipoVisitanteId = 24, ProgramadoEn = Fecha(2026, 7, 12, 19), Estado = "finalizado", PuntosLocal = 2, PuntosVisitante = 0, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 7, 12, 22), ActualizadoEn = Fecha(2026, 7, 12, 22) },
         new() { Id = 47, TemporadaId = 11, EquipoLocalId = 25, EquipoVisitanteId = 27, ProgramadoEn = Fecha(2026, 7, 19, 19), Estado = "publicado", PuntosLocal = 2, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 7, 19, 22), ActualizadoEn = Fecha(2026, 7, 19, 22) },
         // EA Sports FC 2026
-        new() { Id = 48, TemporadaId = 12, EquipoLocalId = 7, EquipoVisitanteId = 29, ProgramadoEn = Fecha(2026, 6, 7, 18), Estado = "finalizado", PuntosLocal = 3, PuntosVisitante = 2, Version = 1, FuenteId = 5, PublicadoEn = Fecha(2026, 6, 7, 20), ActualizadoEn = Fecha(2026, 6, 7, 20) },
-        new() { Id = 49, TemporadaId = 12, EquipoLocalId = 8, EquipoVisitanteId = 30, ProgramadoEn = Fecha(2026, 6, 14, 18), Estado = "finalizado", PuntosLocal = 1, PuntosVisitante = 0, Version = 1, FuenteId = 5, PublicadoEn = Fecha(2026, 6, 14, 20), ActualizadoEn = Fecha(2026, 6, 14, 20) },
+        new() { Id = 48, TemporadaId = 12, EquipoLocalId = 105, EquipoVisitanteId = 106, ProgramadoEn = Fecha(2026, 6, 7, 18), Estado = "finalizado", PuntosLocal = 3, PuntosVisitante = 2, Version = 1, FuenteId = 5, PublicadoEn = Fecha(2026, 6, 7, 20), ActualizadoEn = Fecha(2026, 6, 7, 20) },
+        new() { Id = 49, TemporadaId = 12, EquipoLocalId = 107, EquipoVisitanteId = 108, ProgramadoEn = Fecha(2026, 6, 14, 18), Estado = "finalizado", PuntosLocal = 1, PuntosVisitante = 0, Version = 1, FuenteId = 5, PublicadoEn = Fecha(2026, 6, 14, 20), ActualizadoEn = Fecha(2026, 6, 14, 20) },
         // Valorant 2026
         new() { Id = 50, TemporadaId = 13, EquipoLocalId = 23, EquipoVisitanteId = 27, ProgramadoEn = Fecha(2026, 5, 17, 19), Estado = "finalizado", PuntosLocal = 2, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 5, 17, 22), ActualizadoEn = Fecha(2026, 5, 17, 22) },
         new() { Id = 51, TemporadaId = 13, EquipoLocalId = 24, EquipoVisitanteId = 29, ProgramadoEn = Fecha(2026, 5, 24, 19), Estado = "programado", MejorDe = 3, Version = 1, ActualizadoEn = Fecha(2026, 5, 1, 10) },
         // Casos de borde del plan de pruebas: en juego, cancelado y BO3 invalido (3-1).
-        new() { Id = 52, TemporadaId = 10, EquipoLocalId = 8, EquipoVisitanteId = 23, ProgramadoEn = Fecha(2026, 10, 24, 18), Estado = "en_juego", PuntosLocal = 1, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, ActualizadoEn = Fecha(2026, 10, 24, 19) },
-        new() { Id = 54, TemporadaId = 10, EquipoLocalId = 25, EquipoVisitanteId = 26, ProgramadoEn = Fecha(2026, 10, 31, 18), Estado = "finalizado", PuntosLocal = 3, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 10, 31, 21), ActualizadoEn = Fecha(2026, 10, 31, 21) }
+        new() { Id = 52, TemporadaId = 10, EquipoLocalId = 109, EquipoVisitanteId = 110, ProgramadoEn = Fecha(2026, 10, 24, 18), Estado = "en_juego", PuntosLocal = 1, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, ActualizadoEn = Fecha(2026, 10, 24, 19) },
+        new() { Id = 54, TemporadaId = 10, EquipoLocalId = 111, EquipoVisitanteId = 105, ProgramadoEn = Fecha(2026, 10, 31, 18), Estado = "finalizado", PuntosLocal = 3, PuntosVisitante = 1, MejorDe = 3, Version = 1, FuenteId = 4, PublicadoEn = Fecha(2026, 10, 31, 21), ActualizadoEn = Fecha(2026, 10, 31, 21) }
     ];
 
     public static readonly EventoPartido[] EventosPartido =

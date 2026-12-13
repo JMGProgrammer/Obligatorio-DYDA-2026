@@ -145,6 +145,27 @@ public sealed class ReporterosApiClient(HttpClient httpClient, TokenStorage toke
     public Task<List<UsuarioInfoDTO>> GetUsuariosAsync() => LeerListaAsync<UsuarioInfoDTO>("api/v1/admin/usuarios", default);
     public Task<UsuarioInfoDTO> CrearUsuarioAsync(UsuarioRegistroDTO input) => EscribirAsync<UsuarioInfoDTO>(HttpMethod.Post, "api/v1/admin/usuarios", input, default);
     public Task<UsuarioInfoDTO> ActualizarUsuarioAsync(long id, UsuarioActualizarDTO input) => EscribirAsync<UsuarioInfoDTO>(HttpMethod.Put, $"api/v1/admin/usuarios/{id}", input, default);
+    public Task<List<EsportCompetitionDto>> GetEsportCompetitionsAsync(CancellationToken cancellationToken = default)
+        => LeerListaAsync<EsportCompetitionDto>("api/esports/competitions", cancellationToken);
+
+    public Task<List<EsportEditionDto>> GetEsportEditionsAsync(long competicionId, CancellationToken cancellationToken = default)
+        => LeerListaAsync<EsportEditionDto>($"api/esports/competitions/{competicionId}/editions", cancellationToken);
+
+    public Task<List<EsportTeamDto>> GetEsportTeamsByEditionAsync(long editionId, CancellationToken cancellationToken = default)
+        => LeerListaAsync<EsportTeamDto>($"api/esports/editions/{editionId}/teams", cancellationToken);
+
+    public Task<List<EsportMatchDto>> GetEsportMatchesByEditionAsync(long editionId, CancellationToken cancellationToken = default)
+        => LeerListaAsync<EsportMatchDto>($"api/esports/editions/{editionId}/matches", cancellationToken);
+
+    public Task<List<EsportStandingDto>> GetEsportStandingsAsync(long editionId, CancellationToken cancellationToken = default)
+        => LeerListaAsync<EsportStandingDto>($"api/esports/editions/{editionId}/standings", cancellationToken);
+
+    public Task<List<EsportTeamDto>> GetEsportTeamsAsync(CancellationToken cancellationToken = default)
+        => LeerListaAsync<EsportTeamDto>("api/esports/teams", cancellationToken);
+
+    public Task<List<object>> GetEsportGamesAsync(CancellationToken cancellationToken = default)
+        => LeerListaAsync<object>("api/esports/games", cancellationToken);
+
     public Task<List<JuegoDTO>> GetJuegosAsync() => LeerListaAsync<JuegoDTO>("api/v1/admin/juegos", default);
     public Task<List<FuenteDTO>> GetFuentesAsync() => LeerListaAsync<FuenteDTO>("api/v1/admin/fuentes", default);
     public Task<List<EquipoReadDTO>> GetEquiposInscritosAsync(long id) => LeerListaAsync<EquipoReadDTO>($"api/v1/temporadas/{id}/equipos", default);

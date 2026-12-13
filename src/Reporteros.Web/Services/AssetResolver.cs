@@ -84,17 +84,26 @@ public static class AssetResolver
         ["welcome"] = "assets/teams/basketball/welcome.png",
         ["yale"] = "assets/teams/basketball/yale.png",
 
-        // Esports
-        ["team-alpha"] = "assets/teams/esports/team-alpha.svg",
-        ["team-beta"] = "assets/teams/esports/team-beta.svg",
-        ["teros-gaming"] = "assets/teams/esports/teros-gaming.svg",
-        ["rojos-esports"] = "assets/teams/esports/rojos-esports.svg",
-        ["cielo-azul"] = "assets/teams/esports/cielo-azul.svg",
-        ["sur-team"] = "assets/teams/esports/sur-team.svg",
-        ["montevideo-kings"] = "assets/teams/esports/montevideo-kings.svg",
-        ["charrua-gg"] = "assets/teams/esports/charrua-gg.svg",
-        ["punta-gaming"] = "assets/teams/esports/punta-gaming.svg",
-        ["ribeira-crew"] = "assets/teams/esports/ribeira-crew.svg"
+        // Esports — equipos reales del ecosistema AUDV / FUFV (logos de descargas)
+        ["nacional"] = "assets/teams/esports/nacional.png",
+        ["penarol"] = "assets/teams/esports/penarol.webp",
+        ["racing"] = "assets/teams/esports/racing.webp",
+        ["river-plate"] = "assets/teams/esports/river-plate.webp",
+        ["defensor-sporting"] = "assets/teams/esports/defensor-sporting.png",
+        ["cerrito"] = "assets/teams/esports/cerrito.webp",
+        ["cerrito-xxi"] = "assets/teams/esports/cerrito-xxi.webp",
+        ["villa-espanola"] = "assets/teams/esports/villa-espanola.webp",
+        ["danubio"] = "assets/teams/esports/danubio.webp",
+        ["boston-river"] = "assets/teams/esports/boston-river.webp",
+        ["de-rebote"] = "assets/teams/esports/de-rebote.webp",
+        ["treinta-y-tres"] = "assets/teams/esports/treinta-y-tres.webp",
+        ["lynx-gaming"] = "assets/teams/esports/lynx-gaming.webp",
+        ["souls"] = "assets/teams/esports/souls.webp",
+        ["snake-eatears"] = "assets/teams/esports/snake-eatears.png",
+        ["sportivo-bella-italia"] = "assets/teams/esports/sportivo-bella-italia.webp",
+        ["team-evermeet"] = "assets/teams/esports/team-evermeet.webp",
+        ["saihun"] = "assets/teams/esports/saihun.webp",
+        ["ursus"] = "assets/teams/esports/ursus.webp"
     };
 
     private static readonly Dictionary<string, string> CompetitionLogos = new(StringComparer.OrdinalIgnoreCase)
@@ -106,6 +115,10 @@ public static class AssetResolver
         ["divisional-tercera-de-ascenso"] = "assets/competitions/dta.png",
         ["dta"] = "assets/competitions/dta.png",
         ["liga-uruguaya-de-lol"] = "assets/competitions/liga-uruguaya-lol.svg",
+        ["eliga-fufv"] = "assets/competitions/eliga-fufv.webp",
+        ["superliga-fufv"] = "assets/competitions/superliga-fufv.webp",
+        ["copa-uy-fufv"] = "assets/competitions/copa-uy-fufv.png",
+        ["lpu"] = "assets/competitions/lpu.png",
         ["copa-auf-uruguay"] = "assets/competitions/copa-auf-uruguay.svg",
         ["supercopa-uruguaya"] = "assets/competitions/supercopa-uruguaya.svg",
         ["copa-uruguaya-de-basquetbol"] = "assets/competitions/copa-uruguaya-basquetbol.svg",
