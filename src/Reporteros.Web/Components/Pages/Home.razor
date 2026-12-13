@@ -11,14 +11,6 @@
 
 <RefreshContainer OnRefresh="CargarAsync">
     <div class="ed-container rp-page">
-        <header class="rp-page-heading">
-            <div>
-                <h1>@(Vista switch { "favoritos" => "Partidos favoritos", "agenda" => "Agenda deportiva", _ => DeporteActual ?? "Deporte uruguayo" })</h1>
-                <p>@(Vista == "favoritos" ? "Encuentros guardados en este navegador" : "Resultados, agenda y crónicas")</p>
-            </div>
-            <time class="rp-page-date" datetime="@Hoy.ToString("yyyy-MM-dd")"><i class="bi bi-calendar3" aria-hidden="true"></i> @Hoy.ToString("dd MMM yyyy", CulturaUy) · UY</time>
-        </header>
-
         @if (cargando)
         {
             <div class="rp-board" role="status" aria-label="Cargando portada">
@@ -111,7 +103,6 @@
     [SupplyParameterFromQuery(Name = "vista")] public string? Vista { get; set; }
 
     private static readonly System.Globalization.CultureInfo CulturaUy = new("es-UY");
-    private static DateTime Hoy => MatchDisplay.UruguayTime(DateTime.UtcNow).Date;
     private IReadOnlyList<DeporteReadDTO> deportes = [];
     private IReadOnlyList<CompeticionReadDTO> competiciones = [];
     private IReadOnlyList<PartidoReadDTO> partidos = [];

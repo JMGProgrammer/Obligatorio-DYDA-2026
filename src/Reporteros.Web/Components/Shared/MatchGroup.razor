@@ -68,7 +68,7 @@ else
     [Parameter] public EventCallback<long> OnFavorite { get; set; }
 
     private static RenderFragment Team(string name, string sport, int? points, bool winner) => @<span class="rp-match-team @(winner ? "is-winner" : null)">
-        <img src="@AssetResolver.ResolveTeamLogo(name, sport)" alt="" width="20" height="20" loading="lazy" />
+        <img src="@AssetResolver.ResolveTeamLogo(name, sport)" alt="@name" width="20" height="20" />
         <span>@name</span>
         <strong>@(points?.ToString() ?? "–")</strong>
     </span>;

@@ -1,0 +1,107 @@
+@page "/esports/competiciones/{Id:long}"
+@rendermode InteractiveServer
+@inject Reporteros.Web.Services.ApiClients.ReporterosApiClient Api
+@inject NavigationManager Nav
+@using Reporteros.Web.DTOs
+
+<PageTitle>Competición - Esports - REPORTEROS</PageTitle>
+
+<div class="ed-container rp-esports-page">
+    <nav class="rp-breadcrumb">
+        <a href="/esports">Esports</a> › <span>@(competicion?.Nombre ?? "Competición")</span>
+    </nav>
+
+    @if (cargando)
+    {
+        <SkeletonRows Count="4" />
+    }
+    else if (error is not null)
+    {
+        <div class="rp-alert rp-alert-error">@error</div>
+        <a href="/esports" class="rp-btn rp-btn-secondary">Volver a esports</a>
+    }
+    else if (competicion is null)
+    {
+        <div class="rp-empty">
+            <p>Competición no encontrada.</p>
+            <a href="/esports" class="rp-btn rp-btn-secondary">Volver a esports</a>
+        </div>
+    }
+    else
+    {
+        <header class="rp-page-header">
+            <h1>
+                @if (!string.IsNullOrWhiteSpace(competicion.UrlLogo))
+                {
+                    <img src="@competicion.UrlLogo" alt="@competicion.Nombre" width="40" height="40" class="rp-comp-logo-lg" />
+                }
+                @competicion.Nombre
+            </h1>
+            <p class="rp-comp-subtitle">@competicion.JuegoNombre · Formato: @competicion.Formato · Ámbito: @competicion.Ambito</p>
+            <div class="rp-comp-meta">
+                <span class="rp-badge rp-badge-@(competicion.EditorialStatus ?? "unconfirmed")">@competicion.EditorialStatus ?? "sin confirmar"</span>
+                @if (!string.IsNullOrWhiteSpace(competicion.SourceUrl))
+                {
+                    <a href="@competicion.SourceUrl" target="_blank" rel="noopener" class="rp-source-link">Fuente oficial ›</a>
+                }
+                @if (competicion.LastVerifiedAt.HasValue)
+                {
+                    <span class="rp-source-date">Verificado: @competicion.LastVerifiedAt.Value.ToString("dd/MM/yyyy")</span>
+                }
+            </div>
+        </header>
+
+        <h2>Ediciones</h2>
+        @if (ediciones is null || ediciones.Count == 0)
+        {
+            <div class="rp-empty">
+                <p>No hay ediciones registradas para esta competición.</p>
+            </div>
+        }
+        else
+        {
+            <div class="rp-grid rp-grid-editions">
+                @foreach (var ed in ediciones)
+                {
+                    <a href="/esports/ediciones/@ed.Id" class="rp-card rp-card-edition">
+                        <h3 class="rp-card-title">@ed.Etiqueta</h3>
+                        <p class="rp-card-season">@(string.IsNullOrWhiteSpace(ed.SeasonCode) ? "—" : ed.SeasonCode)</p>
+                        <p class="rp-card-dates">@ed.Inicio.ToString("dd/MM/yyyy") – @ed.Fin.ToString("dd/MM/yyyy")</p>
+                        <span class="rp-badge rp-badge-@(ed.EditorialStatus ?? "unconfirmed")">@ed.EditorialStatus ?? "sin confirmar"</span>
+                    </a>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public long Id { get; set; }
+
+    private EsportCompetitionDto? competicion;
+    private List<EsportEditionDto> ediciones = [];
+    private bool cargando = true;
+    private string? error = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            cargando = true;
+            var compTask = Api.GetEsportCompetitionsAsync();
+            var edTask = Api.GetEsportEditionsAsync(Id);
+            await Task.WhenAll(compTask, edTask);
+
+            competicion = (await compTask).FirstOrDefault(c => c.Id == Id);
+            ediciones = (await edTask).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

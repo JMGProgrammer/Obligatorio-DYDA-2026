@@ -128,25 +128,25 @@
                 <div class="ed-frontpage-sports mt-4">
                     <div class="ed-sports-main">
                         <div class="ed-section-head ed-section-head-major">
-                            <h2 class="ed-section-title">FIXTURE Y RESULTADOS</h2>
-                            @if (partidos is not null)
+                            <h2 class="ed-section-title">POSICIONES</h2>
+                            @if (temporadaSeleccionada is not null)
                             {
-                                <span class="ed-section-count">@partidos.Count encuentros</span>
+                                <a href="/clasificacion?temporadaId=@temporadaSeleccionada.Id" class="ed-section-link">Ampliar →</a>
                             }
                         </div>
-                        <MatchGroup Matches="partidos" />
+                        <StandingsWidget Standings="standings" Compact="true" SportName="@competicion.DeporteNombre" />
                     </div>
 
                     <aside class="ed-sports-sidebar">
                         <div class="ed-sidebar-block">
                             <div class="ed-section-head">
-                                <h2 class="ed-section-title">POSICIONES</h2>
-                                @if (temporadaSeleccionada is not null)
+                                <h2 class="ed-section-title">FIXTURE Y RESULTADOS</h2>
+                                @if (partidos is not null)
                                 {
-                                    <a href="/clasificacion?temporadaId=@temporadaSeleccionada.Id" class="ed-section-link">Ampliar →</a>
+                                    <span class="ed-section-count">@partidos.Count encuentros</span>
                                 }
                             </div>
-                            <StandingsWidget Standings="standings" Compact="true" SportName="@competicion.DeporteNombre" />
+                            <MatchGroup Matches="partidos" />
                         </div>
                     </aside>
                 </div>

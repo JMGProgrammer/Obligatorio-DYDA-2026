@@ -1,57 +1,49 @@
 @inject IJSRuntime JS
 
-<div class="upcoming-carousel" role="region" aria-label="Proximos encuentros">
-    <div class="upcoming-carousel-header">
-        <h2 class="upcoming-carousel-title">Proximos encuentros</h2>
-        <a href="/?vista=agenda" class="upcoming-carousel-link">
-            Ver agenda completa <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-        </a>
-    </div>
-
+<section class="upcoming-carousel" role="region" aria-label="Resultados y próximos encuentros">
     @if (Matches.Count == 0)
     {
-        <p class="rp-empty upcoming-empty">Sin proximos encuentros.</p>
+        <p class="rp-empty upcoming-empty">Sin encuentros para mostrar.</p>
     }
     else
     {
-        <div class="upcoming-carousel-track">
-            @foreach (var match in Matches.Where(m => m.Estado == "programado" || m.Estado == "en_juego").OrderBy(m => m.ProgramadoEn).Take(8))
-            {
-                var hora = MatchDisplay.UruguayTime(match.ProgramadoEn);
-                var isLive = match.Estado == "en_juego";
-                <a href="/partidos/@match.Id" class="upcoming-carousel-card">
-                    <div class="upcoming-carousel-badge" style="background-color: @GetBadgeColor(match.CompeticionNombre);">
-                        <img src="@AssetResolver.ResolveCompetitionLogo(match.CompeticionNombre)" alt="" width="14" height="14" loading="lazy" />
-                        <span>@match.CompeticionNombre</span>
-                    </div>
-                    <div class="upcoming-carousel-teams">
-                        <img src="@AssetResolver.ResolveTeamLogo(match.EquipoLocalNombre, match.DeporteNombre)" alt="@match.EquipoLocalNombre" width="24" height="24" loading="lazy" />
-                        <span class="upcoming-carousel-vs">vs</span>
-                        <img src="@AssetResolver.ResolveTeamLogo(match.EquipoVisitanteNombre, match.DeporteNombre)" alt="@match.EquipoVisitanteNombre" width="24" height="24" loading="lazy" />
-                    </div>
-                    <div class="upcoming-carousel-info">
-                        <time datetime="@match.ProgramadoEn.ToString("yyyy-MM-ddTHH:mm:ss")">
-                            <i class="bi bi-clock" aria-hidden="true"></i>
-                            @hora.ToString("dd/MM · HH:mm")
-                        </time>
-                        @if (isLive)
-                        {
-                            <span class="upcoming-carousel-live">EN VIVO</span>
-                        }
-                    </div>
-                </a>
-            }
+        <div class="upcoming-carousel-header"><h2 class="upcoming-carousel-title">Próximos encuentros</h2><a href="/?vista=agenda" class="upcoming-carousel-link">Ver agenda completa <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></div>
+        <div class="upcoming-carousel-toolbar">
+            <button class="upcoming-carousel-filter" type="button">Todos <i class="bi bi-chevron-down" aria-hidden="true"></i></button>
+            <button class="upcoming-carousel-arrow" type="button" aria-label="Encuentros anteriores" @onclick="ScrollPrevious"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+            <div class="upcoming-carousel-track" @ref="track">
+                @{ DateTime? previousDate = null; }
+                @foreach (var match in VisibleMatches)
+                {
+                    var matchDate = MatchDisplay.UruguayTime(match.ProgramadoEn).Date;
+                    if (previousDate != matchDate)
+                    {
+                        <div class="upcoming-carousel-date"><span>@(matchDate == MatchDisplay.UruguayTime(DateTime.UtcNow).Date ? "HOY" : matchDate.ToString("ddd").ToUpperInvariant())</span><strong>@matchDate.ToString("dd")</strong></div>
+                        previousDate = matchDate;
+                    }
+                        var finalizado = MatchDisplay.IsFinal(match);
+                        var enVivo = match.Estado == "en_juego";
+                        <a href="/partidos/@match.Id" class="upcoming-carousel-card">
+                            <div class="upcoming-carousel-competition">@match.CompeticionNombre</div>
+                            <div class="upcoming-carousel-team"><img src="@AssetResolver.ResolveTeamLogo(match.EquipoLocalNombre, match.DeporteNombre)" alt="@match.EquipoLocalNombre" width="22" height="22" loading="lazy" /><span>@ShortName(match.EquipoLocalNombre)</span><b>@(finalizado ? match.PuntosLocal?.ToString() ?? "–" : "")</b></div>
+                            <div class="upcoming-carousel-team"><img src="@AssetResolver.ResolveTeamLogo(match.EquipoVisitanteNombre, match.DeporteNombre)" alt="@match.EquipoVisitanteNombre" width="22" height="22" loading="lazy" /><span>@ShortName(match.EquipoVisitanteNombre)</span><b>@(finalizado ? match.PuntosVisitante?.ToString() ?? "–" : "")</b></div>
+                            <div class="upcoming-carousel-status">@(enVivo ? "EN VIVO" : finalizado ? "FINAL" : MatchDisplay.UruguayTime(match.ProgramadoEn).ToString("H:mm"))</div>
+                        </a>
+                }
+            </div>
+            <button class="upcoming-carousel-arrow" type="button" aria-label="Próximos encuentros" @onclick="ScrollNext"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
         </div>
     }
-</div>
+</section>
 
 @code {
+    private ElementReference track;
     [Parameter] public IReadOnlyList<PartidoReadDTO> Matches { get; set; } = [];
-
-    private string GetBadgeColor(string competitionName)
-    {
-        var hash = competitionName.GetHashCode();
-        var hue = Math.Abs(hash) % 360;
-        return $"hsl({hue}, 70%, 45%)";
-    }
+    [Parameter] public int MaxMatchesPerGroup { get; set; } = 8;
+    [Parameter] public bool AutoPlay { get; set; }
+    [Parameter] public int AutoPlayIntervalMs { get; set; } = 6000;
+    private IEnumerable<PartidoReadDTO> VisibleMatches => Matches.OrderBy(m => m.ProgramadoEn).Take(Math.Max(MaxMatchesPerGroup, 1));
+    private static string ShortName(string name) => name.Length > 16 ? name[..15] + "…" : name;
+    private async Task ScrollPrevious() => await JS.InvokeVoidAsync("reporterosScrollCarousel", track, -360);
+    private async Task ScrollNext() => await JS.InvokeVoidAsync("reporterosScrollCarousel", track, 360);
 }

@@ -1,0 +1,236 @@
+@page "/esports/ediciones/{Id:long}"
+@rendermode InteractiveServer
+@inject Reporteros.Web.Services.ApiClients.ReporterosApiClient Api
+@inject NavigationManager Nav
+@using Reporteros.Web.DTOs
+
+<PageTitle>Edición - Esports - REPORTEROS</PageTitle>
+
+<div class="ed-container rp-esports-page">
+    <nav class="rp-breadcrumb">
+        <a href="/esports">Esports</a> ›
+        <a href="/esports/competiciones/@competicionId">Competición</a> ›
+        <span>Edición @(edicion?.Etiqueta ?? "")</span>
+    </nav>
+
+    @if (cargando)
+    {
+        <SkeletonRows Count="6" />
+    }
+    else if (error is not null)
+    {
+        <div class="rp-alert rp-alert-error">@error</div>
+        <a href="/esports" class="rp-btn rp-btn-secondary">Volver a esports</a>
+    }
+    else if (edicion is null)
+    {
+        <div class="rp-empty">
+            <p>Edición no encontrada.</p>
+            <a href="/esports" class="rp-btn rp-btn-secondary">Volver a esports</a>
+        </div>
+    }
+    else
+    {
+        <header class="rp-page-header">
+            <h1>@edicion.Etiqueta</h1>
+            <p class="rp-ed-subtitle">
+                @edicion.Inicio.ToString("dd/MM/yyyy") – @edicion.Fin.ToString("dd/MM/yyyy") ·
+                @(string.IsNullOrWhiteSpace(edicion.SeasonCode) ? "—" : edicion.SeasonCode)
+            </p>
+            <div class="rp-ed-meta">
+                <span class="rp-badge rp-badge-@(edicion.EditorialStatus ?? "unconfirmed")">@edicion.EditorialStatus ?? "sin confirmar"</span>
+                @if (!string.IsNullOrWhiteSpace(edicion.SourceUrl))
+                {
+                    <a href="@edicion.SourceUrl" target="_blank" rel="noopener" class="rp-source-link">Fuente oficial ›</a>
+                }
+            </div>
+        </header>
+
+        <div class="rp-ed-tabs">
+            <a href="#equipos" class="rp-ed-tab @(TabActiva == "equipos" ? "is-active" : null)" @onclick="@(() => TabActiva = "equipos")">Equipos</a>
+            <a href="#partidos" class="rp-ed-tab @(TabActiva == "partidos" ? "is-active" : null)" @onclick="@(() => TabActiva = "partidos")">Partidos</a>
+            <a href="#clasificacion" class="rp-ed-tab @(TabActiva == "clasificacion" ? "is-active" : null)" @onclick="@(() => TabActiva = "clasificacion")">Clasificación</a>
+        </div>
+
+        <div id="equipos" class="rp-ed-section @(TabActiva == "equipos" ? "is-visible" : null)">
+            <h2>Equipos participantes</h2>
+            @if (equipos is null || equipos.Count == 0)
+            {
+                <p>No hay equipos inscritos en esta edición.</p>
+            }
+            else
+            {
+                <div class="rp-grid rp-grid-teams">
+                    @foreach (var eq in equipos)
+                    {
+                        <a href="#" class="rp-card rp-card-team">
+                            <div class="rp-card-header">
+                                @if (!string.IsNullOrWhiteSpace(eq.UrlLogo))
+                                {
+                                    <img src="@eq.UrlLogo" alt="@eq.Nombre" class="rp-team-logo" />
+                                }
+                                else
+                                {
+                                    <div class="rp-team-logo-placeholder">@eq.Nombre.Substring(0, 1).ToUpper()</div>
+                                }
+                            </div>
+                            <h3 class="rp-card-title">@eq.Nombre</h3>
+                            @if (!string.IsNullOrWhiteSpace(eq.Region))
+                            {
+                                <p class="rp-card-region">@eq.Region</p>
+                            }
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+
+        <div id="partidos" class="rp-ed-section @(TabActiva == "partidos" ? "is-visible" : null)">
+            <h2>Partidos</h2>
+            @if (partidos is null || partidos.Count == 0)
+            {
+                <p>No hay partidos registrados en esta edición.</p>
+            }
+            else
+            {
+                <div class="rp-match-list">
+                    @foreach (var p in partidos)
+                    {
+                        <div class="rp-match-card">
+                            <div class="rp-match-teams">
+                                <div class="rp-match-team rp-match-local">
+                                    <img src="@Reporteros.Web.Services.AssetResolver.ResolveTeamLogo(p.EquipoLocalNombre, "esports")" alt="" width="24" height="24" class="rp-team-sm" />
+                                    <span>@p.EquipoLocalNombre</span>
+                                </div>
+                                <div class="rp-match-score">
+                                    @if (p.Estado == "finalizado" || p.Estado == "publicado")
+                                    {
+                                        <span class="rp-score">@p.PuntosLocal</span>
+                                        <span class="rp-score">@p.PuntosVisitante</span>
+                                        @if (p.MejorDe.HasValue)
+                                        {
+                                            <span class="rp-md">MD @p.MejorDe</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="rp-score">—</span>
+                                        <span class="rp-score">—</span>
+                                    }
+                                </div>
+                                <div class="rp-match-team rp-match-visitante">
+                                    <span>@p.EquipoVisitanteNombre</span>
+                                    <img src="@Reporteros.Web.Services.AssetResolver.ResolveTeamLogo(p.EquipoVisitanteNombre, "esports")" alt="" width="24" height="24" class="rp-team-sm" />
+                                </div>
+                            </div>
+                            <div class="rp-match-meta">
+                                <span class="rp-badge rp-badge-@(p.Estado)">@p.Estado</span>
+                                <span>@p.ProgramadoEn.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+
+        <div id="clasificacion" class="rp-ed-section @(TabActiva == "clasificacion" ? "is-visible" : null)">
+            <h2>Clasificación</h2>
+            @if (clasificacion is null || clasificacion.Count == 0)
+            {
+                <p>No hay datos de clasificación disponibles.</p>
+            }
+            else
+            {
+                <table class="rp-table rp-table-standings">
+                    <thead>
+                        <tr>
+                            <th>Pos.</th>
+                            <th>Equipo</th>
+                            <th>PJ</th>
+                            <th>PG</th>
+                            <th>PE</th>
+                            <th>PP</th>
+                            <th>Pts</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in clasificacion)
+                        {
+                            <tr>
+                                <td class="rp-pos">@c.Posicion</td>
+                                <td>
+                                    <img src="@Reporteros.Web.Services.AssetResolver.ResolveTeamLogo(c.EquipoNombre, "esports")" alt="" width="16" height="16" class="rp-team-xs" />
+                                    @c.EquipoNombre
+                                </td>
+                                <td>@c.Jugados</td>
+                                <td>@c.Ganados</td>
+                                <td>@c.Empatados</td>
+                                <td>@c.Perdidos</td>
+                                <td class="rp-points">@c.Puntos</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public long Id { get; set; }
+
+    private long? competicionId;
+    private EsportEditionDto? edicion;
+    private List<EsportTeamDto> equipos = [];
+    private List<EsportMatchDto> partidos = [];
+    private List<EsportStandingDto> clasificacion = [];
+    private string TabActiva = "equipos";
+    private bool cargando = true;
+    private string? error = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            cargando = true;
+            var edTask = Api.GetEsportEditionsAsync(0); // placeholder, se carga por competición
+            // Como no tenemos endpoint para obtener una edición por ID directamente,
+            // cargamos todas las competiciones y buscamos la edición que contenga este ID.
+            var competiciones = await Api.GetEsportCompetitionsAsync();
+            foreach (var comp in competiciones)
+            {
+                var eds = await Api.GetEsportEditionsAsync(comp.Id);
+                var encontrada = eds.FirstOrDefault(e => e.Id == Id);
+                if (encontrada is not null)
+                {
+                    edicion = encontrada;
+                    competicionId = comp.Id;
+                    break;
+                }
+            }
+
+            if (edicion is null)
+            {
+                error = "Edición no encontrada.";
+                return;
+            }
+
+            var teamsTask = Api.GetEsportTeamsByEditionAsync(Id);
+            var matchesTask = Api.GetEsportMatchesByEditionAsync(Id);
+            var standingsTask = Api.GetEsportStandingsAsync(Id);
+            await Task.WhenAll(teamsTask, matchesTask, standingsTask);
+
+            equipos = (await teamsTask).ToList();
+            partidos = (await matchesTask).ToList();
+            clasificacion = (await standingsTask).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

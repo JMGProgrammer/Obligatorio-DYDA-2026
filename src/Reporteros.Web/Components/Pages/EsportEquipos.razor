@@ -1,0 +1,77 @@
+@page "/esports/equipos"
+@rendermode InteractiveServer
+@inject Reporteros.Web.Services.ApiClients.ReporterosApiClient Api
+@using Reporteros.Web.DTOs
+
+<PageTitle>Equipos - Esports - REPORTEROS</PageTitle>
+
+<div class="ed-container rp-esports-page">
+    <header class="rp-page-header">
+        <h1><img src="@AssetResolver.ResolveDisciplineIcon("Esports")" alt="" width="24" height="24" /> Equipos de esports</h1>
+        <p>Clubes y organizaciones del ecosistema de esports uruguayo.</p>
+    </header>
+
+    @if (cargando)
+    {
+        <SkeletonRows Count="8" />
+    }
+    else if (error is not null)
+    {
+        <div class="rp-alert rp-alert-error">@error</div>
+    }
+    else if (equipos is null || equipos.Count == 0)
+    {
+        <div class="rp-empty">
+            <p>No hay equipos de esports registrados.</p>
+        </div>
+    }
+    else
+    {
+        <div class="rp-grid rp-grid-teams">
+            @foreach (var eq in equipos)
+            {
+                <a href="#" class="rp-card rp-card-team">
+                    <div class="rp-card-header">
+                        @if (!string.IsNullOrWhiteSpace(eq.UrlLogo))
+                        {
+                            <img src="@eq.UrlLogo" alt="@eq.Nombre" class="rp-team-logo" />
+                        }
+                        else
+                        {
+                            <div class="rp-team-logo-placeholder">@eq.Nombre.Substring(0, 1).ToUpper()</div>
+                        }
+                    </div>
+                    <h3 class="rp-card-title">@eq.Nombre</h3>
+                    @if (!string.IsNullOrWhiteSpace(eq.Region))
+                    {
+                        <p class="rp-card-region">@eq.Region</p>
+                    }
+                    <span class="rp-card-link">Ver historial ›</span>
+                </a>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private List<EsportTeamDto> equipos = [];
+    private bool cargando = true;
+    private string? error = null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            cargando = true;
+            equipos = (await Api.GetEsportTeamsAsync()).ToList();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+}

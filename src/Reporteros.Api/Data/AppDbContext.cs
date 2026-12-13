@@ -52,6 +52,10 @@ namespace Reporteros.Api.Data
             c.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
             c.Property(x => x.Ambito).HasMaxLength(40).IsRequired();
             c.Property(x => x.Formato).HasMaxLength(40).IsRequired();
+            c.Property(x => x.UrlLogo).HasMaxLength(300);
+            c.Property(x => x.SourceUrl).HasMaxLength(500);
+            c.Property(x => x.SourceStatus).HasMaxLength(40);
+            c.Property(x => x.EditorialStatus).HasMaxLength(40);
             c.HasOne(x => x.Deporte).WithMany(x => x.Competiciones).HasForeignKey(x => x.DeporteId).OnDelete(DeleteBehavior.Restrict);
             c.HasOne(x => x.Juego).WithMany(x => x.Competiciones).HasForeignKey(x => x.JuegoId).OnDelete(DeleteBehavior.SetNull);
 
@@ -59,7 +63,11 @@ namespace Reporteros.Api.Data
             var t = modelBuilder.Entity<Temporada>();
             t.HasKey(x => x.Id);
             t.Property(x => x.Etiqueta).HasMaxLength(60).IsRequired();
+            t.Property(x => x.SeasonCode).HasMaxLength(60);
             t.Property(x => x.Estado).HasMaxLength(20).IsRequired();
+            t.Property(x => x.SourceStatus).HasMaxLength(40);
+            t.Property(x => x.EditorialStatus).HasMaxLength(40);
+            t.Property(x => x.SourceUrl).HasMaxLength(500);
             t.HasOne(x => x.Competicion).WithMany(x => x.Temporadas).HasForeignKey(x => x.CompeticionId).OnDelete(DeleteBehavior.Restrict);
             t.HasIndex(x => new { x.CompeticionId, x.Inicio });
 
@@ -181,14 +189,14 @@ namespace Reporteros.Api.Data
             modelBuilder.Entity<Competicion>().HasData(
                 new Competicion { Id = 1, DeporteId = 1, Nombre = "Campeonato Uruguayo", Ambito = "nacional", Formato = "liga" },
                 new Competicion { Id = 2, DeporteId = 2, Nombre = "Liga Uruguaya de Básquetbol", Ambito = "nacional", Formato = "liga" },
-                new Competicion { Id = 3, DeporteId = 3, JuegoId = 1, Nombre = "Liga Uruguaya de LoL", Ambito = "nacional", Formato = "liga" }
+                new Competicion { Id = 3, DeporteId = 3, JuegoId = 1, Nombre = "Liga Uruguaya de LoL", Ambito = "nacional", Formato = "liga", SourceUrl = "https://audv.uy/tournaments", SourceStatus = "listado", EditorialStatus = "unconfirmed", LastVerifiedAt = new DateTime(2026, 12, 13, 0, 0, 0, DateTimeKind.Utc) }
             );
 
             // Seed: temporadas
             modelBuilder.Entity<Temporada>().HasData(
                 new Temporada { Id = 1, CompeticionId = 1, Etiqueta = "2026", Inicio = new DateTime(2026, 3, 1, 0, 0, 0, DateTimeKind.Utc), Fin = new DateTime(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc), Estado = "en_curso" },
                 new Temporada { Id = 2, CompeticionId = 2, Etiqueta = "2026", Inicio = new DateTime(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc), Fin = new DateTime(2026, 12, 15, 0, 0, 0, DateTimeKind.Utc), Estado = "en_curso" },
-                new Temporada { Id = 3, CompeticionId = 3, Etiqueta = "2026 Split 1", Inicio = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), Fin = new DateTime(2026, 8, 31, 0, 0, 0, DateTimeKind.Utc), Estado = "en_curso" }
+                new Temporada { Id = 3, CompeticionId = 3, Etiqueta = "2026 Split 1", SeasonCode = "T-1", Inicio = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc), Fin = new DateTime(2026, 8, 31, 0, 0, 0, DateTimeKind.Utc), Estado = "en_curso", SourceStatus = "listado", EditorialStatus = "unconfirmed", SourceUrl = "https://audv.uy/tournaments", LastVerifiedAt = new DateTime(2026, 12, 13, 0, 0, 0, DateTimeKind.Utc) }
             );
 
             // Seed: equipos

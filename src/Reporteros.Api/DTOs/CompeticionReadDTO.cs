@@ -11,5 +11,9 @@ namespace Reporteros.Api.DTOs
         public string Ambito { get; set; } = string.Empty;
         public string Formato { get; set; } = string.Empty;
         public string? UrlLogo { get; set; }
+        public string? SourceUrl { get; set; }
+        public string? SourceStatus { get; set; }
+        public string? EditorialStatus { get; set; }
+        public DateTime? LastVerifiedAt { get; set; }
     }
 }

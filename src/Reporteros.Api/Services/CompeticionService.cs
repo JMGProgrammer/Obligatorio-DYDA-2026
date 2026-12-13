@@ -31,9 +31,12 @@ namespace Reporteros.Api.Services
                     JuegoNombre = c.Juego != null ? c.Juego.Nombre : null,
                     Nombre = c.Nombre,
                     Ambito = c.Ambito,
-                    Formato = c.Formato
-                    ,
-                    UrlLogo = c.UrlLogo
+                    Formato = c.Formato,
+                    UrlLogo = c.UrlLogo,
+                    SourceUrl = c.SourceUrl,
+                    SourceStatus = c.SourceStatus,
+                    EditorialStatus = c.EditorialStatus,
+                    LastVerifiedAt = c.LastVerifiedAt
                 })
                 .ToListAsync(cancellationToken);
         }
@@ -54,9 +57,12 @@ namespace Reporteros.Api.Services
                     JuegoNombre = c.Juego != null ? c.Juego.Nombre : null,
                     Nombre = c.Nombre,
                     Ambito = c.Ambito,
-                    Formato = c.Formato
-                    ,
-                    UrlLogo = c.UrlLogo
+                    Formato = c.Formato,
+                    UrlLogo = c.UrlLogo,
+                    SourceUrl = c.SourceUrl,
+                    SourceStatus = c.SourceStatus,
+                    EditorialStatus = c.EditorialStatus,
+                    LastVerifiedAt = c.LastVerifiedAt
                 })
                 .FirstOrDefaultAsync(cancellationToken);
         }
