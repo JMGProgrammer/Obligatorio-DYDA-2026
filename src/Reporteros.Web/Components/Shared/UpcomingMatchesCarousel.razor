@@ -1,275 +1,57 @@
-@implements IDisposable
 @inject IJSRuntime JS
-@inject NavigationManager NavigationManager
 
-<div class="upcoming-carousel" @ref="carouselRef" role="region" aria-label="Proximos encuentros por competicion">
-    <!-- Header -->
+<div class="upcoming-carousel" role="region" aria-label="Proximos encuentros">
     <div class="upcoming-carousel-header">
-        <h2 class="upcoming-carousel-title">
-            <i class="bi bi-calendar3" aria-hidden="true"></i>
-            Proximos encuentros
-        </h2>
+        <h2 class="upcoming-carousel-title">Proximos encuentros</h2>
         <a href="/?vista=agenda" class="upcoming-carousel-link">
             Ver agenda completa <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
         </a>
     </div>
 
-    @if (groupedMatches.Count == 0)
+    @if (Matches.Count == 0)
     {
-        <p class="rp-empty upcoming-empty">No hay proximos encuentros programados.</p>
+        <p class="rp-empty upcoming-empty">Sin proximos encuentros.</p>
     }
     else
     {
-        <!-- Carousel viewport -->
-        <div class="upcoming-carousel-viewport" @ref="viewportRef" @onmouseenter="PauseAutoPlay" @onmouseleave="ResumeAutoPlay">
-            <div class="upcoming-carousel-track" @ref="trackRef" style="@TrackStyle">
-                @foreach (var group in groupedMatches)
-                {
-                    <div class="upcoming-carousel-group">
-                        <div class="upcoming-carousel-group-header">
-                            <div class="upcoming-carousel-competition-badge" style="background-color: @GetCompetitionColor(group.CompetitionName);">
-                                <img src="@AssetResolver.ResolveCompetitionLogo(group.CompetitionName)" alt="" width="20" height="20" loading="lazy" />
-                                <span>@group.CompetitionName</span>
-                            </div>
-                            <span class="upcoming-carousel-sport-icon">
-                                <img src="@AssetResolver.ResolveDisciplineIcon(group.DeporteSlug)" alt="@group.DeporteName" width="16" height="16" />
-                            </span>
-                        </div>
-                        <ul class="upcoming-carousel-matches stagger-list">
-                            @foreach (var match in group.Matches.Take(MaxMatchesPerGroup))
-                            {
-                                var hora = MatchDisplay.UruguayTime(match.ProgramadoEn);
-                                var isLive = match.Estado == "en_juego";
-                                <li class="upcoming-carousel-match skeleton-wave">
-                                    <a href="/partidos/@match.Id" class="upcoming-carousel-match-link">
-                                        <div class="upcoming-carousel-match-crests">
-                                            <img src="@AssetResolver.ResolveTeamLogo(match.EquipoLocalNombre, match.DeporteNombre)" alt="@match.EquipoLocalNombre" width="28" height="28" loading="lazy" />
-                                            <span class="upcoming-carousel-vs" aria-hidden="true">vs</span>
-                                            <img src="@AssetResolver.ResolveTeamLogo(match.EquipoVisitanteNombre, match.DeporteNombre)" alt="@match.EquipoVisitanteNombre" width="28" height="28" loading="lazy" />
-                                        </div>
-                                        <div class="upcoming-carousel-match-info">
-                                            <div class="upcoming-carousel-match-teams">
-                                                <strong>@match.EquipoLocalNombre</strong>
-                                                <span class="upcoming-carousel-vs-text">\u2013</span>
-                                                <strong>@match.EquipoVisitanteNombre</strong>
-                                            </div>
-                                            <div class="upcoming-carousel-match-meta">
-                                                <time datetime="@match.ProgramadoEn.ToString("yyyy-MM-ddTHH:mm:ss")">
-                                                    <i class="bi bi-clock" aria-hidden="true"></i>
-                                                    @hora.ToString("dd/MM · HH:mm")
-                                                </time>
-                                                @if (isLive)
-                                                {
-                                                    <span class="upcoming-carousel-live-badge">
-                                                        <i class="bi bi-broadcast" aria-hidden="true"></i>
-                                                        EN VIVO
-                                                    </span>
-                                                }
-                                            </div>
-                                        </div>
-                                    </a>
-                                </li>
-                            }
-                            @if (group.Matches.Count > MaxMatchesPerGroup)
-                            {
-                                <li class="upcoming-carousel-more">
-                                    <a href="/?deporte=@group.DeporteSlug&vista=agenda" class="upcoming-carousel-more-link">
-                                        <i class="bi bi-chevron-right" aria-hidden="true"></i>
-                                        Ver @(group.Matches.Count - MaxMatchesPerGroup) mas en @group.CompetitionName
-                                    </a>
-                                </li>
-                            }
-                        </ul>
+        <div class="upcoming-carousel-track">
+            @foreach (var match in Matches.Where(m => m.Estado == "programado" || m.Estado == "en_juego").OrderBy(m => m.ProgramadoEn).Take(8))
+            {
+                var hora = MatchDisplay.UruguayTime(match.ProgramadoEn);
+                var isLive = match.Estado == "en_juego";
+                <a href="/partidos/@match.Id" class="upcoming-carousel-card">
+                    <div class="upcoming-carousel-badge" style="background-color: @GetBadgeColor(match.CompeticionNombre);">
+                        <img src="@AssetResolver.ResolveCompetitionLogo(match.CompeticionNombre)" alt="" width="14" height="14" loading="lazy" />
+                        <span>@match.CompeticionNombre</span>
                     </div>
-                }
-            </div>
+                    <div class="upcoming-carousel-teams">
+                        <img src="@AssetResolver.ResolveTeamLogo(match.EquipoLocalNombre, match.DeporteNombre)" alt="@match.EquipoLocalNombre" width="24" height="24" loading="lazy" />
+                        <span class="upcoming-carousel-vs">vs</span>
+                        <img src="@AssetResolver.ResolveTeamLogo(match.EquipoVisitanteNombre, match.DeporteNombre)" alt="@match.EquipoVisitanteNombre" width="24" height="24" loading="lazy" />
+                    </div>
+                    <div class="upcoming-carousel-info">
+                        <time datetime="@match.ProgramadoEn.ToString("yyyy-MM-ddTHH:mm:ss")">
+                            <i class="bi bi-clock" aria-hidden="true"></i>
+                            @hora.ToString("dd/MM · HH:mm")
+                        </time>
+                        @if (isLive)
+                        {
+                            <span class="upcoming-carousel-live">EN VIVO</span>
+                        }
+                    </div>
+                </a>
+            }
         </div>
-
-        <!-- Navigation arrows -->
-        @if (groupedMatches.Count > 1)
-        {
-            <button class="upcoming-carousel-nav upcoming-carousel-prev"
-                    @onclick="Previous"
-                    @onclick:preventDefault="true"
-                    aria-label="Anterior"
-                    disabled="@isAnimating">
-                <i class="bi bi-chevron-left" aria-hidden="true"></i>
-            </button>
-            <button class="upcoming-carousel-nav upcoming-carousel-next"
-                    @onclick="Next"
-                    @onclick:preventDefault="true"
-                    aria-label="Siguiente"
-                    disabled="@isAnimating">
-                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-            </button>
-        }
-
-        <!-- Dots indicator -->
-        @if (groupedMatches.Count > 1)
-        {
-            <div class="upcoming-carousel-dots" role="tablist" aria-label="Navegacion de competiciones">
-                @for (var i = 0; i < groupedMatches.Count; i++)
-                {
-                    var group = groupedMatches[i];
-                    <button class="upcoming-carousel-dot @(i == currentIndex ? "active" : "")"
-                            @onclick="() => GoTo(i)"
-                            role="tab"
-                            aria-selected="@(i == currentIndex)"
-                            aria-label="@group.CompetitionName"
-                            @onclick:preventDefault="true">
-                        <span class="dot-indicator"></span>
-                        <span class="dot-label">@group.CompetitionName</span>
-                    </button>
-                }
-            </div>
-        }
     }
 </div>
 
 @code {
     [Parameter] public IReadOnlyList<PartidoReadDTO> Matches { get; set; } = [];
-    [Parameter] public int MaxMatchesPerGroup { get; set; } = 4;
-    [Parameter] public bool AutoPlay { get; set; } = true;
-    [Parameter] public int AutoPlayIntervalMs { get; set; } = 6000;
 
-    private ElementReference carouselRef;
-    private ElementReference viewportRef;
-    private ElementReference trackRef;
-
-    private List<CompetitionGroup> groupedMatches = new();
-    private int currentIndex = 0;
-    private bool isAnimating = false;
-    private Timer? autoPlayTimer;
-    private bool isHovered = false;
-    private int visibleGroups = 1;
-
-    private string TrackStyle =>
-        $"transform: translateX({-currentIndex * 100.0 / Math.Max(1, visibleGroups)}%); transition: transform {(isAnimating ? "400ms" : "0ms")} cubic-bezier(0.4, 0, 0.2, 1);";
-
-    private record CompetitionGroup(
-        string CompetitionName,
-        string DeporteSlug,
-        string DeporteName,
-        IReadOnlyList<PartidoReadDTO> Matches
-    );
-
-    protected override void OnParametersSet()
+    private string GetBadgeColor(string competitionName)
     {
-        BuildGroups();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await UpdateVisibleGroupsAsync();
-            StartAutoPlay();
-        }
-    }
-
-    private void BuildGroups()
-    {
-        var now = DateTime.UtcNow;
-        var upcoming = Matches
-            .Where(m => m.Estado == "programado" || m.Estado == "en_juego")
-            .OrderBy(m => m.ProgramadoEn)
-            .ToList();
-
-        groupedMatches = upcoming
-            .GroupBy(m => new { m.CompeticionNombre, m.DeporteNombre })
-            .Select(g => new CompetitionGroup(
-                g.Key.CompeticionNombre,
-                AssetResolver.Slugify(g.Key.DeporteNombre),
-                g.Key.DeporteNombre,
-                g.ToList()
-            ))
-            .OrderBy(g => g.Matches.First().ProgramadoEn)
-            .ToList();
-
-        // Reset to first group if current index is out of bounds
-        if (currentIndex >= groupedMatches.Count)
-            currentIndex = 0;
-    }
-
-    private async Task UpdateVisibleGroupsAsync()
-    {
-        try
-        {
-            var width = await JS.InvokeAsync<double>("eval", $"document.querySelector('.upcoming-carousel-viewport')?.offsetWidth || 0");
-            if (width > 0)
-            {
-                // Calculate how many groups fit (minimum 300px per group)
-                visibleGroups = Math.Max(1, (int)Math.Floor(width / 300.0));
-            }
-        }
-        catch { }
-    }
-
-    private async Task Previous()
-    {
-        if (isAnimating || groupedMatches.Count == 0) return;
-        await NavigateTo((currentIndex - 1 + groupedMatches.Count) % groupedMatches.Count);
-    }
-
-    private async Task Next()
-    {
-        if (isAnimating || groupedMatches.Count == 0) return;
-        await NavigateTo((currentIndex + 1) % groupedMatches.Count);
-    }
-
-    private async Task GoTo(int index)
-    {
-        if (isAnimating || index == currentIndex || index < 0 || index >= groupedMatches.Count) return;
-        await NavigateTo(index);
-    }
-
-    private async Task NavigateTo(int index)
-    {
-        isAnimating = true;
-        currentIndex = index;
-        StateHasChanged();
-
-        try
-        {
-            await Task.Delay(400); // Match CSS transition duration
-        }
-        finally
-        {
-            isAnimating = false;
-            StateHasChanged();
-        }
-    }
-
-    private void PauseAutoPlay() => isHovered = true;
-    private void ResumeAutoPlay() => isHovered = false;
-
-    private void StartAutoPlay()
-    {
-        if (!AutoPlay || groupedMatches.Count <= 1) return;
-
-        autoPlayTimer?.Dispose();
-        autoPlayTimer = new Timer(async _ =>
-        {
-            if (!isHovered && !isAnimating && groupedMatches.Count > 1)
-            {
-                await InvokeAsync(async () =>
-                {
-                    await Next();
-                });
-            }
-        }, null, AutoPlayIntervalMs, AutoPlayIntervalMs);
-    }
-
-    private string GetCompetitionColor(string competitionName)
-    {
-        // Generate consistent color from competition name
         var hash = competitionName.GetHashCode();
         var hue = Math.Abs(hash) % 360;
-        return $"hsl({hue}, 65%, 42%)";
-    }
-
-    public void Dispose()
-    {
-        autoPlayTimer?.Dispose();
+        return $"hsl({hue}, 70%, 45%)";
     }
 }

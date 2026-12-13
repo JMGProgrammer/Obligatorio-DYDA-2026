@@ -776,11 +776,11 @@ img[loading="lazy"].loaded {
                 border-color var(--transition-normal);
 }
 
-/* ===== UPCOMING MATCHES CAROUSEL ===== */
+/* ===== UPCOMING MATCHES CAROUSEL (simple, compacto) ===== */
 .upcoming-carousel {
     background: var(--bg-surface);
     border: 1px solid var(--rule-subtle);
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
 }
 
@@ -789,7 +789,7 @@ img[loading="lazy"].loaded {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 16px 20px;
+    padding: 12px 16px;
     border-bottom: 1px solid var(--rule-subtle);
     background: var(--bg-canvas);
 }
@@ -798,7 +798,7 @@ img[loading="lazy"].loaded {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
     color: var(--ink-primary);
     margin: 0;
@@ -806,18 +806,18 @@ img[loading="lazy"].loaded {
 
 .upcoming-carousel-title i {
     color: var(--accent-uy);
-    font-size: 18px;
+    font-size: 16px;
 }
 
 .upcoming-carousel-link {
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--accent-uy);
     text-decoration: none;
-    padding: 4px 8px;
+    padding: 3px 8px;
     border-radius: 6px;
     transition: background var(--transition-fast);
 }
@@ -828,405 +828,127 @@ img[loading="lazy"].loaded {
 }
 
 .upcoming-empty {
-    padding: 40px 20px;
+    padding: 24px 16px;
     text-align: center;
     color: var(--ink-secondary);
-    font-size: 14px;
-}
-
-.upcoming-carousel-viewport {
-    overflow: hidden;
-    position: relative;
+    font-size: 13px;
 }
 
 .upcoming-carousel-track {
     display: flex;
-    width: 100%;
-    will-change: transform;
+    gap: 8px;
+    padding: 10px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 
-.upcoming-carousel-group {
-    flex: 0 0 100%;
-    min-width: 0;
-    padding: 20px;
-    box-sizing: border-box;
+.upcoming-carousel-track::-webkit-scrollbar {
+    display: none;
 }
 
-.upcoming-carousel-group-header {
+.upcoming-carousel-card {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 16px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--rule-subtle);
+    gap: 10px;
+    min-width: 220px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--rule-subtle);
+    color: inherit;
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    flex-shrink: 0;
 }
 
-.upcoming-carousel-competition-badge {
-    display: inline-flex;
+.upcoming-carousel-card:hover {
+    border-color: var(--accent-uy);
+    background: var(--bg-selected);
+    transform: translateY(-1px);
+}
+
+.upcoming-carousel-badge {
+    display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    border-radius: 20px;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 16px;
     color: #fff;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: 11px;
+    font-weight: 700;
     white-space: nowrap;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    flex-shrink: 0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
 }
 
-.upcoming-carousel-competition-badge img {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
+.upcoming-carousel-badge img {
+    width: 14px;
+    height: 14px;
+    border-radius: 3px;
     background: rgba(255, 255, 255, 0.2);
     object-fit: contain;
 }
 
-.upcoming-carousel-sport-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: var(--bg-canvas);
-    border-radius: 50%;
-    color: var(--accent-uy);
-    flex-shrink: 0;
-}
-
-.upcoming-carousel-sport-icon img {
-    filter: brightness(0) saturate(100%) invert(45%) sepia(90%) saturate(2000%) hue-rotate(200deg);
-}
-
-.upcoming-carousel-matches {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: grid;
-    gap: 8px;
-}
-
-.upcoming-carousel-match {
-    border-radius: 8px;
-    overflow: hidden;
-    background: var(--bg-canvas);
-    border: 1px solid var(--rule-subtle);
-    transition: all var(--transition-fast);
-}
-
-.upcoming-carousel-match:hover {
-    border-color: var(--accent-uy);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    transform: translateY(-1px);
-}
-
-.upcoming-carousel-match-link {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    color: inherit;
-    text-decoration: none;
-}
-
-.upcoming-carousel-match-crests {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-}
-
-.upcoming-carousel-match-crests img {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    object-fit: contain;
-    background: var(--bg-surface);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    transition: transform var(--transition-fast);
-}
-
-.upcoming-carousel-match:hover .upcoming-carousel-match-crests img {
-    transform: scale(1.05);
-}
-
-.upcoming-carousel-vs {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    background: var(--bg-surface);
-    border-radius: 50%;
-    color: var(--ink-secondary);
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-}
-
-.upcoming-carousel-match-info {
+.upcoming-carousel-teams {
     flex: 1;
     min-width: 0;
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-
-.upcoming-carousel-match-teams {
-    display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    line-height: 1.3;
-    color: var(--ink-primary);
+    gap: 6px;
 }
 
-.upcoming-carousel-vs-text {
-    color: var(--ink-secondary);
-    font-weight: 400;
-    font-size: 12px;
+.upcoming-carousel-teams img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: contain;
+    background: var(--bg-surface);
+    flex-shrink: 0;
 }
 
-.upcoming-carousel-match-meta {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 12px;
-    color: var(--ink-secondary);
-}
-
-.upcoming-carousel-match-meta time {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    white-space: nowrap;
-}
-
-.upcoming-carousel-live-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 2px 8px;
-    background: var(--state-danger);
-    color: #fff;
+.upcoming-carousel-vs {
     font-size: 10px;
     font-weight: 700;
-    border-radius: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    animation: pulse 1.5s ease-in-out infinite;
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.7; }
-}
-
-.upcoming-carousel-more {
-    border-top: 1px solid var(--rule-subtle);
-    margin-top: 4px;
-}
-
-.upcoming-carousel-more-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 14px;
-    color: var(--accent-uy);
-    font-size: 13px;
-    font-weight: 500;
-    text-decoration: none;
-    border-radius: 8px;
-    background: var(--bg-surface);
-    transition: all var(--transition-fast);
-}
-
-.upcoming-carousel-more-link:hover {
-    background: var(--bg-selected);
-    color: var(--accent-uy);
-}
-
-/* Navigation arrows */
-.upcoming-carousel-nav {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    background: var(--bg-surface);
-    border: 1px solid var(--rule-subtle);
-    border-radius: 50%;
-    color: var(--ink-primary);
-    font-size: 18px;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    transition: all var(--transition-fast);
-}
-
-.upcoming-carousel-nav:hover:not(:disabled) {
-    background: var(--accent-uy);
-    border-color: var(--accent-uy);
-    color: #fff;
-}
-
-.upcoming-carousel-nav:disabled {
-    opacity: 0.4;
-    cursor: not-allowed;
-}
-
-.upcoming-carousel-prev {
-    left: -20px;
-}
-
-.upcoming-carousel-next {
-    right: -20px;
-}
-
-/* Dots indicator */
-.upcoming-carousel-dots {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 16px 20px;
-    background: var(--bg-canvas);
-    border-top: 1px solid var(--rule-subtle);
-    flex-wrap: wrap;
-}
-
-.upcoming-carousel-dot {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    background: var(--bg-surface);
-    border: 1px solid var(--rule-subtle);
-    border-radius: 20px;
     color: var(--ink-secondary);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.upcoming-carousel-info {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.upcoming-carousel-info time {
     font-size: 12px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: all var(--transition-fast);
+    color: var(--ink-secondary);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.upcoming-carousel-live {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--state-danger);
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
     white-space: nowrap;
 }
 
-.upcoming-carousel-dot:hover {
-    border-color: var(--accent-uy);
-    color: var(--accent-uy);
-    background: var(--bg-selected);
-}
-
-.upcoming-carousel-dot.active {
-    background: var(--accent-uy);
-    border-color: var(--accent-uy);
-    color: #fff;
-}
-
-.dot-indicator {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: currentColor;
-    transition: transform var(--transition-fast);
-}
-
-.upcoming-carousel-dot.active .dot-indicator {
-    transform: scale(1.2);
-}
-
-.dot-label {
-    display: none;
-}
-
-@media (min-width: 768px) {
-    .dot-label {
-        display: inline;
-    }
-}
-
-/* Responsive */
-@media (max-width: 1024px) {
-    .upcoming-carousel-nav {
-        width: 36px;
-        height: 36px;
-        font-size: 16px;
-    }
-
-    .upcoming-carousel-prev {
-        left: 8px;
-    }
-
-    .upcoming-carousel-next {
-        right: 8px;
-    }
-}
-
-@media (max-width: 768px) {
-    .upcoming-carousel-group {
-        padding: 16px;
-    }
-
-    .upcoming-carousel-nav {
-        display: none;
-    }
-
-    .upcoming-carousel-competition-badge {
-        font-size: 12px;
-        padding: 4px 10px;
-    }
-
-    .upcoming-carousel-match-link {
-        padding: 10px 12px;
-        gap: 10px;
-    }
-
-    .upcoming-carousel-match-crests img {
-        width: 24px;
-        height: 24px;
-    }
-
-    .upcoming-carousel-match-teams {
-        font-size: 13px;
-    }
-
-    .upcoming-carousel-match-meta {
-        font-size: 11px;
-    }
-
-    .dot-label {
-        display: none;
-    }
-}
-
-/* Touch/swipe support */
-.upcoming-carousel-viewport {
-    touch-action: pan-y;
+/* Touch support */
+.upcoming-carousel-track {
+    touch-action: pan-x;
     -webkit-overflow-scrolling: touch;
 }
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-    .upcoming-carousel-track {
+    .upcoming-carousel-card {
         transition: none !important;
-    }
-
-    .upcoming-carousel-match {
-        transition: none !important;
-    }
-
-    .upcoming-carousel-nav,
-    .upcoming-carousel-dot,
-    .upcoming-carousel-match-crests img {
-        transition: none !important;
-    }
-
-    .upcoming-carousel-live-badge {
-        animation: none !important;
     }
 }
