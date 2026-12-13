@@ -32,6 +32,8 @@
                 }
                 @if (equipos.Count < 2) { <p class="ed-muted-note">La temporada necesita dos equipos inscritos para programar un encuentro.</p> }
                 <EditForm Model="modelo" OnValidSubmit="GuardarAsync" class="ed-form">
+                    <DataAnnotationsValidator />
+                    <ValidationSummary class="text-danger" />
                     <div class="row g-3">
                         <div class="ed-field col-md-6"><label for="agenda-local">Local</label><InputSelect id="agenda-local" class="form-control" @bind-Value="modelo.EquipoLocalId"><option value="0">Elegí equipo</option>@foreach (var e in equipos) { <option value="@e.Id">@e.Nombre</option> }</InputSelect></div>
                         <div class="ed-field col-md-6"><label for="agenda-visita">Visitante</label><InputSelect id="agenda-visita" class="form-control" @bind-Value="modelo.EquipoVisitanteId"><option value="0">Elegí equipo</option>@foreach (var e in equipos) { <option value="@e.Id">@e.Nombre</option> }</InputSelect></div>

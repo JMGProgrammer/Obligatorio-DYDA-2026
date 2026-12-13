@@ -40,6 +40,8 @@
                     var rectifica = MatchDisplay.IsFinal(encuentro);
                     <p class="ed-audit-notice">Versión actual: @encuentro.Version</p>
                     <EditForm Model="modelo" OnValidSubmit="GuardarAsync" class="ed-form">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary class="text-danger" />
                         <div class="row g-3">
                             <div class="ed-field col-6"><label for="marcador-local">@encuentro.EquipoLocalNombre</label><InputNumber id="marcador-local" class="form-control" @bind-Value="modelo.PuntosLocal" min="0" required /></div>
                             <div class="ed-field col-6"><label for="marcador-visitante">@encuentro.EquipoVisitanteNombre</label><InputNumber id="marcador-visitante" class="form-control" @bind-Value="modelo.PuntosVisitante" min="0" required /></div>
